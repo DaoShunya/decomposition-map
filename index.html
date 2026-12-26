@@ -796,8 +796,18 @@
       .hud-btn-tour { padding: 0 7px; font-size: 10px; gap: 3px; }
     }
 
-    /* Защита от системного свайпа «Назад» на Android */
+    /* Защита от системного свайпа «Назад» на Android + лёгкий blur */
     @media (pointer: coarse) {
+      .hud-glass {
+        background: rgba(7, 11, 22, 0.89);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+      #floatingCard {
+        background: rgba(8, 12, 24, 0.95);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
       .win-resize-n,
       .win-resize-s,
       .win-resize-w,
@@ -1008,7 +1018,7 @@
       'use strict';
 
       /* -----------------------------------------------------------------------
-         0. TELEGRAM MINI APP SDK (автоподгрузка без поломок в обычном браузере)
+         0. TELEGRAM MINI APP SDK (подгружается фоном после запуска графа)
          ----------------------------------------------------------------------- */
       let tgApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
       let tgBound = false;
@@ -1033,7 +1043,6 @@
           (document.head || document.documentElement).appendChild(s);
         } catch (_) {}
       }
-      preloadTelegramSdk();
 
       // Тактильный отклик реализуется исключительно через звуковой движок (без вибрации)
       function haptic() {}
@@ -1054,8 +1063,7 @@
           muted = window.localStorage.getItem(STORAGE_KEY) === '1';
         } catch (_) {}
 
-        // 19 благородных нот (Am9 / Cmaj9 без тритонов и резких диссонансов):
-        // тёплый кинематографичный подъём от бархатной базы E-01 к сияющей вершине S+
+        // 19 благородных нот (Am9 / Cmaj9 без тритонов и резких диссонансов)
         const NODE_SCALE_HZ = [
           110.00, // 0:  E-01 (A2)
           123.47, // 1:  E-02 (B2)
@@ -1078,10 +1086,9 @@
           880.00  // 18: S+   (A5 + тёплое созвучие короны)
         ];
 
-        // Ступени консонантных обертонов натяжения (0..4): чистая гармония без «криповых» слайдов
+        // Ступени консонантных обертонов натяжения (0..4)
         const TENSION_RATIOS = [0.75, 1.0, 1.25, 1.5, 2.0];
 
-        // Синтетический бархатный импульс для мягкого «зального» сияния без цифрового звона
         function buildVelvetImpulse(ac) {
           const sr = ac.sampleRate || 44100;
           const dur = 1.25;
@@ -1115,7 +1122,6 @@
               masterGain = audioCtx.createGain();
               masterGain.gain.value = 0.24;
 
-              // Тёплая финальная шина: срезаем инфразвук и любую резкость выше ~2.35 кГц
               const hiPass = audioCtx.createBiquadFilter();
               hiPass.type = 'highpass';
               hiPass.frequency.value = 65;
@@ -1125,7 +1131,6 @@
               silkCut.frequency.value = 2350;
               silkCut.Q.value = 0.6;
 
-              // Мягкая шина волшебной реверберации
               reverbBus = audioCtx.createGain();
               reverbBus.gain.value = 0.36;
 
@@ -1188,7 +1193,6 @@
           return buf;
         }
 
-        // Синтез бархатной щипковой струны (Карплус–Стронг с шелковистым затуханием)
         function getPluckBuffer(ac, freq, ringSec, brightness) {
           const key = `${Math.round(freq * 4)}_${Math.round(ringSec * 40)}_${Math.round(brightness * 10)}`;
           const cached = pluckCache.get(key);
@@ -1355,7 +1359,6 @@
             }
             src.start(now);
 
-            // Тёплая глубина корпуса струны
             if (cfg.body !== false) {
               const bodyHz = freq < 145 ? freq * 2 : freq;
               playTone({
@@ -1370,7 +1373,6 @@
               });
             }
 
-            // Мягкий волшебный ореол: медленный вдох на квинте/октаве в реверберации
             if (cfg.halo !== false) {
               let haloHz = freq * 1.5;
               if (haloHz > 1180) haloHz = freq * 0.5;
@@ -1415,7 +1417,6 @@
           suspend() {
             try { if (audioCtx && audioCtx.state === 'running') audioCtx.suspend(); } catch (_) {}
           },
-          // Волшебный бархатный щипок струны: тон плавно растёт от E-01 до S+
           nodeTap(nodeOrIdx) {
             const idx = resolveNodeIndex(nodeOrIdx);
             const progress = idx / (NODE_SCALE_HZ.length - 1);
@@ -1430,7 +1431,6 @@
               wet: 0.65 + progress * 0.25
             });
 
-            // Для верхних рангов (B–S) — мягкий нижний резонанс для глубины
             if (idx >= 10 && idx < NODE_SCALE_HZ.length - 1) {
               playStringFreq(baseFreq * 0.5, {
                 delay: 0.022,
@@ -1443,7 +1443,6 @@
               });
             }
 
-            // Для финала S+ — глубокий кинематографичный перебор Am9
             if (idx === NODE_SCALE_HZ.length - 1) {
               playStringFreq(220.00, { delay: 0.00, ringSec: 0.95, brightness: 0.30, gain: 0.16, halo: false, wet: 0.80 });
               playStringFreq(329.63, { delay: 0.038, ringSec: 0.90, brightness: 0.38, gain: 0.16, halo: false, wet: 0.86 });
@@ -1451,7 +1450,6 @@
               playStringFreq(659.25, { delay: 0.118, ringSec: 0.85, brightness: 0.46, gain: 0.13, body: false, wet: 0.98 });
             }
           },
-          // Нейтральный, воздушный и приятный звук появления плавающей плашки
           panelOpen(delaySec) {
             const ac = ensureContext();
             if (!ac || !masterGain) return;
@@ -1504,7 +1502,6 @@
               });
             } catch (_) {}
           },
-          // Едва заметный шелковистый перелист, если плашка уже открыта
           panelSwap(delaySec) {
             playTone({
               type: 'sine',
@@ -1518,13 +1515,11 @@
               wet: 0.45
             });
           },
-          // Благородный приглушённый клик для кнопок и фильтров рангов
           uiClick(pitchScale) {
             const k = pitchScale || 1;
             playTone({ type: 'sine', freq: 440 * k, freqEnd: 360 * k, dur: 0.072, gain: 0.095, attack: 0.005, cutoff: 1450, wet: 0.42 });
             playTone({ type: 'sine', freq: 660 * k, freqEnd: 587 * k, dur: 0.065, delay: 0.006, gain: 0.035, attack: 0.008, cutoff: 1650, dry: 0.4, wet: 0.65 });
           },
-          // Мягкое касание-захват струны при начале перетаскивания
           grab(nodeOrIdx) {
             const idx = resolveNodeIndex(nodeOrIdx);
             const f = Math.max(110, Math.min(392, NODE_SCALE_HZ[idx] * 0.75));
@@ -1537,7 +1532,6 @@
               wet: 0.52
             });
           },
-          // Редкий, музыкальный струнный звук натяжения по ступеням (0..4)
           tensionPluck(nodeOrIdx, tension, stretchingOut, tier) {
             const idx = resolveNodeIndex(nodeOrIdx);
             const t = Math.min(1, Math.max(0, tension || 0));
@@ -1577,7 +1571,6 @@
               });
             }
           },
-          // Пружинный, тёплый отпуск ноды: созвучный возврат струны обратно в кристалл
           release(nodeOrIdx, tension) {
             const idx = resolveNodeIndex(nodeOrIdx);
             const t = Math.min(1, Math.max(0, tension || 0.2));
@@ -1607,7 +1600,6 @@
               });
             }
           },
-          // Сворачивание / разворачивание плавающей плашки
           minimize(isMin) {
             playTone({
               type: 'sine',
@@ -1620,11 +1612,9 @@
               wet: 0.55
             });
           },
-          // Мягкое эфирное закрытие окна
           close() {
             playTone({ type: 'sine', freq: 329.63, freqEnd: 220.00, dur: 0.12, gain: 0.085, attack: 0.008, cutoff: 1100, wet: 0.58 });
           },
-          // Волшебный восходящий арфовый перебор к короне «✦ ПУТЬ ДО S+»
           crownOn(sourceNode) {
             const startIdx = resolveNodeIndex(sourceNode);
             const step = Math.max(1, Math.floor((NODE_SCALE_HZ.length - 1 - startIdx) / 4));
@@ -1648,7 +1638,6 @@
               });
             });
           },
-          // Мягкий нисходящий перебор при сбросе «✦ ПУТЬ ДО S+»
           crownOff() {
             playStringFreq(493.88, { ringSec: 0.40, brightness: 0.26, gain: 0.13, body: false, halo: false, wet: 0.70 });
             playStringFreq(329.63, { delay: 0.064, ringSec: 0.44, brightness: 0.24, gain: 0.12, body: false, halo: false, wet: 0.72 });
@@ -1667,6 +1656,7 @@
           name: 'РАНГ E · ОПОРА',
           color: '#94a3b8',
           rgb: '148, 163, 184',
+          rgbArr: [148, 163, 184],
           border: 'rgba(148, 163, 184, 0.58)',
           bg: 'rgba(13, 19, 34, 0.95)',
           pillBg: 'rgba(148, 163, 184, 0.22)'
@@ -1675,6 +1665,7 @@
           name: 'РАНГ D · ТУМАН',
           color: '#10b981',
           rgb: '16, 185, 129',
+          rgbArr: [16, 185, 129],
           border: 'rgba(16, 185, 129, 0.64)',
           bg: 'rgba(5, 28, 22, 0.95)',
           pillBg: 'rgba(16, 185, 129, 0.22)'
@@ -1683,6 +1674,7 @@
           name: 'РАНГ C · НАРЕЗКА',
           color: '#00d8ff',
           rgb: '0, 216, 255',
+          rgbArr: [0, 216, 255],
           border: 'rgba(0, 216, 255, 0.68)',
           bg: 'rgba(5, 22, 38, 0.95)',
           pillBg: 'rgba(0, 216, 255, 0.22)'
@@ -1691,6 +1683,7 @@
           name: 'РАНГ B · РИСК',
           color: '#3b82f6',
           rgb: '59, 130, 246',
+          rgbArr: [59, 130, 246],
           border: 'rgba(59, 130, 246, 0.72)',
           bg: 'rgba(10, 22, 52, 0.95)',
           pillBg: 'rgba(59, 130, 246, 0.24)'
@@ -1699,6 +1692,7 @@
           name: 'РАНГ A · РЫЧАГИ',
           color: '#c084fc',
           rgb: '192, 132, 252',
+          rgbArr: [192, 132, 252],
           border: 'rgba(192, 132, 252, 0.74)',
           bg: 'rgba(28, 11, 46, 0.95)',
           pillBg: 'rgba(168, 85, 247, 0.26)'
@@ -1707,6 +1701,7 @@
           name: 'РАНГ S · ЗАМЫСЕЛ',
           color: '#facc15',
           rgb: '250, 204, 21',
+          rgbArr: [250, 204, 21],
           border: 'rgba(250, 204, 21, 0.82)',
           bg: 'rgba(38, 27, 5, 0.96)',
           pillBg: 'rgba(250, 204, 21, 0.25)'
@@ -1715,11 +1710,18 @@
           name: 'РАНГ S+ · КОРОНА',
           color: '#fff3b0',
           rgb: '255, 243, 176',
+          rgbArr: [255, 243, 176],
           border: 'rgba(255, 243, 176, 0.92)',
           bg: 'rgba(22, 28, 42, 0.97)',
           pillBg: 'rgba(255, 243, 176, 0.22)'
         }
       };
+
+      const RGB_GOLD = [250, 204, 21];
+      const RGB_CREAM = [255, 243, 176];
+      const RGB_FEEDBACK = [253, 224, 71];
+      const RGB_PARALLEL = [216, 180, 254];
+      const RGB_ICE = [241, 245, 249];
 
       /* -----------------------------------------------------------------------
          2. 19 КИРПИЧИКОВ КРИСТАЛЛА (2 · 3 · 4 · 4 · 3 · 2 · 1)
@@ -2122,16 +2124,89 @@
       let vw = window.innerWidth;
       let vh = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let cachedBgGrad = null;
+      const bloomSpriteCache = new Map();
+      const BLOOM_PAD = 76;
 
       const cam = {
         x: 0,
         y: 0,
         zoom: 1,
+        vx: 0,
+        vy: 0,
+        vZoom: 0,
         targetX: 0,
         targetY: 0,
         targetZoom: 1,
+        smoothTime: 0.36,
+        glideTime: 0,
+        preTraceZoom: null,
+        userZoomLocked: false,
         animating: false
       };
+
+      function stopCamAnim() {
+        cam.animating = false;
+        cam.vx = 0;
+        cam.vy = 0;
+        cam.vZoom = 0;
+        cam.glideTime = 0;
+      }
+
+      function startCamGlide(tx, ty, tz) {
+        const safeZoom = Math.min(2.2, Math.max(0.26, tz));
+        const screenDist = Math.hypot((tx - cam.x) * cam.zoom, (ty - cam.y) * cam.zoom);
+        const zoomDelta = Math.abs(Math.log(safeZoom / Math.max(0.05, cam.zoom)));
+
+        if (screenDist < 1.2 && zoomDelta < 0.004 && !cam.animating) {
+          cam.x = cam.targetX = tx;
+          cam.y = cam.targetY = ty;
+          cam.zoom = cam.targetZoom = safeZoom;
+          stopCamAnim();
+          return;
+        }
+
+        if (!cam.animating) {
+          cam.glideTime = 0;
+          cam.vx = 0;
+          cam.vy = 0;
+          cam.vZoom = 0;
+        }
+
+        cam.targetX = tx;
+        cam.targetY = ty;
+        cam.targetZoom = safeZoom;
+        cam.smoothTime = Math.min(0.46, Math.max(0.30, 0.29 + screenDist / 2400 + zoomDelta * 0.18));
+        cam.animating = true;
+      }
+
+      function smoothDamp(current, target, vel, smoothTime, dt, maxSpeed) {
+        if (Math.abs(target - current) < 1e-6 && Math.abs(vel) < 1e-6) {
+          return { value: target, vel: 0 };
+        }
+        const safeSmooth = Math.max(0.04, smoothTime);
+        const omega = 2 / safeSmooth;
+        const x = omega * dt;
+        const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+        let change = current - target;
+        const originalTo = target;
+
+        if (maxSpeed && maxSpeed > 0) {
+          const maxChange = maxSpeed * safeSmooth;
+          change = Math.max(-maxChange, Math.min(maxChange, change));
+        }
+
+        const clampedTarget = current - change;
+        const temp = (vel + omega * change) * dt;
+        let nextVel = (vel - omega * temp) * exp;
+        let nextVal = clampedTarget + (change + temp) * exp;
+
+        if ((originalTo - current) * (nextVal - originalTo) > 0) {
+          nextVal = originalTo;
+          nextVel = 0;
+        }
+        return { value: nextVal, vel: nextVel };
+      }
 
       const nodeMap = new Map();
       NODES.forEach((n, idx) => {
@@ -2143,7 +2218,15 @@
           vx: 0,
           vy: 0,
           w: isCrown ? CROWN_W : NODE_W,
-          h: isCrown ? CROWN_H : NODE_H
+          h: isCrown ? CROWN_H : NODE_H,
+          visAlpha: 1,
+          visHighlight: 0,
+          visSelect: 0,
+          visTrace: 0,
+          visHover: 0,
+          visFlare: 0,
+          visWakeAt: 0,
+          visFlarePending: false
         }));
       });
 
@@ -2164,8 +2247,16 @@
           feedbackSide: feedbackSide,
           phase: (idx * 0.31) % 1,
           labelT: 0.5,
+          labelSide: 1,
           labelWThin: 72,
-          labelWBold: 82
+          labelWBold: 82,
+          visAlpha: 0.50,
+          visActive: 0,
+          visTrace: 0,
+          visLabelAlpha: 0,
+          visWakeAt: 0,
+          visWaveStart: -10,
+          visWaveDir: 1
         });
       });
 
@@ -2271,8 +2362,8 @@
       }
 
       function optimizeLabelPositions() {
-        const fontThin = '400 8.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
-        const fontBold = '600 9.6px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+        const fontThin = '400 8px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+        const fontBold = '500 9.2px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
 
         const restGeoms = edgeList.map(e => {
           ctx.font = fontThin;
@@ -2280,6 +2371,20 @@
           ctx.font = fontBold;
           e.labelWBold = Math.ceil(ctx.measureText(e.label).width);
           return computeEdgeGeometry(e, true);
+        });
+
+        // Предвычисляем точки вдоль каждой кривой, чтобы подпись не лезла на соседние полосы
+        const sampleTs = [0.14, 0.26, 0.38, 0.50, 0.62, 0.74, 0.86];
+        const edgeSamples = restGeoms.map(g => {
+          const pts = sampleTs.map(st => quadPoint(g.pStart, g.ctrl, g.pEnd, st));
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (let s = 0; s < pts.length; s++) {
+            if (pts[s].x < minX) minX = pts[s].x;
+            if (pts[s].x > maxX) maxX = pts[s].x;
+            if (pts[s].y < minY) minY = pts[s].y;
+            if (pts[s].y > maxY) maxY = pts[s].y;
+          }
+          return { pts, minX: minX - 30, maxX: maxX + 30, minY: minY - 30, maxY: maxY + 30 };
         });
 
         const crossings = [];
@@ -2292,57 +2397,103 @@
           }
         }
 
-        const candidates = [0.50, 0.44, 0.56, 0.40, 0.60, 0.36, 0.64, 0.47, 0.53, 0.42, 0.58, 0.38, 0.62];
+        const candidates = [0.50, 0.44, 0.56, 0.40, 0.60, 0.35, 0.65, 0.47, 0.53, 0.38, 0.62];
         const placed = [];
         const order = edgeList.slice().sort((a, b) => a.restLen - b.restLen);
+        const labelOffset = 9.5;
 
         for (let k = 0; k < order.length; k++) {
           const e = order[k];
           const g = restGeoms[e.id];
+          const outerSide = g.curve >= 0 ? 1 : -1;
+          const sides = [outerSide, -outerSide];
+
           let bestT = 0.50;
+          let bestSide = outerSide;
           let bestPenalty = Infinity;
-          let bestPt = quadPoint(g.pStart, g.ctrl, g.pEnd, 0.50);
+          let bestBox = { x: 0, y: 0, hw: e.labelWBold * 0.5, hh: 6 };
 
           for (let c = 0; c < candidates.length; c++) {
             const candT = candidates[c];
-            const pt = quadPoint(g.pStart, g.ctrl, g.pEnd, candT);
-            let penalty = Math.abs(candT - 0.50) * 14;
+            const basePt = quadPoint(g.pStart, g.ctrl, g.pEnd, candT);
+            const tan = quadTangent(g.pStart, g.ctrl, g.pEnd, candT);
+            const speed = Math.max(1, Math.hypot(tan.x, tan.y));
+            const ux = -tan.y / speed;
+            const uy = tan.x / speed;
 
-            for (let nIdx = 0; nIdx < nodeList.length; nIdx++) {
-              const n = nodeList[nIdx];
-              const padX = n.w / 2 + e.labelWBold * 0.34 + 12;
-              const padY = n.h / 2 + 16;
-              const dx = Math.abs(pt.x - n.ax);
-              const dy = Math.abs(pt.y - n.ay);
-              if (dx < padX && dy < padY) {
-                penalty += 900 + (padX - dx) * 2 + (padY - dy) * 3;
+            const angle = normalizeReadableAngle(Math.atan2(tan.y, tan.x));
+            const absCos = Math.abs(Math.cos(angle));
+            const absSin = Math.abs(Math.sin(angle));
+            const halfW = e.labelWBold * 0.5;
+            const halfH = 6.5;
+            const boxHW = halfW * absCos + halfH * absSin;
+            const boxHH = halfW * absSin + halfH * absCos;
+
+            for (let sIdx = 0; sIdx < sides.length; sIdx++) {
+              const side = sides[sIdx];
+              const px = basePt.x + ux * (labelOffset * side);
+              const py = basePt.y + uy * (labelOffset * side);
+
+              let penalty = Math.abs(candT - 0.50) * 16;
+              if (side !== outerSide) {
+                penalty += Math.abs(g.curve) > 35 ? 26 : 6;
               }
-            }
 
-            for (let xIdx = 0; xIdx < crossings.length; xIdx++) {
-              const d = Math.hypot(pt.x - crossings[xIdx].x, pt.y - crossings[xIdx].y);
-              if (d < 56) penalty += (56 - d) * 7.5;
-            }
-
-            for (let pIdx = 0; pIdx < placed.length; pIdx++) {
-              const other = placed[pIdx];
-              const minSepX = (e.labelWBold + other.w) * 0.42 + 14;
-              const dx = Math.abs(pt.x - other.x);
-              const dy = Math.abs(pt.y - other.y);
-              if (dx < minSepX && dy < 24) {
-                penalty += 420 + (minSepX - dx) * 3 + (24 - dy) * 8;
+              // Защита от наезда на прямоугольники узлов
+              for (let nIdx = 0; nIdx < nodeList.length; nIdx++) {
+                const n = nodeList[nIdx];
+                const padX = n.w / 2 + boxHW + 8;
+                const padY = n.h / 2 + boxHH + 8;
+                const dx = Math.abs(px - n.ax);
+                const dy = Math.abs(py - n.ay);
+                if (dx < padX && dy < padY) {
+                  penalty += 950 + (padX - dx) * 2.5 + (padY - dy) * 3.5;
+                }
               }
-            }
 
-            if (penalty < bestPenalty) {
-              bestPenalty = penalty;
-              bestT = candT;
-              bestPt = pt;
+              // Защита от перекрёстков
+              for (let xIdx = 0; xIdx < crossings.length; xIdx++) {
+                const d = Math.hypot(px - crossings[xIdx].x, py - crossings[xIdx].y);
+                if (d < 48) penalty += (48 - d) * 8;
+              }
+
+              // Защита от прилипания к чужой полосе (чтобы всегда было ясно, чья это подпись)
+              for (let oe = 0; oe < edgeSamples.length; oe++) {
+                if (oe === e.id) continue;
+                const es = edgeSamples[oe];
+                if (px < es.minX || px > es.maxX || py < es.minY || py > es.maxY) continue;
+                for (let sp = 0; sp < es.pts.length; sp++) {
+                  const d = Math.hypot(px - es.pts[sp].x, py - es.pts[sp].y);
+                  if (d < 26) {
+                    penalty += (26 - d) * 18;
+                  }
+                }
+              }
+
+              // Защита от наложения подписей друг на друга
+              for (let pIdx = 0; pIdx < placed.length; pIdx++) {
+                const other = placed[pIdx];
+                const minSepX = boxHW + other.hw + 8;
+                const minSepY = boxHH + other.hh + 6;
+                const dx = Math.abs(px - other.x);
+                const dy = Math.abs(py - other.y);
+                if (dx < minSepX && dy < minSepY) {
+                  penalty += 460 + (minSepX - dx) * 3.5 + (minSepY - dy) * 6;
+                }
+              }
+
+              if (penalty < bestPenalty) {
+                bestPenalty = penalty;
+                bestT = candT;
+                bestSide = side;
+                bestBox = { x: px, y: py, hw: boxHW, hh: boxHH };
+              }
             }
           }
 
           e.labelT = bestT;
-          placed.push({ x: bestPt.x, y: bestPt.y, w: e.labelWBold });
+          e.labelSide = bestSide;
+          placed.push(bestBox);
         }
       }
 
@@ -2486,6 +2637,232 @@
       }
 
       /* -----------------------------------------------------------------------
+         5.5. ПЛАВНАЯ ХОРЕОГРАФИЯ ЗАГОРАНИЯ ЦВЕТОВ (ЦЕЛЬ → СВЯЗИ → СОСЕДИ)
+         ----------------------------------------------------------------------- */
+      let visualClock = 0;
+      let visBeamAlpha = 0;
+      let lastBeamNodeId = null;
+      const tierVisAlpha = {};
+      RANK_ORDER.forEach(r => { tierVisAlpha[r] = 0.52; });
+
+      function expApproach(curr, target, tau, dt) {
+        if (Math.abs(target - curr) < 0.0012) return target;
+        const k = 1 - Math.exp(-dt / Math.max(0.012, tau));
+        const next = curr + (target - curr) * k;
+        return Math.abs(target - next) < 0.0012 ? target : next;
+      }
+
+      function blendRgb(a, b, k) {
+        const t = Math.min(1, Math.max(0, k));
+        if (t <= 0.005) return `${a[0]}, ${a[1]}, ${a[2]}`;
+        if (t >= 0.995) return `${b[0]}, ${b[1]}, ${b[2]}`;
+        return `${Math.round(a[0] + (b[0] - a[0]) * t)}, ${Math.round(a[1] + (b[1] - a[1]) * t)}, ${Math.round(a[2] + (b[2] - a[2]) * t)}`;
+      }
+
+      function triggerFocusWave(originId, isTraceMode) {
+        const now = visualClock;
+
+        if (!originId) {
+          for (let i = 0; i < nodeList.length; i++) {
+            nodeList[i].visWakeAt = now;
+            nodeList[i].visFlarePending = false;
+          }
+          for (let i = 0; i < edgeList.length; i++) {
+            edgeList[i].visWakeAt = now;
+          }
+          return;
+        }
+
+        if (isTraceMode && crownTrace.active) {
+          const isReverse = crownTrace.sourceId === 'sp';
+          for (let i = 0; i < nodeList.length; i++) {
+            const n = nodeList[i];
+            if (crownTrace.nodeIds.has(n.id)) {
+              const depth = crownTrace.depthMap.get(n.id) || 0;
+              n.visWakeAt = now + depth * 0.068;
+              if (depth === 0) {
+                n.visFlare = Math.max(n.visFlare, 0.85);
+                n.visFlarePending = false;
+              } else {
+                n.visFlarePending = true;
+              }
+            } else {
+              n.visWakeAt = now;
+              n.visFlarePending = false;
+            }
+          }
+          for (let i = 0; i < edgeList.length; i++) {
+            const e = edgeList[i];
+            if (crownTrace.edgeIds.has(e.id)) {
+              const startId = isReverse ? e.to : e.from;
+              const d = crownTrace.depthMap.get(startId) || 0;
+              e.visWakeAt = now + d * 0.068 + 0.025;
+              e.visWaveStart = e.visWakeAt;
+              e.visWaveDir = isReverse ? -1 : 1;
+            } else {
+              e.visWakeAt = now;
+            }
+          }
+          return;
+        }
+
+        const neighborWakeMap = new Map();
+        let connectedOrder = 0;
+
+        for (let i = 0; i < edgeList.length; i++) {
+          const e = edgeList[i];
+          if (e.from === originId || e.to === originId) {
+            const stagger = (connectedOrder % 5) * 0.011;
+            e.visWakeAt = now + 0.042 + stagger;
+            e.visWaveStart = now + 0.020 + stagger;
+            e.visWaveDir = (e.from === originId) ? 1 : -1;
+
+            const otherId = (e.from === originId) ? e.to : e.from;
+            const nbWake = now + 0.112 + stagger * 1.15;
+            if (!neighborWakeMap.has(otherId) || nbWake < neighborWakeMap.get(otherId)) {
+              neighborWakeMap.set(otherId, nbWake);
+            }
+            connectedOrder++;
+          } else {
+            e.visWakeAt = now + 0.015;
+          }
+        }
+
+        for (let i = 0; i < nodeList.length; i++) {
+          const n = nodeList[i];
+          if (n.id === originId) {
+            n.visWakeAt = now;
+            n.visFlare = Math.max(n.visFlare, 0.85);
+            n.visFlarePending = false;
+          } else if (neighborWakeMap.has(n.id)) {
+            n.visWakeAt = neighborWakeMap.get(n.id);
+            n.visFlarePending = true;
+          } else {
+            n.visWakeAt = now + 0.015;
+            n.visFlarePending = false;
+          }
+        }
+      }
+
+      function stepVisualTransitions(dt) {
+        const stepDt = Math.min(0.032, Math.max(0.001, dt || (1 / 60)));
+        visualClock += stepDt;
+
+        const activeNeighborIds = new Set();
+        if (selectedId) {
+          activeNeighborIds.add(selectedId);
+          for (let i = 0; i < edgeList.length; i++) {
+            const e = edgeList[i];
+            if (e.from === selectedId) activeNeighborIds.add(e.to);
+            if (e.to === selectedId) activeNeighborIds.add(e.from);
+          }
+        }
+        const hasFocusMode = Boolean(selectedId || crownTrace.active);
+
+        for (let i = 0; i < nodeList.length; i++) {
+          const n = nodeList[i];
+          const isSelected = selectedId === n.id;
+          const isInTrace = crownTrace.active && crownTrace.nodeIds.has(n.id);
+          const isNeighbor = Boolean(selectedId && !isSelected && activeNeighborIds.has(n.id));
+          const isHovered = hoveredId === n.id;
+          const awake = visualClock >= n.visWakeAt;
+
+          let tAlpha = 1;
+          if (crownTrace.active) tAlpha = isInTrace ? 1 : 0.16;
+          else if (selectedId) tAlpha = (isSelected || isNeighbor) ? 1 : 0.22;
+          else if (rankFilter !== 'ALL' && n.rank !== rankFilter) tAlpha = 0.20;
+
+          const tSelect = isSelected ? 1 : 0;
+          const tTrace = isInTrace ? 1 : 0;
+          const tHighlight = (isSelected || isNeighbor || isInTrace) ? 1 : 0;
+
+          if (awake) {
+            if (n.visFlarePending) {
+              n.visFlarePending = false;
+              n.visFlare = Math.max(n.visFlare, isInTrace ? 0.80 : 0.60);
+            }
+            const riseTau = isSelected ? 0.072 : 0.105;
+            const fallTau = 0.130;
+
+            n.visAlpha = expApproach(n.visAlpha, tAlpha, tAlpha >= n.visAlpha ? riseTau : fallTau, stepDt);
+            n.visSelect = expApproach(n.visSelect, tSelect, tSelect >= n.visSelect ? 0.072 : 0.115, stepDt);
+            n.visTrace = expApproach(n.visTrace, tTrace, tTrace >= n.visTrace ? 0.095 : 0.125, stepDt);
+            n.visHighlight = expApproach(n.visHighlight, tHighlight, tHighlight >= n.visHighlight ? riseTau : fallTau, stepDt);
+          } else {
+            if (!isSelected && n.visSelect > 0) {
+              n.visSelect = expApproach(n.visSelect, 0, 0.115, stepDt);
+            }
+            if (!isInTrace && n.visTrace > 0) {
+              n.visTrace = expApproach(n.visTrace, 0, 0.125, stepDt);
+            }
+          }
+
+          n.visHover = expApproach(n.visHover, isHovered ? 1 : 0, isHovered ? 0.065 : 0.110, stepDt);
+          if (n.visFlare > 0) {
+            n.visFlare = expApproach(n.visFlare, 0, 0.185, stepDt);
+          }
+        }
+
+        for (let i = 0; i < edgeList.length; i++) {
+          const e = edgeList[i];
+          const a = nodeMap.get(e.from);
+          const b = nodeMap.get(e.to);
+          const isConnectedToSelected = Boolean(selectedId && (e.from === selectedId || e.to === selectedId));
+          const isInTrace = Boolean(crownTrace.active && crownTrace.edgeIds.has(e.id));
+          const isActiveEdge = crownTrace.active ? isInTrace : isConnectedToSelected;
+          const matchesFilter = rankFilter === 'ALL' || a.rank === rankFilter || b.rank === rankFilter;
+          const awake = visualClock >= e.visWakeAt;
+
+          let tAlpha = 0.50;
+          if (crownTrace.active) {
+            tAlpha = isInTrace ? 0.98 : (isConnectedToSelected ? 0.28 : 0.07);
+          } else if (selectedId) {
+            tAlpha = isConnectedToSelected ? 0.96 : 0.10;
+          } else if (!matchesFilter) {
+            tAlpha = 0.12;
+          }
+
+          const tActive = isActiveEdge ? 1 : 0;
+          const tTrace = isInTrace ? 1 : 0;
+
+          let tLabelAlpha = 0;
+          if (labelMode !== 'off') {
+            if (crownTrace.active) {
+              // В режиме «ПУТЬ ДО S+» подписываем прямые связи выбранного узла,
+              // а верхние этажи проявляем только при приближении, без каши из 25 надписей
+              if (isConnectedToSelected && isInTrace) {
+                tLabelAlpha = 0.94;
+              } else if (isInTrace && cam.zoom >= 0.76) {
+                tLabelAlpha = 0.80 * Math.min(1, (cam.zoom - 0.76) / 0.16);
+              }
+            } else if (isConnectedToSelected) {
+              tLabelAlpha = 0.94;
+            } else if (labelMode === 'always' && !hasFocusMode && cam.zoom >= 0.64) {
+              const zoomFade = Math.min(1, (cam.zoom - 0.64) / 0.22);
+              tLabelAlpha = (matchesFilter ? 0.48 : 0.12) * zoomFade;
+            }
+          }
+
+          if (awake) {
+            const wireRise = 0.092;
+            const wireFall = 0.128;
+            e.visAlpha = expApproach(e.visAlpha, tAlpha, tAlpha >= e.visAlpha ? wireRise : wireFall, stepDt);
+            e.visActive = expApproach(e.visActive, tActive, tActive >= e.visActive ? wireRise : wireFall, stepDt);
+            e.visTrace = expApproach(e.visTrace, tTrace, tTrace >= e.visTrace ? 0.095 : wireFall, stepDt);
+            e.visLabelAlpha = expApproach(e.visLabelAlpha, tLabelAlpha, tLabelAlpha >= e.visLabelAlpha ? 0.105 : 0.090, stepDt);
+          }
+        }
+
+        const tBeam = (selectedId && floatWin.open) ? 1 : 0;
+        visBeamAlpha = expApproach(visBeamAlpha, tBeam, tBeam ? 0.095 : 0.085, stepDt);
+        for (let i = 0; i < RANK_ORDER.length; i++) {
+          const r = RANK_ORDER[i];
+          const activeTier = rankFilter === 'ALL' || rankFilter === r;
+          tierVisAlpha[r] = expApproach(tierVisAlpha[r], activeTier ? 0.52 : 0.18, 0.11, stepDt);
+        }
+      }
+
+      /* -----------------------------------------------------------------------
          6. ТОСТЫ, ПЛАВАЮЩЕЕ ОКНО И TELEGRAM BRIDGE
          ----------------------------------------------------------------------- */
       const toastBox = document.getElementById('toastBox');
@@ -2540,9 +2917,11 @@
       function getWindowPresets() {
         const safeW = Math.max(276, vw - 22);
         const safeH = Math.max(240, vh - 144);
+        const isMobile = vw < 640;
+        const stdH = isMobile ? Math.max(255, Math.round(vh * 0.46)) : 450;
         return [
-          { w: Math.min(308, safeW), h: Math.min(305, safeH) },
-          { w: Math.min(392, safeW), h: Math.min(450, safeH) },
+          { w: Math.min(308, safeW), h: Math.min(isMobile ? Math.round(vh * 0.36) : 305, safeH) },
+          { w: Math.min(392, safeW), h: Math.min(stdH, safeH) },
           { w: Math.min(510, safeW), h: Math.min(610, safeH) }
         ];
       }
@@ -2608,12 +2987,16 @@
         const wasSameNode = selectedId === nodeId;
 
         selectedId = nodeId;
+        lastBeamNodeId = nodeId;
         if (crownTrace.active && crownTrace.sourceId !== nodeId) {
           disableCrownTrace();
         }
         if (rankFilter !== 'ALL' && node.rank !== rankFilter) {
           rankFilter = 'ALL';
           updateRankPills();
+        }
+        if (!cfg.refresh) {
+          triggerFocusWave(nodeId, false);
         }
 
         if (floatWin.minimized && !cfg.refresh) {
@@ -2721,7 +3104,6 @@
           document.getElementById('cardBody').scrollTop = 0;
         }
 
-        // Звук узла + нейтральный звук появления плашки (без дублей при рефреше)
         if (!cfg.refresh && !cfg.silent) {
           if (!cfg.skipNodeTone) {
             sfx.nodeTap(node);
@@ -2742,6 +3124,7 @@
         floatWin.open = false;
         selectedId = null;
         if (crownTrace.active) disableCrownTrace();
+        triggerFocusWave(null, false);
         cardEl.classList.add('card-hidden');
         if (wasOpen && !silent) sfx.close();
         syncTelegramBackButton();
@@ -2774,7 +3157,7 @@
         clearTimeout(tgViewportTimer);
         tgViewportTimer = setTimeout(() => {
           resize();
-          if (!selectedId && !floatWin.open && (performance.now() - appStartTime) < 2500) {
+          if (!selectedId && !floatWin.open && !cam.userZoomLocked && (performance.now() - appStartTime) < 2500) {
             fitGraphToScreen(false);
           }
         }, 60);
@@ -2938,12 +3321,9 @@
           cam.x = cam.targetX = cx;
           cam.y = cam.targetY = cy;
           cam.zoom = cam.targetZoom = z;
-          cam.animating = false;
+          stopCamAnim();
         } else {
-          cam.targetX = cx;
-          cam.targetY = cy;
-          cam.targetZoom = z;
-          cam.animating = true;
+          startCamGlide(cx, cy, z);
         }
       }
 
@@ -2961,19 +3341,45 @@
       function focusNode(nodeId, openCard, cardOpts) {
         const n = nodeMap.get(nodeId);
         if (!n) return;
+        const cfg = cardOpts || {};
+        const wasTraceActive = crownTrace.active;
         if (openCard) openFloatingCard(nodeId, cardOpts);
 
-        const targetZoom = vw < 640 ? 0.86 : 1.00;
-        let offsetX = 0;
-        let offsetY = 0;
-        if (floatWin.open && !floatWin.minimized) {
-          if (vw >= 768) offsetX = (floatWin.w * 0.36) / targetZoom;
-          else offsetY = (floatWin.h * 0.32) / targetZoom;
+        let targetZoom = cam.animating ? cam.targetZoom : cam.zoom;
+        if (cfg.targetZoom !== undefined) {
+          targetZoom = cfg.targetZoom;
+        } else if (wasTraceActive && !crownTrace.active && cam.preTraceZoom !== null) {
+          targetZoom = cam.preTraceZoom;
+          cam.preTraceZoom = null;
+        } else if (!cam.userZoomLocked && openCard && targetZoom < 0.62) {
+          targetZoom = vw < 640 ? 0.66 : 0.74;
         }
-        cam.targetX = n.x + offsetX;
-        cam.targetY = n.y + offsetY;
-        cam.targetZoom = targetZoom;
-        cam.animating = true;
+
+        let desiredScreenX = vw / 2;
+        let desiredScreenY = vh / 2;
+        if (floatWin.open && !floatWin.minimized) {
+          if (vw >= 768) {
+            const winMidX = floatWin.x + floatWin.w / 2;
+            if (winMidX >= vw / 2) {
+              desiredScreenX = Math.max(96, (20 + Math.max(120, floatWin.x - 16)) / 2);
+            } else {
+              desiredScreenX = Math.min(vw - 96, (Math.min(vw - 120, floatWin.x + floatWin.w + 16) + (vw - 20)) / 2);
+            }
+          } else {
+            const winMidY = floatWin.y + floatWin.h / 2;
+            if (winMidY >= vh / 2) {
+              const freeBottom = Math.max(96, floatWin.y - 12);
+              desiredScreenY = Math.max(76, (60 + freeBottom) / 2);
+            } else {
+              const freeTop = Math.min(vh - 96, floatWin.y + floatWin.h + 12);
+              desiredScreenY = Math.min(vh - 82, (freeTop + (vh - 68)) / 2);
+            }
+          }
+        }
+
+        const targetX = n.x + (vw / 2 - desiredScreenX) / targetZoom;
+        const targetY = n.y + (vh / 2 - desiredScreenY) / targetZoom;
+        startCamGlide(targetX, targetY, targetZoom);
       }
 
       function hitTestNode(sx, sy) {
@@ -2995,27 +3401,50 @@
       /* -----------------------------------------------------------------------
          8. ФИЗИКА ТЕНСЕГРИТИ
          ----------------------------------------------------------------------- */
-      function stepPhysics() {
+      function stepPhysics(dt) {
         if (cam.animating) {
-          const lerp = 0.12;
-          cam.x += (cam.targetX - cam.x) * lerp;
-          cam.y += (cam.targetY - cam.y) * lerp;
-          cam.zoom += (cam.targetZoom - cam.zoom) * lerp;
+          const stepDt = Math.min(0.022, Math.max(0.001, dt || (1 / 60)));
+          cam.glideTime += stepDt;
+
+          const rampT = Math.min(1, cam.glideTime / 0.16);
+          const rampEase = rampT * rampT * (3 - 2 * rampT);
+          const effectiveSmooth = cam.smoothTime * (1.75 - 0.75 * rampEase);
+          const maxWorldSpeed = 2100 / Math.max(0.32, cam.zoom);
+
+          const sx = smoothDamp(cam.x, cam.targetX, cam.vx, effectiveSmooth, stepDt, maxWorldSpeed);
+          const sy = smoothDamp(cam.y, cam.targetY, cam.vy, effectiveSmooth, stepDt, maxWorldSpeed);
+          const curLogZ = Math.log(Math.max(0.05, cam.zoom));
+          const tgtLogZ = Math.log(Math.max(0.05, cam.targetZoom));
+          const sz = smoothDamp(curLogZ, tgtLogZ, cam.vZoom, effectiveSmooth, stepDt, 2.4);
+
+          cam.x = sx.value;
+          cam.vx = sx.vel;
+          cam.y = sy.value;
+          cam.vy = sy.vel;
+          cam.zoom = Math.exp(sz.value);
+          cam.vZoom = sz.vel;
+
           if (
-            Math.abs(cam.targetX - cam.x) < 0.4 &&
-            Math.abs(cam.targetY - cam.y) < 0.4 &&
-            Math.abs(cam.targetZoom - cam.zoom) < 0.002
+            Math.abs(cam.targetX - cam.x) < 0.15 &&
+            Math.abs(cam.targetY - cam.y) < 0.15 &&
+            Math.abs(cam.targetZoom - cam.zoom) < 0.0006 &&
+            Math.abs(cam.vx) < 1.5 &&
+            Math.abs(cam.vy) < 1.5 &&
+            Math.abs(cam.vZoom) < 0.008
           ) {
             cam.x = cam.targetX;
             cam.y = cam.targetY;
             cam.zoom = cam.targetZoom;
-            cam.animating = false;
+            stopCamAnim();
           }
         }
 
-        const anchorK = 0.026;
-        const springK = 0.017;
-        const damping = 0.84;
+        // Выравниваем шаг пружин по dt, чтобы 60 Гц и 120 Гц экраны ощущались одинаково упруго
+        const physScale = Math.min(1.8, Math.max(0.25, (dt || (1 / 60)) * 60));
+        const anchorK = 0.026 * physScale;
+        const springK = 0.017 * physScale;
+        const repulseK = 0.06 * physScale;
+        const damping = Math.pow(0.84, physScale);
 
         for (let i = 0; i < nodeList.length; i++) {
           const n = nodeList[i];
@@ -3052,11 +3481,11 @@
               const overlapX = minDX - Math.abs(dx);
               const overlapY = minDY - Math.abs(dy);
               if (overlapX < overlapY) {
-                const push = overlapX * 0.06 * (dx >= 0 ? 1 : -1);
+                const push = overlapX * repulseK * (dx >= 0 ? 1 : -1);
                 if (pointerState.draggingNode !== a) a.vx -= push;
                 if (pointerState.draggingNode !== b) b.vx += push;
               } else {
-                const push = overlapY * 0.06 * (dy >= 0 ? 1 : -1);
+                const push = overlapY * repulseK * (dy >= 0 ? 1 : -1);
                 if (pointerState.draggingNode !== a) a.vy -= push;
                 if (pointerState.draggingNode !== b) b.vy += push;
               }
@@ -3073,13 +3502,15 @@
           }
           n.vx *= damping;
           n.vy *= damping;
-          n.x += n.vx;
-          n.y += n.vy;
+          n.x += n.vx * physScale;
+          n.y += n.vy * physScale;
         }
+
+        stepVisualTransitions(dt);
       }
 
       /* -----------------------------------------------------------------------
-         9. ОТРИСОВКА: БЫСТРЫЙ BLOOM, РАЗРЫВ ПРОВОДА И «ТЕКСТ ВДОЛЬ ЛИНИИ»
+         9. ОТРИСОВКА: ГАУССОВ BLOOM-СПРАЙТ, РАЗРЫВ ПРОВОДА И «ТЕКСТ ВДОЛЬ ЛИНИИ»
          ----------------------------------------------------------------------- */
       function roundRectPath(c, x, y, w, h, r) {
         c.beginPath();
@@ -3110,25 +3541,69 @@
         c.restore();
       }
 
-      function drawLayeredBloom(c, x, y, w, h, r, rgb, boost) {
-        const cx = x + w / 2;
-        const cy = y + h / 2;
-        const rad = Math.max(w, h) * (0.64 + boost * 0.14);
-        const halo = c.createRadialGradient(cx, cy, h * 0.15, cx, cy, rad);
-        halo.addColorStop(0, `rgba(${rgb}, ${Math.min(0.42, 0.18 + boost * 0.18)})`);
-        halo.addColorStop(0.55, `rgba(${rgb}, ${Math.min(0.18, 0.06 + boost * 0.08)})`);
+      function getBloomSprite(key, w, h, r, rgb) {
+        const cached = bloomSpriteCache.get(key);
+        if (cached) return cached;
+
+        const cw = w + BLOOM_PAD * 2;
+        const ch = h + BLOOM_PAD * 2;
+        const off = document.createElement('canvas');
+        off.width = cw;
+        off.height = ch;
+        const oc = off.getContext('2d');
+
+        const cx = cw / 2;
+        const cy = ch / 2;
+        const rx = cx * 0.96;
+        const ry = cy * 0.96;
+
+        // Эллиптический ореол по форме ноды с гарантированным затуханием в 0.000 до края спрайта
+        oc.save();
+        oc.translate(cx, cy);
+        oc.scale(rx, ry);
+        const halo = oc.createRadialGradient(0, 0, 0.14, 0, 0, 1);
+        halo.addColorStop(0, `rgba(${rgb}, 0.42)`);
+        halo.addColorStop(0.36, `rgba(${rgb}, 0.22)`);
+        halo.addColorStop(0.68, `rgba(${rgb}, 0.065)`);
+        halo.addColorStop(0.88, `rgba(${rgb}, 0.012)`);
         halo.addColorStop(1, `rgba(${rgb}, 0)`);
-        c.fillStyle = halo;
-        c.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+        oc.fillStyle = halo;
+        oc.beginPath();
+        oc.arc(0, 0, 1, 0, Math.PI * 2);
+        oc.fill();
+        oc.restore();
 
-        roundRectPath(c, x, y, w, h, r);
-        c.strokeStyle = `rgba(${rgb}, ${Math.min(0.26, 0.10 + boost * 0.12)})`;
-        c.lineWidth = 10 + boost * 4;
-        c.stroke();
+        oc.save();
+        oc.shadowColor = `rgba(${rgb}, 0.92)`;
+        oc.shadowBlur = 24;
+        roundRectPath(oc, BLOOM_PAD, BLOOM_PAD, w, h, r);
+        oc.strokeStyle = `rgba(${rgb}, 0.72)`;
+        oc.lineWidth = 3.5;
+        oc.stroke();
 
-        c.strokeStyle = `rgba(${rgb}, ${Math.min(0.45, 0.22 + boost * 0.18)})`;
-        c.lineWidth = 4.5 + boost * 1.5;
-        c.stroke();
+        oc.shadowBlur = 10;
+        oc.strokeStyle = `rgba(${rgb}, 0.85)`;
+        oc.lineWidth = 2.0;
+        oc.stroke();
+        oc.restore();
+
+        bloomSpriteCache.set(key, off);
+        return off;
+      }
+
+      function drawCachedBloom(c, key, x, y, w, h, r, rgb, boost, alphaScale) {
+        const intensity = Math.min(1, 0.24 + boost * 0.56) * (alphaScale !== undefined ? alphaScale : 1);
+        if (intensity <= 0.015) return;
+        const sprite = getBloomSprite(key, w, h, r, rgb);
+        const expand = Math.max(0, boost - 0.15) * 4.5;
+        const dx = x - BLOOM_PAD - expand;
+        const dy = y - BLOOM_PAD - expand * 0.65;
+        const dw = w + (BLOOM_PAD + expand) * 2;
+        const dh = h + (BLOOM_PAD + expand * 0.65) * 2;
+        c.save();
+        c.globalAlpha *= intensity;
+        c.drawImage(sprite, dx, dy, dw, dh);
+        c.restore();
       }
 
       function drawAlongLineLabel(c, lbl) {
@@ -3139,24 +3614,18 @@
           c.scale(lbl.scale, lbl.scale);
         }
         c.font = lbl.bright
-          ? '600 9.6px -apple-system, BlinkMacSystemFont, Roboto, sans-serif'
-          : '400 8.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+          ? '500 9.2px -apple-system, BlinkMacSystemFont, Roboto, sans-serif'
+          : '400 8px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.lineJoin = 'round';
         c.miterLimit = 2;
 
-        c.globalAlpha = Math.min(1, lbl.alpha * 1.15);
+        // Тонкая чистая тёмная подложка без размытой двойной обводки
+        c.globalAlpha = Math.min(0.95, lbl.alpha * 0.95);
         c.strokeStyle = '#040710';
-        c.lineWidth = lbl.bright ? 4.4 : 3.2;
+        c.lineWidth = lbl.bright ? 2.6 : 2.1;
         c.strokeText(lbl.text, 0, 0);
-
-        if (lbl.bright) {
-          c.globalAlpha = lbl.alpha * 0.32;
-          c.strokeStyle = lbl.accent;
-          c.lineWidth = 2.0;
-          c.strokeText(lbl.text, 0, 0);
-        }
 
         c.globalAlpha = lbl.alpha;
         c.fillStyle = lbl.fill;
@@ -3169,15 +3638,15 @@
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Фон пустоты
-        const bgGrad = ctx.createRadialGradient(vw * 0.5, vh * 0.44, 24, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.82);
-        bgGrad.addColorStop(0, '#0c152b');
-        bgGrad.addColorStop(0.52, '#050914');
-        bgGrad.addColorStop(1, '#020409');
-        ctx.fillStyle = bgGrad;
+        if (!cachedBgGrad) {
+          cachedBgGrad = ctx.createRadialGradient(vw * 0.5, vh * 0.44, 24, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.82);
+          cachedBgGrad.addColorStop(0, '#0c152b');
+          cachedBgGrad.addColorStop(0.52, '#050914');
+          cachedBgGrad.addColorStop(1, '#020409');
+        }
+        ctx.fillStyle = cachedBgGrad;
         ctx.fillRect(0, 0, vw, vh);
 
-        // Звёзды
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
           const sx = ((s.x * vw - cam.x * 0.055) % vw + vw) % vw;
@@ -3188,7 +3657,6 @@
           ctx.fill();
         }
 
-        // Тонкая координатная сетка
         const gridStep = 74 * cam.zoom;
         if (gridStep > 22) {
           const ox = ((vw / 2 - cam.x * cam.zoom) % gridStep + gridStep) % gridStep;
@@ -3201,30 +3669,19 @@
           ctx.stroke();
         }
 
-        const activeNeighborIds = new Set();
-        if (selectedId) {
-          activeNeighborIds.add(selectedId);
-          edgeList.forEach(e => {
-            if (e.from === selectedId) activeNeighborIds.add(e.to);
-            if (e.to === selectedId) activeNeighborIds.add(e.from);
-          });
-        }
-
         ctx.save();
         ctx.translate(vw / 2, vh / 2);
         ctx.scale(cam.zoom, cam.zoom);
         ctx.translate(-cam.x, -cam.y);
 
-        // Подписи этажей слева
         const tierY = { E: 540, D: 360, C: 180, B: 0, A: -180, S: -360, SP: -545 };
         ctx.font = '700 11px ui-monospace, Menlo, Consolas, monospace';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
         RANK_ORDER.forEach(r => {
           const st = RANK_STYLES[r];
-          const activeTier = rankFilter === 'ALL' || rankFilter === r;
-          ctx.fillStyle = activeTier ? st.color : 'rgba(148,163,184,0.16)';
-          ctx.globalAlpha = activeTier ? 0.52 : 0.18;
+          ctx.fillStyle = st.color;
+          ctx.globalAlpha = tierVisAlpha[r];
           ctx.fillText(st.name, -558, tierY[r]);
         });
         ctx.globalAlpha = 1;
@@ -3232,7 +3689,6 @@
         const traceAge = crownTrace.active ? (now - crownTrace.startTime) * 0.001 : 0;
         const passiveLabels = [];
         const activeLabels = [];
-        const hasFocusMode = Boolean(selectedId || crownTrace.active);
 
         function drawSingleEdge(e, wantHighlightedPass) {
           const a = nodeMap.get(e.from);
@@ -3240,79 +3696,45 @@
           const stA = RANK_STYLES[a.rank];
           const stB = RANK_STYLES[b.rank];
 
-          const isConnectedToSelected = Boolean(selectedId && (e.from === selectedId || e.to === selectedId));
-          const isInTrace = Boolean(crownTrace.active && crownTrace.edgeIds.has(e.id));
-          const isActiveEdge = crownTrace.active ? isInTrace : isConnectedToSelected;
-          if (isActiveEdge !== wantHighlightedPass) return;
+          const activeMix = e.visActive;
+          const traceMix = e.visTrace;
+          const isElevatedPass = activeMix > 0.04 || traceMix > 0.04;
+          if (isElevatedPass !== wantHighlightedPass) return;
 
-          const matchesFilter = rankFilter === 'ALL' || a.rank === rankFilter || b.rank === rankFilter;
-
-          let alpha = 0.50;
-          if (crownTrace.active) {
-            alpha = isInTrace ? 0.98 : (isConnectedToSelected ? 0.28 : 0.07);
-          } else if (selectedId) {
-            alpha = isConnectedToSelected ? 0.96 : 0.10;
-          } else if (!matchesFilter) {
-            alpha = 0.12;
-          }
-
+          const alpha = e.visAlpha;
           const geom = computeEdgeGeometry(e, false);
           const pStart = geom.pStart;
           const ctrl = geom.ctrl;
           const pEnd = geom.pEnd;
           const dist = geom.dist;
 
-          let showLabel = false;
-          let labelBright = false;
-          let labelAlpha = 0;
-
-          if (labelMode !== 'off' && dist > 64) {
-            if (isActiveEdge) {
-              showLabel = true;
-              labelBright = true;
-              labelAlpha = (crownTrace.active && !isConnectedToSelected && e.to !== 'sp') ? 0.88 : 0.98;
-            } else if (labelMode === 'always' && !hasFocusMode && cam.zoom >= 0.60) {
-              showLabel = true;
-              labelBright = false;
-              const zoomFade = Math.min(1, (cam.zoom - 0.60) / 0.24);
-              labelAlpha = (matchesFilter ? 0.56 : 0.14) * zoomFade;
-            }
-          }
-
-          const t0 = e.labelT;
-          let useWireBreak = false;
-          let t1 = t0, t2 = t0;
-          let lblX = 0, lblY = 0, lblAngle = 0;
+          const labelAlpha = e.visLabelAlpha;
+          const showLabel = labelAlpha > 0.015 && dist > 64;
+          const labelBright = activeMix > 0.24 || traceMix > 0.24;
 
           if (showLabel) {
+            const t0 = e.labelT;
+            const basePt = quadPoint(pStart, ctrl, pEnd, t0);
             const tan = quadTangent(pStart, ctrl, pEnd, t0);
             const speed = Math.max(1, Math.hypot(tan.x, tan.y));
-            const labelScale = labelBright && cam.zoom < 0.85
-              ? Math.min(1.36, 0.85 / Math.max(0.45, cam.zoom))
+            const ux = -tan.y / speed;
+            const uy = tan.x / speed;
+
+            // Аккуратная компенсация без раздувания (текст всегда тоньше и меньше заголовков узлов)
+            const labelScale = labelBright && cam.zoom < 0.78
+              ? Math.min(1.12, 0.78 / Math.max(0.55, cam.zoom))
               : 1;
-            const textW = labelBright ? (e.labelWBold * labelScale) : e.labelWThin;
-            const gapPad = labelBright ? (14 * labelScale) : 9;
-            const dt = ((textW + gapPad) * 0.5) / speed;
-            t1 = t0 - dt;
-            t2 = t0 + dt;
+            const offset = (labelBright ? 9.5 : 8.0) * (e.labelSide || 1);
+            const lblX = basePt.x + ux * offset;
+            const lblY = basePt.y + uy * offset;
+            const lblAngle = normalizeReadableAngle(Math.atan2(tan.y, tan.x));
 
-            if (t1 > 0.08 && t2 < 0.90 && (t2 - t1) < 0.76) {
-              useWireBreak = true;
-              const gapA = quadPoint(pStart, ctrl, pEnd, t1);
-              const gapB = quadPoint(pStart, ctrl, pEnd, t2);
-              lblX = (gapA.x + gapB.x) * 0.5;
-              lblY = (gapA.y + gapB.y) * 0.5;
-              lblAngle = normalizeReadableAngle(Math.atan2(gapB.y - gapA.y, gapB.x - gapA.x));
-            } else {
-              const midPt = quadPoint(pStart, ctrl, pEnd, t0);
-              lblX = midPt.x;
-              lblY = midPt.y;
-              lblAngle = normalizeReadableAngle(Math.atan2(tan.y, tan.x));
-            }
-
-            const accentColor = isInTrace
-              ? '#fde047'
-              : (e.type === 'feedback' ? '#facc15' : (e.type === 'parallel' ? '#d8b4fe' : stB.color));
+            const wireRgbArr = traceMix > 0.45
+              ? RGB_GOLD
+              : (e.type === 'feedback' ? RGB_FEEDBACK : (e.type === 'parallel' ? RGB_PARALLEL : stB.rgbArr));
+            const softFill = labelBright
+              ? `rgb(${blendRgb(wireRgbArr, RGB_ICE, 0.54)})`
+              : `rgb(${blendRgb(wireRgbArr, RGB_ICE, 0.32)})`;
 
             const lblObj = {
               x: lblX,
@@ -3322,41 +3744,29 @@
               text: e.label,
               bright: labelBright,
               alpha: labelAlpha,
-              accent: accentColor,
-              fill: labelBright
-                ? (isInTrace ? '#fef9c3' : '#f8fafc')
-                : (e.type === 'feedback' ? '#fde68a' : (e.type === 'parallel' ? '#e9d5ff' : '#cbd5e1'))
+              fill: softFill
             };
             if (labelBright) activeLabels.push(lblObj);
             else passiveLabels.push(lblObj);
           }
 
           const grad = ctx.createLinearGradient(pStart.x, pStart.y, pEnd.x, pEnd.y);
-          if (isInTrace) {
+          if (traceMix > 0.05) {
+            const midRgb = blendRgb(stB.rgbArr, RGB_CREAM, traceMix);
             grad.addColorStop(0, stA.color);
-            grad.addColorStop(0.5, '#fff3b0');
+            grad.addColorStop(0.5, `rgb(${midRgb})`);
             grad.addColorStop(1, stB.color);
           } else {
             grad.addColorStop(0, stA.color);
             grad.addColorStop(1, stB.color);
           }
 
+          // Полоса всегда остаётся цельной от узла до узла, чтобы связь читалась мгновенно
           const strokeWire = () => {
-            if (useWireBreak) {
-              const leftSeg = splitQuadLeft(pStart, ctrl, pEnd, t1);
-              const rightSeg = splitQuadRight(pStart, ctrl, pEnd, t2);
-              ctx.beginPath();
-              ctx.moveTo(leftSeg.p0.x, leftSeg.p0.y);
-              ctx.quadraticCurveTo(leftSeg.p1.x, leftSeg.p1.y, leftSeg.p2.x, leftSeg.p2.y);
-              ctx.moveTo(rightSeg.p0.x, rightSeg.p0.y);
-              ctx.quadraticCurveTo(rightSeg.p1.x, rightSeg.p1.y, rightSeg.p2.x, rightSeg.p2.y);
-              ctx.stroke();
-            } else {
-              ctx.beginPath();
-              ctx.moveTo(pStart.x, pStart.y);
-              ctx.quadraticCurveTo(ctrl.x, ctrl.y, pEnd.x, pEnd.y);
-              ctx.stroke();
-            }
+            ctx.beginPath();
+            ctx.moveTo(pStart.x, pStart.y);
+            ctx.quadraticCurveTo(ctrl.x, ctrl.y, pEnd.x, pEnd.y);
+            ctx.stroke();
           };
 
           ctx.save();
@@ -3364,52 +3774,44 @@
           else if (e.type === 'feedback') ctx.setLineDash([3, 5]);
           else ctx.setLineDash([]);
 
-          if (isInTrace || isConnectedToSelected) {
-            ctx.globalAlpha = isInTrace ? 0.25 : 0.18;
-            ctx.strokeStyle = isInTrace ? '#facc15' : stB.color;
-            ctx.lineWidth = isInTrace ? 8.2 : 6.2;
+          const glowMix = Math.max(activeMix, traceMix);
+          if (glowMix > 0.015) {
+            const glowRgb = traceMix > 0.05 ? blendRgb(stB.rgbArr, RGB_GOLD, traceMix) : stB.rgb;
+            ctx.globalAlpha = 0.19 * activeMix + 0.08 * traceMix;
+            ctx.strokeStyle = `rgb(${glowRgb})`;
+            ctx.lineWidth = 6.2 + 2.0 * traceMix;
             strokeWire();
           }
 
+          const baseW = e.type === 'feedback' ? 1.75 : 1.65;
           ctx.globalAlpha = alpha;
           ctx.strokeStyle = grad;
-          ctx.lineWidth = isInTrace ? 2.9 : (isConnectedToSelected ? 2.4 : (e.type === 'feedback' ? 1.75 : 1.65));
+          ctx.lineWidth = baseW + 0.78 * activeMix + 0.45 * traceMix;
           strokeWire();
           ctx.setLineDash([]);
 
-          if (useWireBreak && labelBright) {
-            const capA = quadPoint(pStart, ctrl, pEnd, t1);
-            const capB = quadPoint(pStart, ctrl, pEnd, t2);
-            ctx.globalAlpha = alpha * 0.85;
-            ctx.fillStyle = isInTrace ? '#fff3b0' : stB.color;
-            ctx.beginPath();
-            ctx.arc(capA.x, capA.y, 1.8, 0, Math.PI * 2);
-            ctx.arc(capB.x, capB.y, 1.8, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
           const endAngle = Math.atan2(pEnd.y - ctrl.y, pEnd.x - ctrl.x);
-          drawArrowhead(ctx, pEnd.x, pEnd.y, endAngle, (isInTrace || isConnectedToSelected) ? 10.5 : 8, isInTrace ? '#fff3b0' : stB.color);
+          const arrowRgb = traceMix > 0.05 ? blendRgb(stB.rgbArr, RGB_CREAM, traceMix) : stB.rgb;
+          drawArrowhead(ctx, pEnd.x, pEnd.y, endAngle, 8 + 2.5 * glowMix, `rgb(${arrowRgb})`);
 
           if (e.type === 'parallel') {
             const startAngle = Math.atan2(pStart.y - ctrl.y, pStart.x - ctrl.x);
-            drawArrowhead(ctx, pStart.x, pStart.y, startAngle, isConnectedToSelected ? 9.5 : 7, stA.color);
+            drawArrowhead(ctx, pStart.x, pStart.y, startAngle, 7 + 2.5 * activeMix, stA.color);
           }
 
-          if (alpha > 0.24) {
-            const speed = isInTrace ? 0.42 : (e.type === 'feedback' ? 0.18 : 0.25);
-            const count = isInTrace ? 2 : 1;
-            const pRgb = isInTrace ? '250, 204, 21' : (e.type === 'feedback' ? '253, 224, 71' : stB.rgb);
-            const pCore = isInTrace ? '#fffbeb' : (e.type === 'feedback' ? '#fde047' : stB.color);
-            const pR = isInTrace ? 3.4 : (isConnectedToSelected ? 3.0 : 2.1);
+          if (alpha > 0.20) {
+            const baseSpeed = e.type === 'feedback' ? 0.18 : 0.25;
+            const speed = baseSpeed + 0.16 * traceMix;
+            const count = traceMix > 0.45 ? 2 : 1;
+            const pBaseRgbArr = e.type === 'feedback' ? RGB_FEEDBACK : stB.rgbArr;
+            const pRgb = traceMix > 0.05 ? blendRgb(pBaseRgbArr, RGB_GOLD, traceMix) : (e.type === 'feedback' ? '253, 224, 71' : stB.rgb);
+            const pCore = traceMix > 0.55 ? '#fffbeb' : (e.type === 'feedback' ? '#fde047' : stB.color);
+            const pR = 2.1 + 0.9 * activeMix + 0.4 * traceMix;
 
             for (let k = 0; k < count; k++) {
               const prog = (t * speed + e.phase + k * 0.5) % 1;
-              let pAlpha = alpha;
-              if (useWireBreak && prog > t1 - 0.025 && prog < t2 + 0.025) pAlpha = 0;
-              if (pAlpha <= 0.01) continue;
               const pt = quadPoint(pStart, ctrl, pEnd, prog);
-              ctx.globalAlpha = pAlpha;
+              ctx.globalAlpha = alpha;
               ctx.fillStyle = `rgba(${pRgb}, 0.28)`;
               ctx.beginPath();
               ctx.arc(pt.x, pt.y, pR * 2.5, 0, Math.PI * 2);
@@ -3420,6 +3822,30 @@
               ctx.arc(pt.x, pt.y, pR, 0, Math.PI * 2);
               ctx.fill();
             }
+          }
+
+          const waveAge = visualClock - e.visWaveStart;
+          if (waveAge >= 0 && waveAge < 0.27 && glowMix > 0.03) {
+            const rawP = Math.min(1, waveAge / 0.25);
+            const easedP = 1 - (1 - rawP) * (1 - rawP);
+            const prog = e.visWaveDir === 1 ? easedP : (1 - easedP);
+            const sparkAlpha = Math.sin(rawP * Math.PI) * 0.92;
+            const sp = quadPoint(pStart, ctrl, pEnd, prog);
+            const sparkRgb = traceMix > 0.25 ? '250, 204, 21' : stB.rgb;
+
+            ctx.globalAlpha = sparkAlpha;
+            const spHalo = ctx.createRadialGradient(sp.x, sp.y, 1, sp.x, sp.y, 13);
+            spHalo.addColorStop(0, `rgba(${sparkRgb}, 0.72)`);
+            spHalo.addColorStop(1, `rgba(${sparkRgb}, 0)`);
+            ctx.fillStyle = spHalo;
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, 13, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, 3.2, 0, Math.PI * 2);
+            ctx.fill();
           }
 
           ctx.restore();
@@ -3435,7 +3861,11 @@
 
         // 3) Прямоугольные кирпичики поверх проводов и подписей
         const drawNodeOrder = nodeList.slice().sort((a, b) => {
-          const score = (n) => (pointerState.draggingNode === n ? 3 : (selectedId === n.id ? 2 : (crownTrace.active && crownTrace.nodeIds.has(n.id) ? 1 : 0)));
+          const score = (n) => (
+            pointerState.draggingNode === n
+              ? 4
+              : (selectedId === n.id ? 3 : Math.max(n.visSelect * 2.5, n.visTrace * 1.5, n.visHighlight))
+          );
           return score(a) - score(b);
         });
 
@@ -3443,14 +3873,14 @@
           const n = drawNodeOrder[i];
           const st = RANK_STYLES[n.rank];
           const isCrown = n.rank === 'SP';
-          const isSelected = selectedId === n.id;
-          const isHovered = hoveredId === n.id;
-          const isInTrace = crownTrace.active && crownTrace.nodeIds.has(n.id);
 
-          let alpha = 1;
-          if (crownTrace.active) alpha = isInTrace ? 1 : 0.16;
-          else if (selectedId && !activeNeighborIds.has(n.id)) alpha = 0.22;
-          else if (!selectedId && rankFilter !== 'ALL' && n.rank !== rankFilter) alpha = 0.20;
+          const alpha = n.visAlpha;
+          const selMix = n.visSelect;
+          const hiMix = n.visHighlight;
+          const traceMix = n.visTrace;
+          const hovMix = n.visHover;
+          const flareMix = n.visFlare;
+          const litMix = Math.max(selMix, hiMix * 0.72, traceMix * 0.90, hovMix * 0.45);
 
           const x = n.x - n.w / 2;
           const y = n.y - n.h / 2;
@@ -3460,20 +3890,39 @@
           ctx.globalAlpha = alpha;
 
           let waveBoost = 0;
-          if (isInTrace) {
+          if (traceMix > 0.05 && crownTrace.active) {
             const depth = crownTrace.depthMap.get(n.id) || 0;
             const waveDiff = Math.abs((traceAge * 3.2) - depth);
-            if (waveDiff < 1.2) waveBoost = (1.2 - waveDiff) * 0.7;
+            if (waveDiff < 1.2) waveBoost = (1.2 - waveDiff) * 0.65 * traceMix;
           }
 
-          const pulse = isSelected ? 0.25 * Math.sin(t * 4.2) : (isCrown ? 0.22 * Math.sin(t * 2.4) : 0);
-          const glowBoost = (isSelected ? 0.85 : (isInTrace ? 0.75 : (isHovered ? 0.5 : (isCrown ? 0.8 : 0.15)))) + pulse + waveBoost;
+          const pulse = selMix * 0.25 * Math.sin(t * 4.2) + (isCrown ? (1 - selMix * 0.5) * 0.22 * Math.sin(t * 2.4) : 0);
+          const baseGlow = isCrown ? 0.78 : 0.15;
+          const glowBoost = baseGlow
+            + 0.72 * selMix
+            + 0.34 * hiMix * (1 - selMix)
+            + 0.52 * traceMix * (1 - selMix * 0.6)
+            + 0.35 * hovMix * (1 - litMix)
+            + 0.55 * flareMix
+            + pulse
+            + waveBoost;
 
-          if (alpha > 0.35) {
+          const bloomRgb = traceMix > 0.02 ? blendRgb(st.rgbArr, RGB_GOLD, traceMix) : st.rgb;
+          const bloomVis = Math.max(0, (alpha - 0.18) / 0.82);
+
+          if (bloomVis > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = alpha * bloomVis;
             if (isCrown) {
-              drawLayeredBloom(ctx, x - 2, y - 2, n.w + 4, n.h + 4, 15, '0, 216, 255', glowBoost * 0.7);
+              drawCachedBloom(ctx, 'CROWN_CYAN', x, y, n.w, n.h, radius, '0, 216, 255', glowBoost * 0.72, 0.72);
             }
-            drawLayeredBloom(ctx, x, y, n.w, n.h, radius, isInTrace ? '250, 204, 21' : st.rgb, glowBoost);
+            if (traceMix < 0.98) {
+              drawCachedBloom(ctx, `RANK_${n.rank}`, x, y, n.w, n.h, radius, st.rgb, glowBoost, 1 - traceMix);
+            }
+            if (traceMix > 0.02) {
+              drawCachedBloom(ctx, isCrown ? 'TRACE_CROWN' : 'TRACE_NODE', x, y, n.w, n.h, radius, '250, 204, 21', glowBoost, traceMix);
+            }
+            ctx.restore();
           }
 
           roundRectPath(ctx, x, y, n.w, n.h, radius);
@@ -3488,7 +3937,16 @@
           }
           ctx.fill();
 
-          ctx.lineWidth = isSelected ? 2.5 : (isInTrace ? 2.2 : (isHovered ? 2.0 : 1.45));
+          const innerTint = 0.12 * selMix + 0.065 * hiMix * (1 - selMix) + 0.08 * traceMix + 0.10 * flareMix;
+          if (innerTint > 0.005) {
+            const innerGrad = ctx.createLinearGradient(x, y, x + n.w, y + n.h);
+            innerGrad.addColorStop(0, `rgba(${bloomRgb}, ${innerTint})`);
+            innerGrad.addColorStop(1, `rgba(${bloomRgb}, ${innerTint * 0.35})`);
+            ctx.fillStyle = innerGrad;
+            ctx.fill();
+          }
+
+          ctx.lineWidth = 1.45 + 1.05 * selMix + 0.55 * traceMix * (1 - selMix) + 0.45 * hiMix * (1 - selMix) + 0.42 * hovMix * (1 - litMix);
           if (isCrown) {
             const borderGrad = ctx.createLinearGradient(x, y, x + n.w, y + n.h);
             borderGrad.addColorStop(0, '#fff3b0');
@@ -3496,44 +3954,53 @@
             borderGrad.addColorStop(1, '#facc15');
             ctx.strokeStyle = borderGrad;
           } else {
-            ctx.strokeStyle = (isSelected || isInTrace) ? st.color : st.border;
+            const borderA = Math.min(1, 0.62 + 0.38 * litMix + 0.18 * flareMix);
+            ctx.strokeStyle = `rgba(${bloomRgb}, ${borderA})`;
           }
           ctx.stroke();
 
-          roundRectPath(ctx, x + 5, y + 8, 3.8, n.h - 16, 2);
-          ctx.fillStyle = isCrown ? '#fff3b0' : st.color;
+          const barW = 3.8 + 0.85 * selMix + 0.45 * flareMix;
+          roundRectPath(ctx, x + 5, y + 8, barW, n.h - 16, 2);
+          ctx.fillStyle = isCrown ? '#fff3b0' : `rgb(${bloomRgb})`;
           ctx.fill();
 
-          if (isSelected || isInTrace || n.rank === 'S' || isCrown) {
-            ctx.strokeStyle = isCrown ? '#00d8ff' : st.color;
+          const cornerAlpha = (n.rank === 'S' || isCrown) ? 1 : Math.max(selMix, traceMix, hiMix * 0.50);
+          if (cornerAlpha > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = alpha * cornerAlpha;
+            ctx.strokeStyle = isCrown ? '#00d8ff' : `rgb(${bloomRgb})`;
             ctx.lineWidth = 1.7;
             const cLen = isCrown ? 11 : 8;
             ctx.beginPath();
             ctx.moveTo(x - 1, y + cLen); ctx.lineTo(x - 1, y - 1); ctx.lineTo(x + cLen, y - 1);
             ctx.moveTo(x + n.w - cLen, y + n.h + 1); ctx.lineTo(x + n.w + 1, y + n.h + 1); ctx.lineTo(x + n.w + 1, y + n.h - cLen);
             ctx.stroke();
+            ctx.restore();
           }
 
           ctx.font = '700 10px ui-monospace, Menlo, Consolas, monospace';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'top';
-          ctx.fillStyle = st.color;
+          ctx.fillStyle = traceMix > 0.05 ? `rgb(${bloomRgb})` : st.color;
           ctx.fillText(n.code, x + 16, y + 9);
 
-          if (isInTrace && n.id !== crownTrace.sourceId) {
+          if (traceMix > 0.04 && n.id !== crownTrace.sourceId) {
+            ctx.save();
+            ctx.globalAlpha = alpha * traceMix;
             ctx.textAlign = 'right';
             ctx.fillStyle = '#fde047';
             ctx.fillText('✦', x + n.w - 11, y + 8);
+            ctx.restore();
           }
 
           ctx.textAlign = 'left';
           ctx.font = isCrown ? '700 13px -apple-system, BlinkMacSystemFont, Roboto, sans-serif' : '600 12.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
-          ctx.fillStyle = isCrown ? '#fffbeb' : '#f1f5f9';
+          ctx.fillStyle = isCrown ? '#fffbeb' : (litMix > 0.55 ? '#ffffff' : '#f1f5f9');
           const maxTextW = n.w - 26;
           ctx.fillText(n.shortTitle[0], x + 16, y + (isCrown ? 27 : 25), maxTextW);
           if (n.shortTitle[1]) {
             ctx.font = isCrown ? '500 11.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif' : '600 12.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
-            ctx.fillStyle = isCrown ? '#bae6fd' : '#e2e8f0';
+            ctx.fillStyle = isCrown ? '#bae6fd' : (litMix > 0.55 ? '#f1f5f9' : '#e2e8f0');
             ctx.fillText(n.shortTitle[1], x + 16, y + (isCrown ? 46 : 42), maxTextW);
           }
 
@@ -3542,9 +4009,10 @@
 
         ctx.restore(); // Выходим из world-space
 
-        // Световой луч-привязка от узла к плавающему окну
-        if (selectedId && floatWin.open) {
-          const selNode = nodeMap.get(selectedId);
+        // Плавный световой луч-привязка от узла к плавающему окну
+        const beamId = selectedId || lastBeamNodeId;
+        if (beamId && visBeamAlpha > 0.015) {
+          const selNode = nodeMap.get(beamId);
           if (selNode) {
             const ns = worldToScreen(selNode.x, selNode.y);
             const rect = cardEl.getBoundingClientRect();
@@ -3559,14 +4027,14 @@
             ctx.moveTo(ns.x, ns.y);
             ctx.lineTo(anchorOnWin.x, anchorOnWin.y);
             ctx.strokeStyle = beamColor;
-            ctx.globalAlpha = 0.45;
+            ctx.globalAlpha = 0.45 * visBeamAlpha;
             ctx.lineWidth = 1.5;
             ctx.setLineDash([5, 5]);
             ctx.lineDashOffset = -t * 28;
             ctx.stroke();
             ctx.setLineDash([]);
 
-            ctx.globalAlpha = 0.92;
+            ctx.globalAlpha = 0.92 * visBeamAlpha;
             ctx.fillStyle = beamColor;
             ctx.beginPath();
             ctx.arc(anchorOnWin.x, anchorOnWin.y, 3.6, 0, Math.PI * 2);
@@ -3583,7 +4051,6 @@
          ----------------------------------------------------------------------- */
       function onCanvasPointerDown(sx, sy) {
         sfx.unlock();
-        cam.animating = false;
         pointerState.startScreenX = sx;
         pointerState.startScreenY = sy;
         pointerState.lastScreenX = sx;
@@ -3606,6 +4073,7 @@
           pointerState.lastTensionStretch = Math.hypot(hit.x - hit.ax, hit.y - hit.ay);
           pointerState.lastTensionTier = Math.min(4, Math.floor((pointerState.lastTensionStretch / 340) * 5));
         } else {
+          stopCamAnim();
           pointerState.draggingNode = null;
           pointerState.panning = true;
         }
@@ -3619,6 +4087,7 @@
         pointerState.lastScreenY = sy;
 
         if (pointerState.draggingNode) {
+          if (pointerState.movedDist >= 6 && cam.animating) stopCamAnim();
           const n = pointerState.draggingNode;
           const w = screenToWorld(sx, sy);
           n.x = w.x + pointerState.dragOffsetWorldX;
@@ -3637,7 +4106,6 @@
             haptic('select');
             sfx.grab(n);
           } else if (pointerState.dragSoundPlayed) {
-            // Редкие музыкальные ступени натяжения струны: пауза ≥ 240 мс и заметный ход
             const tier = Math.min(4, Math.floor(tension * 5));
             const deltaStretch = stretch - pointerState.lastTensionStretch;
             const stretchingOut = deltaStretch > 0;
@@ -3697,13 +4165,18 @@
 
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
-        cam.animating = false;
+        stopCamAnim();
+        cam.preTraceZoom = null;
+        cam.userZoomLocked = true;
         const before = screenToWorld(e.clientX, e.clientY);
         const factor = e.deltaY < 0 ? 1.12 : 0.89;
         cam.zoom = Math.min(2.2, Math.max(0.26, cam.zoom * factor));
         const after = screenToWorld(e.clientX, e.clientY);
         cam.x += before.x - after.x;
         cam.y += before.y - after.y;
+        cam.targetZoom = cam.zoom;
+        cam.targetX = cam.x;
+        cam.targetY = cam.y;
       }, { passive: false });
 
       canvas.addEventListener('touchstart', (e) => {
@@ -3721,7 +4194,7 @@
           pointerState.maxTension = 0;
           pointerState.panning = false;
           pointerState.pinchActive = true;
-          cam.animating = false;
+          stopCamAnim();
 
           const t0 = e.touches[0];
           const t1 = e.touches[1];
@@ -3751,6 +4224,11 @@
           const midY = (t0.clientY + t1.clientY) / 2;
           cam.x = pointerState.pinchMidWorldX - (midX - vw / 2) / cam.zoom;
           cam.y = pointerState.pinchMidWorldY - (midY - vh / 2) / cam.zoom;
+          cam.targetZoom = cam.zoom;
+          cam.targetX = cam.x;
+          cam.targetY = cam.y;
+          cam.preTraceZoom = null;
+          cam.userZoomLocked = true;
         }
       }, { passive: false });
 
@@ -3905,8 +4383,16 @@
             haptic('select');
             sfx.uiClick(0.84 + idx * 0.075);
             if (crownTrace.active) disableCrownTrace();
+            cam.preTraceZoom = null;
             rankFilter = btn.dataset.rankFilter;
             updateRankPills();
+            if (selectedId) {
+              const selRank = nodeMap.get(selectedId).rank;
+              if (rankFilter === 'ALL' || selRank !== rankFilter) {
+                closeFloatingCard(true);
+              }
+            }
+            triggerFocusWave(selectedId, false);
             fitGraphToScreen(false);
           });
         });
@@ -3952,6 +4438,8 @@
         document.getElementById('btnFitView').addEventListener('click', () => {
           haptic('select');
           sfx.uiClick(0.92);
+          cam.preTraceZoom = null;
+          cam.userZoomLocked = false;
           fitGraphToScreen(false);
         });
 
@@ -4022,13 +4510,18 @@
           if (!selectedId) return;
           haptic('medium');
           if (crownTrace.active && crownTrace.sourceId === selectedId) {
+            const restoreZoom = cam.preTraceZoom;
+            cam.preTraceZoom = null;
             disableCrownTrace();
             sfx.crownOff();
+            triggerFocusWave(selectedId, false);
             openFloatingCard(selectedId, { refresh: true });
-            focusNode(selectedId, false);
+            focusNode(selectedId, false, restoreZoom !== null ? { targetZoom: restoreZoom } : undefined);
           } else {
+            cam.preTraceZoom = cam.animating ? cam.targetZoom : cam.zoom;
             computeCrownTrace(selectedId);
             sfx.crownOn(nodeMap.get(selectedId));
+            triggerFocusWave(selectedId, true);
             openFloatingCard(selectedId, { refresh: true });
             const traceNodes = Array.from(crownTrace.nodeIds).map(id => nodeMap.get(id)).filter(Boolean);
             fitNodesToScreen(traceNodes, false);
@@ -4053,7 +4546,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         13. АДАПТАЦИЯ ЭКРАНА И ЗАПУСК ЦИКЛА
+         13. АДАПТАЦИЯ ЭКРАНА И МГНОВЕННЫЙ ЗАПУСК ЦИКЛА
          ----------------------------------------------------------------------- */
       function resize() {
         vw = window.innerWidth;
@@ -4061,6 +4554,10 @@
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(vw * dpr);
         canvas.height = Math.round(vh * dpr);
+        cachedBgGrad = ctx.createRadialGradient(vw * 0.5, vh * 0.44, 24, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.82);
+        cachedBgGrad.addColorStop(0, '#0c152b');
+        cachedBgGrad.addColorStop(0.52, '#050914');
+        cachedBgGrad.addColorStop(1, '#020409');
         if (floatWin.initialized) applyWindowRect();
       }
 
@@ -4068,20 +4565,25 @@
       window.addEventListener('orientationchange', () => {
         setTimeout(() => {
           resize();
-          if (!selectedId) fitGraphToScreen(false);
+          if (!selectedId && !cam.userZoomLocked) fitGraphToScreen(false);
         }, 200);
       });
 
       let rafId = null;
+      let lastFrameTime = 0;
 
       function animate(now) {
         if (document.hidden) {
           rafId = null;
+          lastFrameTime = 0;
           return;
         }
+        const ts = now || performance.now();
+        const dt = lastFrameTime ? Math.min(0.05, Math.max(0.001, (ts - lastFrameTime) * 0.001)) : (1 / 60);
+        lastFrameTime = ts;
         try {
-          stepPhysics();
-          render(now || performance.now());
+          stepPhysics(dt);
+          render(ts);
         } catch (err) {
           console.error('Ошибка отрисовки графа:', err);
         }
@@ -4091,7 +4593,9 @@
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           sfx.suspend();
+          lastFrameTime = 0;
         } else if (!rafId) {
+          lastFrameTime = 0;
           rafId = requestAnimationFrame(animate);
         }
       });
@@ -4100,7 +4604,7 @@
         window.visualViewport.addEventListener('resize', onViewportShift);
       }
 
-      window.onload = function () {
+      function bootApp() {
         try {
           resize();
           optimizeLabelPositions();
@@ -4110,6 +4614,7 @@
           initCameraForDevice();
           appReady = true;
           initTelegramBridge();
+          preloadTelegramSdk();
           const openedByLink = tryApplyDeepLink();
           if (!openedByLink) {
             setTimeout(() => {
@@ -4122,7 +4627,13 @@
         } catch (err) {
           console.error('Ошибка запуска приложения:', err);
         }
-      };
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp, { once: true });
+      } else {
+        bootApp();
+      }
     })();
   </script>
 </body>
