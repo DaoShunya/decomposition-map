@@ -1,0 +1,3382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#04060d" />
+  <title>Карта Декомпозиции — От хаоса к ясным шагам</title>
+
+  <style>
+    :root {
+      --void-bg: #04060d;
+      --panel-bg: rgba(8, 12, 24, 0.93);
+      --glass-bg: rgba(7, 11, 22, 0.84);
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --cyan: #00d8ff;
+      --amber: #facc15;
+      --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px));
+      --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--void-bg);
+      color: #e2e8f0;
+      font-family: var(--font-sans);
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    #graphCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      z-index: 1;
+    }
+
+    #graphCanvas:active {
+      cursor: grabbing;
+    }
+
+    .hud-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.58);
+    }
+
+    /* Верхний HUD */
+    .hud-top {
+      position: fixed;
+      top: calc(10px + var(--safe-top));
+      left: 10px;
+      right: 10px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-brand {
+      pointer-events: auto;
+      border-radius: 14px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      max-width: 58%;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fff3b0, #00d8ff);
+      box-shadow: 0 0 12px rgba(0, 216, 255, 0.9);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hud-btn {
+      height: 36px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: rgba(0, 216, 255, 0.55);
+      color: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hud-btn-icon {
+      width: 36px;
+      font-size: 14px;
+    }
+
+    .hud-btn-label {
+      padding: 0 10px;
+    }
+
+    .hud-btn-tour {
+      padding: 0 11px;
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.45);
+      background: rgba(250, 204, 21, 0.10);
+    }
+
+    .hud-btn-tour:hover {
+      border-color: rgba(250, 204, 21, 0.85);
+      background: rgba(250, 204, 21, 0.20);
+      color: #fef9c3;
+    }
+
+    /* Нижняя панель рангов */
+    .hud-bottom {
+      position: fixed;
+      bottom: calc(10px + var(--safe-bottom));
+      left: 10px;
+      right: 10px;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .rank-bar {
+      pointer-events: auto;
+      border-radius: 15px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .rank-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .rank-pill {
+      flex-shrink: 0;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(10, 15, 28, 0.72);
+      color: #cbd5e1;
+      transition: all 0.18s ease;
+    }
+
+    .rank-pill:hover {
+      border-color: rgba(226, 232, 240, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .rank-pill.active {
+      font-weight: 800;
+      transform: translateY(-1px);
+    }
+
+    .rank-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* Тост-уведомление */
+    #toastBox {
+      position: fixed;
+      top: calc(58px + var(--safe-top));
+      left: 50%;
+      transform: translate(-50%, -8px);
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(7, 13, 28, 0.92);
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 16px rgba(0, 216, 255, 0.18);
+      white-space: nowrap;
+      max-width: calc(100vw - 28px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    #toastBox.toast-show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Плавающее окно (Window-in-Window) */
+    #floatingCard {
+      position: fixed;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 18px;
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.8),
+        0 0 28px rgba(0, 216, 255, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      transition: opacity 0.18s ease, transform 0.18s ease, box-shadow 0.22s ease;
+    }
+
+    #floatingCard.card-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+
+    #floatingCard.card-minimized #cardBody,
+    #floatingCard.card-minimized #cardFooter,
+    #floatingCard.card-minimized .win-resize {
+      display: none !important;
+    }
+
+    #floatingCard.card-minimized {
+      border-radius: 999px;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+
+    #cardDragHandle {
+      cursor: move;
+      touch-action: none;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.01) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .win-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      pointer-events: none;
+    }
+
+    #cardRankBadge {
+      padding: 3px 7px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    #cardHeaderTitle {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .win-header-actions {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .win-ctrl-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .win-ctrl-btn:hover {
+      background: rgba(148, 163, 184, 0.16);
+      color: #f8fafc;
+    }
+
+    .win-ctrl-btn.btn-close:hover {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+    }
+
+    #cardBody {
+      flex: 1;
+      padding: 13px 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      user-select: text;
+      -webkit-user-select: text;
+      font-size: 12.8px;
+      line-height: 1.54;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #cardBody::-webkit-scrollbar {
+      width: 5px;
+    }
+    #cardBody::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.35);
+    }
+    #cardBody::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+
+    .sec-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .box-essence {
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f8fafc;
+      font-weight: 500;
+    }
+
+    .box-trace {
+      border-radius: 12px;
+      padding: 9px 12px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fef9c3;
+      font-size: 12px;
+    }
+
+    .box-symptom {
+      border-radius: 12px;
+      padding: 9px 12px;
+      background: rgba(136, 19, 55, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      color: #fecdd3;
+    }
+
+    .box-why {
+      color: #cbd5e1;
+    }
+
+    .contrast-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    .contrast-bad {
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: rgba(127, 29, 29, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      color: #fecaca;
+      font-size: 12.2px;
+    }
+
+    .contrast-good {
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: rgba(6, 78, 59, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      color: #d1fae5;
+      font-size: 12.2px;
+    }
+
+    .contrast-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      color: #e2e8f0;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .links-section {
+      padding-top: 10px;
+      border-top: 1px solid rgba(51, 65, 85, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .link-group-hdr {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .link-btn {
+      width: 100%;
+      text-align: left;
+      border-radius: 9px;
+      padding: 7px 10px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(71, 85, 105, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .link-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(148, 163, 184, 0.72);
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    .link-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .link-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .link-title {
+      color: #f1f5f9;
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .link-role {
+      font-size: 10.5px;
+      color: #94a3b8;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 44%;
+    }
+
+    /* Подвал плашки */
+    #cardFooter {
+      padding: 9px 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(4, 7, 16, 0.74);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .foot-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(30, 41, 59, 0.82);
+      color: #e2e8f0;
+      border: 1px solid rgba(100, 116, 139, 0.35);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .foot-btn:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: rgba(148, 163, 184, 0.6);
+    }
+
+    .foot-btn-crown {
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      border: 1px solid rgba(250, 204, 21, 0.58);
+      background: rgba(250, 204, 21, 0.14);
+      color: #fef08a;
+      transition: all 0.18s ease;
+    }
+
+    .foot-btn-crown:hover {
+      background: rgba(250, 204, 21, 0.25);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.26);
+    }
+
+    .foot-btn-crown.trace-on {
+      border-color: #fde047;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.32), rgba(0, 216, 255, 0.24));
+      color: #fffbeb;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.38);
+    }
+
+    /* Зоны ресайза окна */
+    .win-resize {
+      position: absolute;
+      z-index: 20;
+      touch-action: none;
+    }
+    .win-resize-n  { top: 0; left: 16px; right: 120px; height: 8px; cursor: ns-resize; }
+    .win-resize-s  { bottom: 0; left: 18px; right: 30px; height: 10px; cursor: ns-resize; }
+    .win-resize-w  { top: 18px; bottom: 18px; left: 0; width: 10px; cursor: ew-resize; }
+    .win-resize-e  { top: 52px; bottom: 30px; right: 0; width: 10px; cursor: ew-resize; }
+    .win-resize-nw { top: 0; left: 0; width: 16px; height: 16px; cursor: nwse-resize; }
+    .win-resize-sw { bottom: 0; left: 0; width: 20px; height: 20px; cursor: nesw-resize; }
+    .win-resize-se {
+      bottom: 0;
+      right: 0;
+      width: 32px;
+      height: 32px;
+      cursor: nwse-resize;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 6px;
+    }
+
+    /* Модалка легенды */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 4, 10, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 18px;
+      border-color: rgba(0, 216, 255, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .modal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.04em;
+    }
+
+    .legend-lines {
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(71, 85, 105, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .line-sample {
+      width: 30px;
+      flex-shrink: 0;
+      border-top-width: 2.5px;
+    }
+
+    .ranks-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .rank-mini-cell {
+      border-radius: 9px;
+      padding: 6px 9px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    .modal-cta {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #fef9c3;
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(0, 216, 255, 0.14));
+      transition: filter 0.16s ease;
+    }
+
+    .modal-cta:hover {
+      filter: brightness(1.16);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Узкие Android-экраны (360–420px) */
+    @media (max-width: 420px) {
+      .hud-top { left: 8px; right: 8px; gap: 6px; }
+      .hud-brand { flex: 1; max-width: none; padding: 6px 10px; gap: 7px; }
+      .hud-actions { gap: 4px; }
+      .hud-btn { height: 34px; border-radius: 10px; }
+      .hud-btn-icon { width: 34px; }
+      .hud-btn-label { width: 34px; padding: 0; }
+      .hud-btn-label .lbl-text { display: none; }
+      .hud-btn-tour { padding: 0 9px; font-size: 10.5px; }
+    }
+
+    /* Защита от системного свайпа «Назад» на Android */
+    @media (pointer: coarse) {
+      .win-resize-n,
+      .win-resize-s,
+      .win-resize-w,
+      .win-resize-e,
+      .win-resize-nw,
+      .win-resize-sw {
+        display: none !important;
+      }
+      .win-resize-se {
+        width: 38px;
+        height: 38px;
+        padding: 8px;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .hud-top { top: calc(12px + var(--safe-top)); left: 14px; right: 14px; }
+      .hud-bottom { bottom: calc(12px + var(--safe-bottom)); }
+      .brand-title { font-size: 14px; }
+      .brand-sub { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="graphCanvas"></canvas>
+
+  <!-- Верхний HUD -->
+  <header class="hud-top">
+    <div class="hud-glass hud-brand">
+      <div class="brand-dot"></div>
+      <div class="brand-text">
+        <h1 class="brand-title">Карта Декомпозиции</h1>
+        <p id="hudSubText" class="brand-sub">От хаоса к ясным шагам · E → S+</p>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btnToggleLabels" type="button" class="hud-glass hud-btn hud-btn-label" title="Режим подписей вдоль связей: АВТО / ВСЕ / ВЫКЛ">
+        <span>🏷</span><span id="lblModeText" class="lbl-text">АВТО</span>
+      </button>
+      <button id="btnStartTour" type="button" class="hud-glass hud-btn hud-btn-tour" title="Пройти путь от E-01 до S+">
+        <span>▶</span><span>E→S+</span>
+      </button>
+      <button id="btnFitView" type="button" class="hud-glass hud-btn hud-btn-icon" title="Показать весь кристалл" aria-label="Показать весь кристалл">
+        ⌖
+      </button>
+      <button id="btnOpenLegend" type="button" class="hud-glass hud-btn hud-btn-icon" title="Как читать карту" aria-label="Справка">
+        ?
+      </button>
+    </div>
+  </header>
+
+  <!-- Всплывающая подсказка -->
+  <div id="toastBox" aria-live="polite"></div>
+
+  <!-- Нижняя панель рангов (E → D → C → B → A → S → S+) -->
+  <nav class="hud-bottom" aria-label="Фильтр по рангам">
+    <div class="hud-glass rank-bar">
+      <button type="button" data-rank-filter="ALL" class="rank-pill active">ВСЕ</button>
+      <button type="button" data-rank-filter="E" class="rank-pill"><span class="rank-dot"></span>E · Опора</button>
+      <button type="button" data-rank-filter="D" class="rank-pill"><span class="rank-dot"></span>D · Туман</button>
+      <button type="button" data-rank-filter="C" class="rank-pill"><span class="rank-dot"></span>C · Нарезка</button>
+      <button type="button" data-rank-filter="B" class="rank-pill"><span class="rank-dot"></span>B · Риск</button>
+      <button type="button" data-rank-filter="A" class="rank-pill"><span class="rank-dot"></span>A · Рычаги</button>
+      <button type="button" data-rank-filter="S" class="rank-pill"><span class="rank-dot"></span>S · Замысел</button>
+      <button type="button" data-rank-filter="SP" class="rank-pill"><span class="rank-dot"></span>S+ · Корона</button>
+    </div>
+  </nav>
+
+  <!-- Плавающее окно кирпичика -->
+  <section id="floatingCard" class="card-hidden" role="dialog" aria-label="Карточка кирпичика">
+    <div class="win-resize win-resize-n" data-resize="n"></div>
+    <div class="win-resize win-resize-s" data-resize="s"></div>
+    <div class="win-resize win-resize-w" data-resize="w"></div>
+    <div class="win-resize win-resize-e" data-resize="e"></div>
+    <div class="win-resize win-resize-nw" data-resize="nw"></div>
+    <div class="win-resize win-resize-sw" data-resize="sw"></div>
+    <div class="win-resize win-resize-se" data-resize="se" title="Потяните для изменения размера">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="opacity:0.72;pointer-events:none;">
+        <path d="M12 1L1 12M12 6L6 12M12 10.2L10.2 12" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div id="cardDragHandle">
+      <div class="win-title-wrap">
+        <span id="cardRankBadge">E-01</span>
+        <h2 id="cardHeaderTitle">Название</h2>
+      </div>
+      <div class="win-header-actions">
+        <button id="btnCycleSize" type="button" class="win-ctrl-btn" title="Сменить размер окна (Компакт / Стандарт / Крупно)" aria-label="Размер">⤢</button>
+        <button id="btnMinimizeCard" type="button" class="win-ctrl-btn" title="Свернуть в капсулу" aria-label="Свернуть">—</button>
+        <button id="btnCloseCard" type="button" class="win-ctrl-btn btn-close" title="Закрыть" aria-label="Закрыть">✕</button>
+      </div>
+    </div>
+
+    <div id="cardBody">
+      <div id="cardTraceBanner" class="box-trace hidden"></div>
+
+      <div class="box-essence">
+        <div class="sec-label" style="color:#38bdf8;">Суть</div>
+        <div id="cardEssence"></div>
+      </div>
+
+      <div class="box-symptom">
+        <div class="sec-label" style="color:#fb7185;">Если этого нет (симптом)</div>
+        <div id="cardSymptom"></div>
+      </div>
+
+      <div class="box-why">
+        <div class="sec-label" style="color:#94a3b8;">Почему это работает</div>
+        <div id="cardWhy"></div>
+      </div>
+
+      <div class="contrast-grid">
+        <div class="contrast-bad">
+          <span class="contrast-tag" style="color:#f87171;">✕ ПЛОХО</span>
+          <span id="cardBad"></span>
+        </div>
+        <div class="contrast-good">
+          <span class="contrast-tag" style="color:#34d399;">✓ ХОРОШО</span>
+          <span id="cardGood"></span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label" style="color:#34d399;">Как натренировать</div>
+        <ol id="cardSteps" class="steps-list"></ol>
+      </div>
+
+      <div class="links-section">
+        <div class="sec-label" style="color:#94a3b8;margin-bottom:0;">Связи в графе (нажми для перехода)</div>
+        <div id="cardLinks" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+
+    <div id="cardFooter">
+      <div class="footer-nav">
+        <button id="btnPrevNode" type="button" class="foot-btn">← Пред</button>
+        <button id="btnNextNode" type="button" class="foot-btn">След →</button>
+      </div>
+      <button id="btnPathToCrown" type="button" class="foot-btn-crown">✦ ПУТЬ ДО S+</button>
+    </div>
+  </section>
+
+  <!-- Модальное окно справки -->
+  <div id="legendModal" class="modal-backdrop hidden">
+    <div class="hud-glass modal-card">
+      <div class="modal-hdr">
+        <h3 class="modal-title">КАК ЧИТАТЬ КАРТУ ДЕКОМПОЗИЦИИ</h3>
+        <button id="btnCloseLegend" type="button" class="win-ctrl-btn btn-close" aria-label="Закрыть">✕</button>
+      </div>
+
+      <p style="margin:0;">
+        Это единый кристалл из <strong style="color:#f8fafc;">19 кирпичиков</strong> и <strong style="color:#f8fafc;">46 связей</strong>. Нажми на любой «мелкий» базовый блок внизу и жми <strong style="color:#fde047;">«✦ ПУТЬ ДО S+»</strong> — увидишь, какие этажи и пути до мастерства он держит.
+      </p>
+
+      <div class="legend-lines">
+        <div class="legend-row">
+          <span class="line-sample" style="border-top-style:solid;border-top-color:#00d8ff;"></span>
+          <span><strong style="color:#38bdf8;">Сплошная →</strong> что именно нижний блок передаёт наверх.</span>
+        </div>
+        <div class="legend-row">
+          <span class="line-sample" style="border-top-style:dashed;border-top-color:#c084fc;"></span>
+          <span><strong style="color:#d8b4fe;">Пунктир ⇄</strong> парные навыки, которые усиливают друг друга.</span>
+        </div>
+        <div class="legend-row">
+          <span class="line-sample" style="border-top-style:dotted;border-top-color:#facc15;"></span>
+          <span><strong style="color:#fde047;">Точечная дуга ↺</strong> обратная петля сверху вниз (чинит базу).</span>
+        </div>
+      </div>
+
+      <div class="ranks-mini-grid">
+        <div class="rank-mini-cell"><span style="color:#94a3b8;font-weight:800;">E</span> · Точка опоры</div>
+        <div class="rank-mini-cell"><span style="color:#10b981;font-weight:800;">D</span> · Чистка тумана</div>
+        <div class="rank-mini-cell"><span style="color:#00d8ff;font-weight:800;">C</span> · Механика нарезки</div>
+        <div class="rank-mini-cell"><span style="color:#3b82f6;font-weight:800;">B</span> · Реальность и риск</div>
+        <div class="rank-mini-cell"><span style="color:#c084fc;font-weight:800;">A</span> · Люди и ИИ</div>
+        <div class="rank-mini-cell"><span style="color:#facc15;font-weight:800;">S</span> · Замысел и гибкость</div>
+        <div class="rank-mini-cell" style="grid-column:1 / -1;border-color:rgba(250,204,21,0.45);">
+          <span style="color:#fff3b0;font-weight:800;">S+</span> · Рентген Задач (финальный собранный навык)
+        </div>
+      </div>
+
+      <p style="margin:0;font-size:11.5px;color:#94a3b8;">
+        <strong style="color:#cbd5e1;">Жесты:</strong> потяни любой кирпич пальцем (упругий эффект тенсегрити), 1 палец по фону — сдвиг, 2 пальца — зум. Окно карточки можно двигать за шапку, менять размер кнопкой <strong style="color:#cbd5e1;">⤢</strong> или за правый нижний уголок.
+      </p>
+
+      <button id="legendStartTour" type="button" class="modal-cta">
+        ▶ НАЧАТЬ ПУТЬ ОТ E-01 ДО КОРОНЫ S+
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         0. TELEGRAM MINI APP SDK (автоподгрузка без поломок в обычном браузере)
+         ----------------------------------------------------------------------- */
+      let tgApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+      let tgBound = false;
+      let appReady = false;
+      let deepLinkHandled = false;
+      let tgViewportTimer = null;
+      const appStartTime = performance.now();
+
+      function preloadTelegramSdk() {
+        if (tgApp || document.querySelector('script[src*="telegram-web-app.js"]')) return;
+        try {
+          const s = document.createElement('script');
+          s.src = 'https://telegram.org/js/telegram-web-app.js';
+          s.async = true;
+          s.onload = function () {
+            if (window.Telegram && window.Telegram.WebApp) {
+              tgApp = window.Telegram.WebApp;
+              if (appReady) initTelegramBridge();
+            }
+          };
+          s.onerror = function () {};
+          (document.head || document.documentElement).appendChild(s);
+        } catch (_) {}
+      }
+      preloadTelegramSdk();
+
+      function haptic(kind) {
+        try {
+          const hf = tgApp && tgApp.HapticFeedback;
+          if (!hf) return;
+          if (kind === 'select' && typeof hf.selectionChanged === 'function') hf.selectionChanged();
+          else if (typeof hf.impactOccurred === 'function') hf.impactOccurred(kind || 'light');
+        } catch (_) {}
+      }
+
+      /* -----------------------------------------------------------------------
+         1. РАНГИ И НЕОНОВАЯ ПАЛИТРА (E → D → C → B → A → S → S+)
+         ----------------------------------------------------------------------- */
+      const RANK_ORDER = ['E', 'D', 'C', 'B', 'A', 'S', 'SP'];
+
+      const RANK_STYLES = {
+        E: {
+          name: 'РАНГ E · ОПОРА',
+          color: '#94a3b8',
+          rgb: '148, 163, 184',
+          border: 'rgba(148, 163, 184, 0.58)',
+          bg: 'rgba(13, 19, 34, 0.95)',
+          pillBg: 'rgba(148, 163, 184, 0.22)'
+        },
+        D: {
+          name: 'РАНГ D · ТУМАН',
+          color: '#10b981',
+          rgb: '16, 185, 129',
+          border: 'rgba(16, 185, 129, 0.64)',
+          bg: 'rgba(5, 28, 22, 0.95)',
+          pillBg: 'rgba(16, 185, 129, 0.22)'
+        },
+        C: {
+          name: 'РАНГ C · НАРЕЗКА',
+          color: '#00d8ff',
+          rgb: '0, 216, 255',
+          border: 'rgba(0, 216, 255, 0.68)',
+          bg: 'rgba(5, 22, 38, 0.95)',
+          pillBg: 'rgba(0, 216, 255, 0.22)'
+        },
+        B: {
+          name: 'РАНГ B · РИСК',
+          color: '#3b82f6',
+          rgb: '59, 130, 246',
+          border: 'rgba(59, 130, 246, 0.72)',
+          bg: 'rgba(10, 22, 52, 0.95)',
+          pillBg: 'rgba(59, 130, 246, 0.24)'
+        },
+        A: {
+          name: 'РАНГ A · РЫЧАГИ',
+          color: '#c084fc',
+          rgb: '192, 132, 252',
+          border: 'rgba(192, 132, 252, 0.74)',
+          bg: 'rgba(28, 11, 46, 0.95)',
+          pillBg: 'rgba(168, 85, 247, 0.26)'
+        },
+        S: {
+          name: 'РАНГ S · ЗАМЫСЕЛ',
+          color: '#facc15',
+          rgb: '250, 204, 21',
+          border: 'rgba(250, 204, 21, 0.82)',
+          bg: 'rgba(38, 27, 5, 0.96)',
+          pillBg: 'rgba(250, 204, 21, 0.25)'
+        },
+        SP: {
+          name: 'РАНГ S+ · КОРОНА',
+          color: '#fff3b0',
+          rgb: '255, 243, 176',
+          border: 'rgba(255, 243, 176, 0.92)',
+          bg: 'rgba(22, 28, 42, 0.97)',
+          pillBg: 'rgba(255, 243, 176, 0.22)'
+        }
+      };
+
+      /* -----------------------------------------------------------------------
+         2. 19 КИРПИЧИКОВ КРИСТАЛЛА (2 · 3 · 4 · 4 · 3 · 2 · 1)
+         ----------------------------------------------------------------------- */
+      const NODES = [
+        // --- РАНГ E · ТОЧКА ОПОРЫ (2) ---
+        {
+          id: 'e1', rank: 'E', code: 'E-01',
+          title: 'Выгрузка хаоса',
+          shortTitle: ['Выгрузка', 'хаоса'],
+          ax: -175, ay: 540,
+          essence: 'Пока задача крутится в голове, ты её не делишь, а пережёвываешь по кругу. Первый шаг любой декомпозиции — вывалить всё сырым списком наружу на лист или экран.',
+          symptom: 'Голова гудит, дел кажется миллион, но ты час сидишь в прострации и листаешь телефон, не понимая, за что взяться.',
+          why: 'Рабочая память человека удерживает всего 3–4 объекта разом. Пятый выталкивает первый, создавая ощущение «неподъёмной стены». На бумаге задача перестаёт быть тревогой и становится списком деталей.',
+          bad: 'Держать переезд в голове: «надо коробки, грузчики, интернет, ключи, капец сколько всего…» и ничего не делать.',
+          good: 'За 5 минут выписать 18 сырых пунктов столбиком в заметку — без порядка, красивостей и попытки сразу всё решить.',
+          steps: [
+            'Засеки 5 минут и выпиши всё, что давит по задаче, ровно теми словами, как оно лезет в голову.',
+            'Не сортируй на этапе выгрузки — сначала просто освободи оперативку до ощущения тишины в голове.',
+            'Посмотри на список глазами постороннего: страх почти сразу упадёт вдвое.'
+          ]
+        },
+        {
+          id: 'e2', rank: 'E', code: 'E-02',
+          title: 'Образ «Готово» и Рамки',
+          shortTitle: ['Образ «Готово»', 'и Рамки'],
+          ax: 175, ay: 540,
+          essence: 'Нельзя порезать путь, если не видишь линию финиша и границы. Зафиксируй в 2 строках: как выглядит готовый результат и сколько у тебя есть времени/денег.',
+          symptom: 'Задача бесконечно расползается, ты полируешь детали неделями и всё равно не понимаешь, можно ли уже остановиться.',
+          why: 'Без жёсткого финиша мозг включает перфекционизм и добавляет «а ещё хорошо бы…». Конкретная рамка (срок, бюджет, критерий готовности) сразу работает как ножницы для лишнего.',
+          bad: '«Сделать крутой сайт для услуги» — непонятно ни когда готово, ни сколько страниц, ни к какому дню.',
+          good: '«К пятнице 18:00: 1 страница с ценой, 3 примерами работ и формой заявки, которая шлёт уведомление в Telegram. Бюджет 0 ₽.»',
+          steps: [
+            'Допиши фразу: «Я пойму, что задача закрыта, когда увижу вот это: …» — только то, что можно пощупать или открыть.',
+            'Поставь жёсткий потолок времени и ресурсов: «3 часа и 0 рублей» рождают совсем другой план, чем «как-нибудь сделаю».',
+            'Повесь образ «Готово» сверху списка — всё, что не ведёт к нему, пойдёт под нож.'
+          ]
+        },
+
+        // --- РАНГ D · ЧИСТКА ТУМАНА (3) ---
+        {
+          id: 'd1', rank: 'D', code: 'D-01',
+          title: 'Поиск слепой зоны',
+          shortTitle: ['Поиск', 'слепой зоны'],
+          ax: -320, ay: 360,
+          essence: 'Ступор почти никогда не про лень. Это сигнал, что внутри задачи спрятан неизвестный кусок: ты не знаешь КАК его делать или ЧТО выбрать.',
+          symptom: 'Ты откладываешь вроде бы простую задачу третий день подряд, а вместо неё убираешь стол или отвечаешь на мелкие чаты.',
+          why: 'Неизвестность мозг читает как угрозу и автоматически уводит тебя в понятную рутину. Стоит ткнуть пальцем в конкретный вопрос — страх превращается в обычную справку.',
+          bad: 'Ругать себя: «Я тряпка, уже неделю не могу сесть за запуск рекламы».',
+          good: 'Поймать затык: «Я не сажусь, потому что не знаю, какой бюджет нужен на тест и где брать картинки. Значит первый шаг — 15 минут узнать это».',
+          steps: [
+            'Если задача вызывает отторжение — спроси: «Какой именно кусок здесь мне непонятен или пугает?».',
+            'Выпиши этот кусок в виде прямого вопроса («Как подключить оплату?» вместо «Настроить оплату»).',
+            'Отдели то, что ты уже умеешь, от 1–2 реальных слепых зон — они пойдут в разведку.'
+          ]
+        },
+        {
+          id: 'd2', rank: 'D', code: 'D-02',
+          title: 'Отсечение лишнего',
+          shortTitle: ['Отсечение', 'лишнего'],
+          ax: 0, ay: 360,
+          essence: 'Лучшая декомпозиция не дробит всё подряд — она безжалостно вычёркивает половину ещё до старта. То, что не нужно делать вообще, не надо и планировать.',
+          symptom: 'План раздулся на 40 пунктов, половина из которых — «красота на будущее», а на главное не остаётся сил.',
+          why: 'Каждый лишний пункт плодит новые связи, проверки и время на переключения. Убрав 50% необязательного на входе, ты ускоряешь финиш в 3–4 раза.',
+          bad: 'Перед первой продажей: придумать брендбук, логотип, сайт на 7 страниц, CRM и Telegram-бота.',
+          good: 'Вычеркнуть всё до списка «без чего точно нельзя продать»: 1 понятный пост с оффером + переписка в личке + ссылка на перевод.',
+          steps: [
+            'Проведи по своему списку «Тест мусорки»: «Если я вообще не сделаю этот пункт, финиш реально сломается?».',
+            'Всё с пометкой «было бы круто» перенеси в отдельный список «После первой версии» — психике так проще отпустить.',
+            'Оставляй в работе только то, без чего «Образ Готово» физически не сработает.'
+          ]
+        },
+        {
+          id: 'd3', rank: 'D', code: 'D-03',
+          title: 'Физический глагол',
+          shortTitle: ['Физический', 'глагол'],
+          ax: 320, ay: 360,
+          essence: 'Замени туманные существительные («ремонт», «отчёт», «спорт») на конкретное действие руками, которое можно снять на камеру.',
+          symptom: 'Список дел написан красиво, ты смотришь на пункт «Разобраться с финансами» — и рука сама тянется закрыть блокнот.',
+          why: 'Мозг не умеет выполнять абстракции. «Разобраться» — это не команда для тела, а «открыть таблицу и вписать 5 трат за вчера» — прямой запуск без трения.',
+          bad: '«Продумать презентацию», «Разобраться с налогами», «Позаниматься английским».',
+          good: '«Набросать заголовки 6 слайдов в блокноте», «Позвонить бухгалтеру и задать 3 вопроса», «Пересказать вслух 1 абзац текста».',
+          steps: [
+            'Пройдись по своим пунктам: если нельзя представить на видео, как человек это делает — переписывай.',
+            'Начинай каждый шаг с жёсткого глагола: написать, позвонить, нарисовать, выгрузить, сравнить, удалить.',
+            'Убери слова-паразиты планирования: «подумать», «изучить», «улучшить», «решить вопрос».'
+          ]
+        },
+
+        // --- РАНГ C · МЕХАНИКА НАРЕЗКИ (4) ---
+        {
+          id: 'c1', rank: 'C', code: 'C-01',
+          title: 'Обратный ход (с конца)',
+          shortTitle: ['Обратный ход', '(с конца)'],
+          ax: -430, ay: 180,
+          essence: 'Не строй шаги от «сегодня вперёд» — так легко уйти в боковые тупики. Встань в точку «Готово» и отматывай назад: «Что должно быть готово за шаг до этого?».',
+          symptom: 'Ты активно работаешь три дня, закрыл кучу задач, а к финалу почти не приблизился — копал красивую ветку в стороне.',
+          why: 'При движении вперёд вариантов тысячи, и мозг выбирает привычные, но бесполезные. При движении от финиша назад в цепочку попадают только обязательные опоры.',
+          bad: 'Начать подготовку видео с покупки микрофона и выбора шрифтов для обложки, когда ещё нет самой темы.',
+          good: 'Финиш: видео вышло → до этого: смонтировано → до этого: снято по плану → до этого: написаны 5 главных тезисов. Начинаем с тезисов.',
+          steps: [
+            'Напиши финальный результат справа или сверху листа.',
+            'Задай 3–5 раз подряд один вопрос: «Что должно быть в руках прямо перед этим, чтобы этот шаг стал возможен?».',
+            'Остановись, когда упрёшься в действие, которое можешь сделать уже сегодня.'
+          ]
+        },
+        {
+          id: 'c2', rank: 'C', code: 'C-02',
+          title: 'Ось нарезки (без дыр и дублей)',
+          shortTitle: ['Ось нарезки', '(без дыр и дублей)'],
+          ax: -145, ay: 180,
+          essence: 'Дели задачу на одном уровне по ОДНОМУ правилу: либо по этапам времени, либо по частям продукта, либо по ролям — никогда не мешай оси в одну кучу.',
+          symptom: 'В плане творится каша: рядом лежат «Дизайн», «Понедельник», «Позвонить Васе» и «Не забыть про налоги» — половина забыта, половина дублируется.',
+          why: 'Единая ось нарезки даёт полную картину без белых пятен: сразу видно, что куски не перекрывают друг друга и между ними нет провала.',
+          bad: 'Список запуска курса: «1. Записать уроки. 2. Реклама в пятницу. 3. Скидки. 4. Найти монтажёра. 5. Проверить звук».',
+          good: 'Ось «Части продукта»: 1) Содержание (уроки, задания); 2) Техника (запись, монтаж, площадка); 3) Продажи (страница, реклама, оплата). Внутри каждой ветки — свои шаги.',
+          steps: [
+            'Выбери одну главную ось для верхнего уровня: Этапы (сначала → потом) или Составные части (из чего собрано).',
+            'Проверь два условия: нет ли дублей между ветками и складываются ли они вместе в 100% финиша.',
+            'Только после этого раскладывай каждую ветку глубже на 2–4 понятных блока.'
+          ]
+        },
+        {
+          id: 'c3', rank: 'C', code: 'C-03',
+          title: 'Калибровка куска и 1-й шаг',
+          shortTitle: ['Калибровка куска', 'и 1-й шаг'],
+          ax: 145, ay: 180,
+          essence: 'Дроби задачу ровно до того размера, на который не страшно смотреть (обычно 15–90 минут), а самый первый шаг делай смехотворно лёгким (на 5 минут).',
+          symptom: 'Две крайности: либо куски по 2 недели («написать диплом») и вечный паралич, либо 120 микропунктов («открыть Word») и тошнота от бюрократии.',
+          why: 'Мозг легко переваривает блок на один присест с видимым мини-финишем. А 5-минутный вход ломает трение старта — дальше инерция тащит сама.',
+          bad: 'Пункт «Сделать ремонт в ванной» (слишком страшно) или 15 пунктов вида «Взять рулетку / померить левую стену / записать цифру».',
+          good: 'Блоки по 40–60 минут: «Снять замеры и накидать схему», «Собрать смету плитки». 1-й шаг на 5 минут: «Сфоткать ванную с 4 углов и скинуть в заметку».',
+          steps: [
+            'Если от пункта хочется вздохнуть и отложить — режь его пополам, пока не появится мысль «о, это сделаю за один присест».',
+            'Если на написание плана уходит больше времени, чем на работу — укрупняй мелкую пыль обратно в 1 блок.',
+            'Для самого первого блока отдельно назначь 5-минутное действие-зажигалку.'
+          ]
+        },
+        {
+          id: 'c4', rank: 'C', code: 'C-04',
+          title: 'Стыки, Параллели и Горлышко',
+          shortTitle: ['Стыки, Параллели', 'и Горлышко'],
+          ax: 430, ay: 180,
+          essence: 'Проекты редко ломаются внутри шага — они ломаются на стыках между ними. Отметь, что идёт строго по очереди, что параллельно, где узкое горлышко и в каком формате передаётся результат.',
+          symptom: 'Дизайнер нарисовал одно, верстальщик ждал другой формат, всё встало из-за одной неодобренной мелочи, а срок сгорел.',
+          why: 'Время всего проекта равно длине самой долгой зависимой цепочки (узкого горлышка). Чёткий стык («что на входе → что на выходе») убирает 80% переделок.',
+          bad: 'Делать всё по очереди, пока 3 независимые задачи простаивают, и передавать работу со словами «там в чате глянь».',
+          good: 'Текст и дизайн идут параллельно; стык оговорен заранее (текст в таблице до среды 15:00); всё внимание на главном горлышке — согласовании платежей.',
+          steps: [
+            'Проведи стрелки: какой шаг физически не может начаться без предыдущего — найди самую длинную цепочку (горлышко).',
+            'Вынеси независимые шаги в параллель, чтобы не ждать впустую.',
+            'На каждом важном стыке подпиши формат передачи: файл, ссылка, таблица, список из 3 пунктов.'
+          ]
+        },
+
+        // --- РАНГ B · РЕАЛЬНОСТЬ И РИСК (4) ---
+        {
+          id: 'b1', rank: 'B', code: 'B-01',
+          title: 'Разведка неизвестного',
+          shortTitle: ['Разведка', 'неизвестного'],
+          ax: -430, ay: 0,
+          essence: 'Никогда не пиши подробный план на то, в чём у тебя нет фактов. Первой задачей в туманной ветке всегда ставь короткую разведку с жёстким лимитом времени.',
+          symptom: 'Ты три вечера строишь идеальный график, а в первый день выясняется, что нужный сервис не работает или клиент хочет совсем другого.',
+          why: 'Один час живой разведки (звонок, тест, прототип, вопрос практику) заменяет 20 часов гадания в таблице и сразу даёт твёрдую опору для нарезки.',
+          bad: 'Расписать по дням разработку приложения на 2 месяца, ни разу не поговорив с теми, кто им будет пользоваться.',
+          good: 'Поставить разведку на 2 часа: показать набросок на 3 экранах пяти людям и собрать реальные возражения — и только потом резать разработку.',
+          steps: [
+            'Найди в плане ветку с максимумом догадок и замени её на один блок «Разведка: 45–90 минут».',
+            'Запиши 1–2 конкретных вопроса, на которые разведка обязана принести ответ.',
+            'После получения фактов пересобери оставшиеся ветки уже по реальности, а не фантазиям.'
+          ]
+        },
+        {
+          id: 'b2', rank: 'B', code: 'B-02',
+          title: 'Вертикальный срез',
+          shortTitle: ['Вертикальный', 'срез'],
+          ax: -145, ay: 0,
+          essence: 'Не делай слоями («месяц пишем тексты, месяц дизайн, месяц сборка»). Режь так, чтобы первый кусок уже работал от начала до конца и приносил пользу.',
+          symptom: 'Прошло 70% срока, сделано вроде много, а показать, пощупать или запустить в дело до сих пор нечего.',
+          why: 'Работающий минимальный срез даёт мгновенную обратную связь от жизни, снимает тревогу и страхует от провала в последний день.',
+          bad: 'Писать книгу по слоям: год собирать все цитаты, потом полгода план всех глав, и так не написать ни одной живой страницы.',
+          good: 'За 3 дня собрать 1 полную готовую главу от идеи до вычитки и дать прочесть 3 людям — вся механика книги сразу станет ясна.',
+          steps: [
+            'Спроси себя: «Какую самую маленькую версию я могу собрать сквозь все этапы так, чтобы она уже работала?».',
+            'Вынеси этот срез в первую очередь, а все улучшения и объём — во вторую и третью волны.',
+            'Проверь живой срез на реальности до того, как вкладывать 80% усилий.'
+          ]
+        },
+        {
+          id: 'b3', rank: 'B', code: 'B-03',
+          title: 'Очередь по весу',
+          shortTitle: ['Очередь', 'по весу'],
+          ax: 145, ay: 0,
+          essence: 'Равные по размеру куски дают совершенно разную отдачу. Выстрой очередь не «по порядку с 1-го пункта», а по весу: максимальный сдвиг к цели за минимальные усилия.',
+          symptom: 'День забит под завязку, галочки в списке стоят, а главная метрика и результат не сдвинулись ни на миллиметр.',
+          why: 'Делая сначала лёгкую мелочёвку, ты тратишь лучшую энергию на шум. Пара самых весомых блоков часто закрывает большую часть результата и делает часть остальных ненужными.',
+          bad: 'Начать рабочий день с переименования папок и подбора цвета кнопок вместо звонка ключевому клиенту.',
+          good: 'Оценить каждый блок по двум осям (польза / усилия) и поставить в начало дня 1–2 блока с максимальным рычагом.',
+          steps: [
+            'Отметь на своих блоках «главный рычаг»: какой один кусок сильнее всего приблизит образ «Готово»?',
+            'Сначала бери быстрые победы (высокий эффект + мало усилий), потом главный тяжёлый блок.',
+            'Смело сдвигай вниз всё красивое, но слабо влияющее на итог.'
+          ]
+        },
+        {
+          id: 'b4', rank: 'B', code: 'B-04',
+          title: 'Нарезка рисков (Инверсия)',
+          shortTitle: ['Нарезка рисков', '(Инверсия)'],
+          ax: 430, ay: 0,
+          essence: 'Спроси заранее: «Где эта цепочка с наибольшей вероятностью рванёт?» — и вытащи самый опасный кусок в самое начало, пока не потратил время впустую.',
+          symptom: 'Всё шло идеально 2 недели, а за день до финиша вылезла одна фатальная проблема, которая обнулила всю прошлую работу.',
+          why: 'Проверять самый страшный риск в конце — самое дорогое решение. Если «разминировать» его в первый день, либо быстро починишь, либо сэкономишь недели жизни.',
+          bad: 'Снять и смонтировать ролик на 30 часов работы, а перед публикацией узнать, что музыку и кадры блокирует авторское право.',
+          good: 'До старта выписать 3 главных способа провалить проект и в первый же час проверить самый фатальный (права, оплата, доступ, спрос).',
+          steps: [
+            'Примени Инверсию: запиши 3 причины, почему эта задача может гарантированно сорваться.',
+            'Найди, в каком именно блоке или стыке прячется главный риск.',
+            'Поставь проверку этого риска первой в очередь — до красивой и долгой работы.'
+          ]
+        },
+
+        // --- РАНГ A · РЫЧАГИ: ЛЮДИ И ИИ (3) ---
+        {
+          id: 'a1', rank: 'A', code: 'A-01',
+          title: 'Нарезка под людей (Автономный блок)',
+          shortTitle: ['Нарезка под людей', '(Автономный блок)'],
+          ax: -320, ay: -180,
+          essence: 'Чтобы задача реально снялась с твоей головы, отдавай не «поручение на словах», а автономный блок: Зачем + Вход + Образ готового + Границы свободы + Срок.',
+          symptom: 'Ты вроде делегировал задачу, но тебе пишут каждые 20 минут с уточнениями, а потом всё равно приходится переделывать самому.',
+          why: 'Когда человеку не дали критерий «готово» и границы, он либо угадывает (и промахивается), либо боится ошибиться и возвращает задачу тебе обратно.',
+          bad: '«Сделай лендинг по продукту, ну ты понял, чтобы было стильно и современно, к понедельнику».',
+          good: '«Блок: макет 1-го экрана. Зачем: поднять заявки. Вход: текст и фото в папке. Готово = 2 варианта в Figma с формой и ценой. Свобода: цвета на твой вкус, текст не менять. Сверка в четверг в 15:00.»',
+          steps: [
+            'Перед передачей проверь 4 опоры: есть ли исходники на входе, чёткий образ «готово», границы «что можно / нельзя» и точка промежуточной сверки.',
+            'Попроси исполнителя в 2 фразах пересказать, какой итог он принесёт — расхождения всплывут сразу, а не в дедлайн.',
+            'Если задача крупная — сначала отдавай маленький пробный кусок.'
+          ]
+        },
+        {
+          id: 'a2', rank: 'A', code: 'A-02',
+          title: 'Нарезка под ИИ (Чистый контекст)',
+          shortTitle: ['Нарезка под ИИ', '(Чистый контекст)'],
+          ax: 0, ay: -180,
+          essence: 'ИИ ломается, когда в один запрос валят 5 задач сразу. Режь работу на атомарные шаги с чистым контекстом, точным форматом выхода и жёстким списком «чего НЕ делать».',
+          symptom: 'Нейросеть выдаёт длинную воду, забывает половину условий, ломает старый код или придумывает отсебятину.',
+          why: 'Чем длиннее и грязнее один запрос, тем сильнее расплывается внимание модели. Один шаг = одна цель = предсказуемый и точный результат с первого раза.',
+          bad: '«Сделай мне полностью маркетинговую стратегию, сайт, тексты, рекламу и контент-план на год для кофейни».',
+          good: 'Шаг 1: «Вот 3 типа гостей и средний чек. Выдели 5 главных болей, без общих фраз, таблицей». Шаг 2 (в новом чистом шаге): «На основе строки №2 напиши 3 коротких оффера. Не используй штампы».',
+          steps: [
+            'Сначала сделай нарезку этапов сам (или попроси ИИ только составить план и утверди его до генерации).',
+            'Отдавай по одному атомарному блоку: Роль/контекст + Конкретный вход + Формат ответа + 2–3 запрета «НЕ делай».',
+            'Если ИИ начал «плыть» — не спорь 10 сообщений подряд: кусок слишком велик. Разрежь его пополам и начни чистый шаг.'
+          ]
+        },
+        {
+          id: 'a3', rank: 'A', code: 'A-03',
+          title: 'Встроенная проверка',
+          shortTitle: ['Встроенная', 'проверка'],
+          ax: 320, ay: -180,
+          essence: 'Шаг не завершён, пока он не прошёл проверку. Вшивай короткий чек-приёмку прямо в конец каждого важного блока — для себя, людей и особенно ИИ.',
+          symptom: 'Вроде всё готово, но ошибки обнаруживаются только у клиента или в финале, когда чинить их в 10 раз дольше и больнее.',
+          why: 'Исполнитель (и тем более ИИ) почти всегда слишком лоялен к своей работе. Короткий независимый чек-лист или тест ловит баги в момент их рождения.',
+          bad: 'Поверить на слово «готово, всё работает» и сразу выкатить результат в люди.',
+          good: 'У каждого важного шага есть 3-пунктовый тест: «открылось на телефоне / ссылка ведёт куда надо / текст без воды» или отдельная проверка другим агентом/глазами.',
+          steps: [
+            'К каждому важному куску дописывай строку: «Проверка: как за 2 минуты убедиться, что это реально работает?».',
+            'В работе с ИИ разделяй роли: один шаг создаёт результат, второй строго проверяет его по критериям и ищет слабые места.',
+            'Относись к найденной ошибке не как к провалу, а как к бесплатному сигналу, где в нарезке была слепая зона.'
+          ]
+        },
+
+        // --- РАНГ S · СТРАТЕГИЯ И ГИБКОСТЬ (2) ---
+        {
+          id: 's1', rank: 'S', code: 'S-01',
+          title: 'Декомпозиция от Замысла',
+          shortTitle: ['Декомпозиция', 'от Замысла'],
+          ax: -185, ay: -360,
+          essence: 'Высший пилотаж: перед тем как резать задачу «КАК сделать», поднимись на этаж выше и спроси «ЗАЧЕМ это вообще нужно?» — часто целую сложную ветку можно заменить простым ходом.',
+          symptom: 'Ты блестяще, красиво и вовремя выполнил сложный план из 30 шагов — а бизнес или жизнь от этого никак не изменились.',
+          why: 'Большинство людей отлично делят неправильную задачу. Замысел (главный эффект, ради которого всё затевалось) позволяет сносить лишние ветки целиком и находить короткие срезы.',
+          bad: 'Месяц раскладывать и пилить сложную систему скидок в приложении, когда цель — просто вернуть 20% ушедших клиентов.',
+          good: 'Увидеть Замысел («вернуть клиентов») и сначала проверить короткий ход за 2 часа: личное сообщение 30 бывшим клиентам с простым предложением.',
+          steps: [
+            'Перед стартом крупного плана задай вопрос: «Какой конечный эффект я хочу получить в реальности?».',
+            'Придумай 2 альтернативных способа прийти к тому же эффекту в 3 раза короче и проще.',
+            'Объясняй людям и команде именно Замысел — тогда они сами примут верные решения на местах без микроконтроля.'
+          ]
+        },
+        {
+          id: 's2', rank: 'S', code: 'S-02',
+          title: 'Живая пересборка на ходу',
+          shortTitle: ['Живая пересборка', 'на ходу'],
+          ax: 185, ay: -360,
+          essence: 'План — не бетон, а карта местности. Как только первые шаги, разведка или срез приносят новые факты — спокойно перекраивай оставшиеся ветки без паники и чувства вины.',
+          symptom: 'Жизнь пошла не по плану, и ты либо упрямо долбишь устаревший список («раз записал — надо доделать»), либо бросаешь всё в раздражении.',
+          why: 'В живой реальности 100% точность на старте невозможна. Настоящий контроль — не угадать будущее заранее, а быстро обновлять маршрут, оставаясь верным Замыслу.',
+          bad: 'Продолжать пилить 5 запланированных функций, хотя уже после 1-й клиенты прямо сказали, что им нужна другая.',
+          good: 'Раз в цикл (день / неделю / после среза) за 5 минут сверять карту с фактами: 2 ветки вычеркнуть, 1 уточнить, главный вектор сохранить.',
+          steps: [
+            'Встрой короткую точку пересборки после каждого вертикального среза или разведки.',
+            'Задавай 3 вопроса: «Что сработало? Что реальность опровергла? Какой шаг теперь самый умный?».',
+            'Отпускай отмершие куски плана без жалости — это не провал, а точная настройка.'
+          ]
+        },
+
+        // --- РАНГ S+ · КОРОНА (1) ---
+        {
+          id: 'sp', rank: 'SP', code: 'S+',
+          title: 'Рентген Задач (Свободная декомпозиция)',
+          shortTitle: ['Рентген Задач', 'Свободная декомпозиция'],
+          ax: 0, ay: -545,
+          essence: 'Финальный собранный навык: ты смотришь на любой хаос и за 5 минут видишь его насквозь — где замысел, где лишнее, где слепая зона, какой срез запустить первым и кому/чему отдать каждый блок.',
+          symptom: 'Отсутствие этой сборки видно сразу: либо страх и ступор перед крупным делом, либо бурная суета без движения к настоящему результату.',
+          why: 'Все 18 кирпичиков ниже сходятся в единый автоматический цикл: от выгрузки хаоса и чистки тумана — через точную механику нарезки, проверку рисков и рычаги людей/ИИ — к жёсткому Замыслу и гибкой карте.',
+          bad: 'Пытаться «проглотить слона целиком» на силе воли или бесконечно рисовать идеальные планы, которые разваливаются в первый день.',
+          good: 'За 5 минут прогнать любой проект через рентген и через 10 минут уже делать первый лёгкий шаг, проверяя главный риск.',
+          steps: [
+            'Минута 1 (E): Выгрузи хаос на лист + запиши в 2 строках «Готово» и рамки (срок / ресурс).',
+            'Минута 2 (D): Спроси «Зачем?» (S-01), вычеркни лишнее и найди 1–2 слепые зоны.',
+            'Минута 3 (C): Отмотай 4–6 шагов с конца по одной оси, проверь стыки и узкое горлышко.',
+            'Минута 4 (B): Вытащи главный риск/разведку в начало и выдели первый живой вертикальный срез.',
+            'Минута 5 (A→S): Разложи куски (себе / людям / ИИ) с проверкой, назначь 5-минутный 1-й шаг и пересобирай карту по фактам.'
+          ]
+        }
+      ];
+
+      /* -----------------------------------------------------------------------
+         3. ВСЕ 46 СВЯЗЕЙ (32 ПРИЧИННЫЕ →, 8 ПАРАЛЛЕЛЬНЫЕ ⇄, 6 ПЕТЛИ ↺)
+         ----------------------------------------------------------------------- */
+      const EDGES = [
+        // Причинные снизу вверх (32)
+        { from: 'e1', to: 'd1', type: 'causal', label: 'выявляет туман' },
+        { from: 'e1', to: 'd3', type: 'causal', label: 'сырьё для глаголов' },
+        { from: 'e1', to: 'c2', type: 'causal', label: 'весь список деталей' },
+        { from: 'e2', to: 'd2', type: 'causal', label: 'фильтр лишнего' },
+        { from: 'e2', to: 'c1', type: 'causal', label: 'точка для хода назад' },
+        { from: 'e2', to: 'c4', type: 'causal', label: 'срок → узкое горлышко' },
+
+        { from: 'd1', to: 'c3', type: 'causal', label: 'снимает ступор входа' },
+        { from: 'd1', to: 'b1', type: 'causal', label: 'цель для разведки' },
+        { from: 'd2', to: 'c1', type: 'causal', label: 'чистый путь с конца' },
+        { from: 'd2', to: 'c2', type: 'causal', label: 'объём без мусора' },
+        { from: 'd2', to: 'b3', type: 'causal', label: 'отсекает мелкий шум' },
+        { from: 'd3', to: 'c3', type: 'causal', label: 'формула живого шага' },
+        { from: 'd3', to: 'a1', type: 'causal', label: 'ясное действие в ТЗ' },
+
+        { from: 'c1', to: 'b2', type: 'causal', label: 'скелет рабочего среза' },
+        { from: 'c1', to: 'b4', type: 'causal', label: 'слабые звенья пути' },
+        { from: 'c2', to: 'b3', type: 'causal', label: 'куски для оценки веса' },
+        { from: 'c2', to: 'a2', type: 'causal', label: 'чистые ветки для ИИ' },
+        { from: 'c3', to: 'b2', type: 'causal', label: 'темп первого среза' },
+        { from: 'c3', to: 'a2', type: 'causal', label: 'атомарный промпт' },
+        { from: 'c4', to: 'b4', type: 'causal', label: 'хрупкие стыки и риск' },
+        { from: 'c4', to: 'a1', type: 'causal', label: 'вход и выход блока' },
+
+        { from: 'b1', to: 's2', type: 'causal', label: 'факты с поля' },
+        { from: 'b2', to: 'a3', type: 'causal', label: 'живой результат в тест' },
+        { from: 'b2', to: 's2', type: 'causal', label: 'ранний сигнал реальности' },
+        { from: 'b3', to: 's1', type: 'causal', label: 'рычаги главного сдвига' },
+        { from: 'b4', to: 'a3', type: 'causal', label: 'точки обязательной проверки' },
+        { from: 'b4', to: 's1', type: 'causal', label: 'границы безопасного пути' },
+
+        { from: 'a1', to: 's1', type: 'causal', label: 'масштаб руками команды' },
+        { from: 'a2', to: 's1', type: 'causal', label: 'скорость проверки идей' },
+        { from: 'a3', to: 's2', type: 'causal', label: 'датчики отклонения' },
+
+        { from: 's1', to: 'sp', type: 'causal', label: 'ясность цели и веса' },
+        { from: 's2', to: 'sp', type: 'causal', label: 'свобода менять карту' },
+
+        // Параллельные связки (8)
+        { from: 'e1', to: 'e2', type: 'parallel', label: 'хаос ↔ ясный финиш' },
+        { from: 'd1', to: 'd3', type: 'parallel', label: 'туман ↔ действие руками' },
+        { from: 'c1', to: 'c2', type: 'parallel', label: 'с конца ↔ по одной оси' },
+        { from: 'c2', to: 'c4', type: 'parallel', label: 'части ↔ их стыки' },
+        { from: 'b1', to: 'b4', type: 'parallel', label: 'разведка ↔ главный риск' },
+        { from: 'b2', to: 'b3', type: 'parallel', label: 'живой срез ↔ самый весомый шаг' },
+        { from: 'a1', to: 'a2', type: 'parallel', label: 'ТЗ человеку ≈ блок для ИИ' },
+        { from: 's1', to: 's2', type: 'parallel', label: 'жёсткий замысел ↔ гибкий план' },
+
+        // Нелинейные обратные петли сверху вниз (6)
+        { from: 'b1', to: 'c2', type: 'feedback', label: 'разведка перекраивает дерево' },
+        { from: 'a2', to: 'c3', type: 'feedback', label: 'сбой ИИ → кусок слишком велик' },
+        { from: 'a3', to: 'd1', type: 'feedback', label: 'проверка вскрывает слепую зону' },
+        { from: 's1', to: 'd2', type: 'feedback', label: 'замысел режет целые ветки' },
+        { from: 's2', to: 'e2', type: 'feedback', label: 'факты уточняют финиш' },
+        { from: 'sp', to: 'e1', type: 'feedback', label: 'новый хаос сразу в рентген' }
+      ];
+
+      /* -----------------------------------------------------------------------
+         4. СОСТОЯНИЕ, ХОЛСТ И ГЕОМЕТРИЯ СВЯЗЕЙ
+         ----------------------------------------------------------------------- */
+      const canvas = document.getElementById('graphCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const NODE_W = 192;
+      const NODE_H = 66;
+      const CROWN_W = 232;
+      const CROWN_H = 74;
+
+      let vw = window.innerWidth;
+      let vh = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const cam = {
+        x: 0,
+        y: 0,
+        zoom: 1,
+        targetX: 0,
+        targetY: 0,
+        targetZoom: 1,
+        animating: false
+      };
+
+      const nodeMap = new Map();
+      NODES.forEach((n, idx) => {
+        const isCrown = n.rank === 'SP';
+        nodeMap.set(n.id, Object.assign({}, n, {
+          index: idx,
+          x: n.ax,
+          y: n.ay,
+          vx: 0,
+          vy: 0,
+          w: isCrown ? CROWN_W : NODE_W,
+          h: isCrown ? CROWN_H : NODE_H
+        }));
+      });
+
+      const nodeList = Array.from(nodeMap.values());
+
+      const edgeList = EDGES.map((e, idx) => {
+        const a = nodeMap.get(e.from);
+        const b = nodeMap.get(e.to);
+        const dist = Math.hypot(b.ax - a.ax, b.ay - a.ay);
+        return Object.assign({}, e, {
+          id: idx,
+          restLen: dist,
+          phase: (idx * 0.31) % 1,
+          labelT: 0.5,
+          labelWThin: 72,
+          labelWBold: 82
+        });
+      });
+
+      function rectEdgePoint(cx, cy, w, h, tx, ty) {
+        const dx = tx - cx;
+        const dy = ty - cy;
+        if (dx === 0 && dy === 0) return { x: cx, y: cy };
+        const hw = w / 2 + 3;
+        const hh = h / 2 + 3;
+        const scale = Math.min(
+          dx !== 0 ? hw / Math.abs(dx) : Infinity,
+          dy !== 0 ? hh / Math.abs(dy) : Infinity
+        );
+        return { x: cx + dx * scale, y: cy + dy * scale };
+      }
+
+      function quadPoint(p0, p1, p2, t) {
+        const u = 1 - t;
+        return {
+          x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
+          y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y
+        };
+      }
+
+      function quadTangent(p0, p1, p2, t) {
+        return {
+          x: 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x),
+          y: 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y)
+        };
+      }
+
+      function splitQuadLeft(p0, p1, p2, t) {
+        return {
+          p0: p0,
+          p1: { x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t },
+          p2: quadPoint(p0, p1, p2, t)
+        };
+      }
+
+      function splitQuadRight(p0, p1, p2, t) {
+        return {
+          p0: quadPoint(p0, p1, p2, t),
+          p1: { x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t },
+          p2: p2
+        };
+      }
+
+      function normalizeReadableAngle(rad) {
+        let a = rad;
+        if (a > Math.PI / 2) a -= Math.PI;
+        else if (a < -Math.PI / 2) a += Math.PI;
+        return a;
+      }
+
+      function getEdgeCurve(e, aPos, bPos, dist) {
+        if (e.type === 'feedback') {
+          let side = (aPos.x + bPos.x) >= 0 ? 1 : -1;
+          if (e.from === 'sp' && e.to === 'e1') side = -1;
+          if (e.from === 's2' && e.to === 'e2') side = 1;
+          return Math.min(280, dist * 0.30) * side;
+        }
+        if (e.type === 'parallel') {
+          const key = `${e.from}-${e.to}`;
+          if (key === 'd1-d3') return 118;
+          if (key === 'c2-c4') return -118;
+          if (key === 'b1-b4') return -124;
+          if (key === 'c1-c2' || key === 'b2-b3') return 78;
+          if (key === 'a1-a2') return 68;
+          if (key === 's1-s2') return -48;
+          return 46;
+        }
+        return (e.id % 2 === 0 ? 1 : -1) * Math.min(26, dist * 0.055);
+      }
+
+      function computeEdgeGeometry(e, useAnchors) {
+        const a = nodeMap.get(e.from);
+        const b = nodeMap.get(e.to);
+        const ax = useAnchors ? a.ax : a.x;
+        const ay = useAnchors ? a.ay : a.y;
+        const bx = useAnchors ? b.ax : b.x;
+        const by = useAnchors ? b.ay : b.y;
+        const dx = bx - ax;
+        const dy = by - ay;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const nx = -dy / dist;
+        const ny = dx / dist;
+        const curve = getEdgeCurve(e, { x: ax, y: ay }, { x: bx, y: by }, dist);
+        const ctrl = { x: (ax + bx) / 2 + nx * curve, y: (ay + by) / 2 + ny * curve };
+        const pStart = rectEdgePoint(ax, ay, a.w, a.h, ctrl.x, ctrl.y);
+        const pEnd = rectEdgePoint(bx, by, b.w, b.h, ctrl.x, ctrl.y);
+        return { pStart, ctrl, pEnd, dist, curve };
+      }
+
+      function segmentIntersection(a, b, c, d) {
+        const rX = b.x - a.x, rY = b.y - a.y;
+        const sX = d.x - c.x, sY = d.y - c.y;
+        const denom = rX * sY - rY * sX;
+        if (Math.abs(denom) < 1e-4) return null;
+        const qpX = c.x - a.x, qpY = c.y - a.y;
+        const t = (qpX * sY - qpY * sX) / denom;
+        const u = (qpX * rY - qpY * rX) / denom;
+        if (t > 0.06 && t < 0.94 && u > 0.06 && u < 0.94) {
+          return { x: a.x + t * rX, y: a.y + t * rY };
+        }
+        return null;
+      }
+
+      function optimizeLabelPositions() {
+        const fontThin = '400 8.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+        const fontBold = '600 9.6px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+
+        const restGeoms = edgeList.map(e => {
+          ctx.font = fontThin;
+          e.labelWThin = Math.ceil(ctx.measureText(e.label).width);
+          ctx.font = fontBold;
+          e.labelWBold = Math.ceil(ctx.measureText(e.label).width);
+          return computeEdgeGeometry(e, true);
+        });
+
+        const crossings = [];
+        for (let i = 0; i < edgeList.length; i++) {
+          for (let j = i + 1; j < edgeList.length; j++) {
+            const ei = edgeList[i], ej = edgeList[j];
+            if (ei.from === ej.from || ei.from === ej.to || ei.to === ej.from || ei.to === ej.to) continue;
+            const pt = segmentIntersection(restGeoms[i].pStart, restGeoms[i].pEnd, restGeoms[j].pStart, restGeoms[j].pEnd);
+            if (pt) crossings.push(pt);
+          }
+        }
+
+        const candidates = [0.50, 0.44, 0.56, 0.40, 0.60, 0.36, 0.64, 0.47, 0.53, 0.42, 0.58, 0.38, 0.62];
+        const placed = [];
+        const order = edgeList.slice().sort((a, b) => a.restLen - b.restLen);
+
+        for (let k = 0; k < order.length; k++) {
+          const e = order[k];
+          const g = restGeoms[e.id];
+          let bestT = 0.50;
+          let bestPenalty = Infinity;
+          let bestPt = quadPoint(g.pStart, g.ctrl, g.pEnd, 0.50);
+
+          for (let c = 0; c < candidates.length; c++) {
+            const candT = candidates[c];
+            const pt = quadPoint(g.pStart, g.ctrl, g.pEnd, candT);
+            let penalty = Math.abs(candT - 0.50) * 14;
+
+            for (let nIdx = 0; nIdx < nodeList.length; nIdx++) {
+              const n = nodeList[nIdx];
+              const padX = n.w / 2 + e.labelWBold * 0.34 + 12;
+              const padY = n.h / 2 + 16;
+              const dx = Math.abs(pt.x - n.ax);
+              const dy = Math.abs(pt.y - n.ay);
+              if (dx < padX && dy < padY) {
+                penalty += 900 + (padX - dx) * 2 + (padY - dy) * 3;
+              }
+            }
+
+            for (let xIdx = 0; xIdx < crossings.length; xIdx++) {
+              const d = Math.hypot(pt.x - crossings[xIdx].x, pt.y - crossings[xIdx].y);
+              if (d < 56) penalty += (56 - d) * 7.5;
+            }
+
+            for (let pIdx = 0; pIdx < placed.length; pIdx++) {
+              const other = placed[pIdx];
+              const minSepX = (e.labelWBold + other.w) * 0.42 + 14;
+              const dx = Math.abs(pt.x - other.x);
+              const dy = Math.abs(pt.y - other.y);
+              if (dx < minSepX && dy < 24) {
+                penalty += 420 + (minSepX - dx) * 3 + (24 - dy) * 8;
+              }
+            }
+
+            if (penalty < bestPenalty) {
+              bestPenalty = penalty;
+              bestT = candT;
+              bestPt = pt;
+            }
+          }
+
+          e.labelT = bestT;
+          placed.push({ x: bestPt.x, y: bestPt.y, w: e.labelWBold });
+        }
+      }
+
+      let selectedId = null;
+      let hoveredId = null;
+      let rankFilter = 'ALL';
+      let labelMode = 'auto'; // 'auto' | 'always' | 'off'
+
+      const crownTrace = {
+        active: false,
+        sourceId: null,
+        nodeIds: new Set(),
+        edgeIds: new Set(),
+        depthMap: new Map(),
+        pathCount: 0,
+        startTime: 0
+      };
+
+      const pointerState = {
+        draggingNode: null,
+        panning: false,
+        startScreenX: 0,
+        startScreenY: 0,
+        lastScreenX: 0,
+        lastScreenY: 0,
+        movedDist: 0,
+        downTime: 0,
+        dragOffsetWorldX: 0,
+        dragOffsetWorldY: 0,
+        pinchActive: false,
+        pinchStartDist: 0,
+        pinchStartZoom: 1,
+        pinchMidWorldX: 0,
+        pinchMidWorldY: 0
+      };
+
+      const stars = Array.from({ length: 72 }, (_, i) => ({
+        x: ((i * 197.3) % 1000) / 1000,
+        y: ((i * 313.7) % 1000) / 1000,
+        r: 0.7 + ((i * 17) % 14) / 10,
+        alpha: 0.14 + ((i * 29) % 28) / 100
+      }));
+
+      /* -----------------------------------------------------------------------
+         5. ПОДСВЕТКА «✦ ПУТЬ ДО S+»
+         ----------------------------------------------------------------------- */
+      function computeCrownTrace(sourceId) {
+        crownTrace.sourceId = sourceId;
+        crownTrace.nodeIds = new Set();
+        crownTrace.edgeIds = new Set();
+        crownTrace.depthMap = new Map();
+        crownTrace.pathCount = 0;
+
+        const causalOut = new Map();
+        const causalIn = new Map();
+        nodeList.forEach(n => {
+          causalOut.set(n.id, []);
+          causalIn.set(n.id, []);
+        });
+        edgeList.forEach(e => {
+          if (e.type === 'causal') {
+            causalOut.get(e.from).push(e);
+            causalIn.get(e.to).push(e);
+          }
+        });
+
+        if (sourceId === 'sp') {
+          // От самой короны показываем весь кристалл, питающий её снизу
+          const q = ['sp'];
+          crownTrace.nodeIds.add('sp');
+          crownTrace.depthMap.set('sp', 0);
+          while (q.length) {
+            const curr = q.shift();
+            const d = crownTrace.depthMap.get(curr);
+            const ins = causalIn.get(curr) || [];
+            ins.forEach(e => {
+              crownTrace.edgeIds.add(e.id);
+              if (!crownTrace.nodeIds.has(e.from)) {
+                crownTrace.nodeIds.add(e.from);
+                crownTrace.depthMap.set(e.from, d + 1);
+                q.push(e.from);
+              }
+            });
+          }
+          crownTrace.pathCount = 32;
+        } else {
+          // Идём вверх от sourceId по причинным связям
+          const q = [sourceId];
+          crownTrace.nodeIds.add(sourceId);
+          crownTrace.depthMap.set(sourceId, 0);
+          while (q.length) {
+            const curr = q.shift();
+            const d = crownTrace.depthMap.get(curr);
+            const outs = causalOut.get(curr) || [];
+            outs.forEach(e => {
+              crownTrace.edgeIds.add(e.id);
+              if (!crownTrace.nodeIds.has(e.to)) {
+                crownTrace.nodeIds.add(e.to);
+                crownTrace.depthMap.set(e.to, d + 1);
+                q.push(e.to);
+              }
+            });
+          }
+
+          // Подсчёт количества уникальных маршрутов до S+
+          const memo = new Map();
+          function countPaths(id) {
+            if (id === 'sp') return 1;
+            if (memo.has(id)) return memo.get(id);
+            let total = 0;
+            (causalOut.get(id) || []).forEach(e => {
+              total += countPaths(e.to);
+            });
+            memo.set(id, total);
+            return total;
+          }
+          crownTrace.pathCount = countPaths(sourceId);
+        }
+
+        crownTrace.active = true;
+        crownTrace.startTime = performance.now();
+      }
+
+      function disableCrownTrace() {
+        crownTrace.active = false;
+        crownTrace.sourceId = null;
+        crownTrace.nodeIds.clear();
+        crownTrace.edgeIds.clear();
+        crownTrace.depthMap.clear();
+        crownTrace.pathCount = 0;
+      }
+
+      function pluralRu(n, one, few, many) {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return one;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+        return many;
+      }
+
+      /* -----------------------------------------------------------------------
+         6. ТОСТЫ, ПЛАВАЮЩЕЕ ОКНО И TELEGRAM BRIDGE
+         ----------------------------------------------------------------------- */
+      const toastBox = document.getElementById('toastBox');
+      let toastTimer = null;
+
+      function showToast(msg, ms) {
+        toastBox.textContent = msg;
+        toastBox.classList.add('toast-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.remove('toast-show');
+        }, ms || 2400);
+      }
+
+      const cardEl = document.getElementById('floatingCard');
+      const cardDragHandle = document.getElementById('cardDragHandle');
+      const cardRankBadge = document.getElementById('cardRankBadge');
+      const cardHeaderTitle = document.getElementById('cardHeaderTitle');
+      const cardTraceBanner = document.getElementById('cardTraceBanner');
+      const cardEssence = document.getElementById('cardEssence');
+      const cardSymptom = document.getElementById('cardSymptom');
+      const cardWhy = document.getElementById('cardWhy');
+      const cardBad = document.getElementById('cardBad');
+      const cardGood = document.getElementById('cardGood');
+      const cardSteps = document.getElementById('cardSteps');
+      const cardLinks = document.getElementById('cardLinks');
+      const btnPathToCrown = document.getElementById('btnPathToCrown');
+      const legendModal = document.getElementById('legendModal');
+
+      const floatWin = {
+        open: false,
+        minimized: false,
+        initialized: false,
+        presetIndex: 1,
+        x: 16,
+        y: 72,
+        w: 360,
+        h: 440,
+        minW: 268,
+        minH: 220,
+        dragging: false,
+        resizingDir: null,
+        startX: 0,
+        startY: 0,
+        origX: 0,
+        origY: 0,
+        origW: 0,
+        origH: 0,
+        lastHeaderTap: 0
+      };
+
+      function getWindowPresets() {
+        const safeW = Math.max(276, vw - 22);
+        const safeH = Math.max(240, vh - 144);
+        return [
+          { w: Math.min(308, safeW), h: Math.min(305, safeH) },
+          { w: Math.min(392, safeW), h: Math.min(450, safeH) },
+          { w: Math.min(510, safeW), h: Math.min(610, safeH) }
+        ];
+      }
+
+      function clampWindowRect() {
+        const margin = 10;
+        const topLimit = 58;
+        const bottomLimit = 64;
+        const maxW = Math.max(floatWin.minW, vw - margin * 2);
+        const maxH = Math.max(floatWin.minH, vh - topLimit - bottomLimit);
+
+        floatWin.w = Math.min(Math.max(floatWin.w, floatWin.minW), maxW);
+        floatWin.h = Math.min(Math.max(floatWin.h, floatWin.minH), maxH);
+
+        const actualH = floatWin.minimized ? 48 : floatWin.h;
+        floatWin.x = Math.min(Math.max(floatWin.x, margin), Math.max(margin, vw - floatWin.w - margin));
+        floatWin.y = Math.min(Math.max(floatWin.y, topLimit), Math.max(topLimit, vh - actualH - bottomLimit));
+      }
+
+      function applyWindowRect() {
+        clampWindowRect();
+        cardEl.style.left = `${Math.round(floatWin.x)}px`;
+        cardEl.style.top = `${Math.round(floatWin.y)}px`;
+        cardEl.style.width = `${Math.round(floatWin.w)}px`;
+        if (!floatWin.minimized) {
+          cardEl.style.height = `${Math.round(floatWin.h)}px`;
+        }
+      }
+
+      function initWindowPosition() {
+        const presets = getWindowPresets();
+        const p = presets[floatWin.presetIndex];
+        floatWin.w = p.w;
+        floatWin.h = p.h;
+        if (vw >= 768) {
+          floatWin.x = vw - floatWin.w - 18;
+          floatWin.y = 74;
+        } else {
+          floatWin.x = Math.round((vw - floatWin.w) / 2);
+          floatWin.y = Math.max(66, vh - floatWin.h - 72);
+        }
+        floatWin.initialized = true;
+        applyWindowRect();
+      }
+
+      function setWindowMinimized(flag) {
+        floatWin.minimized = flag;
+        cardEl.classList.toggle('card-minimized', flag);
+        document.getElementById('btnMinimizeCard').textContent = flag ? '+' : '—';
+        applyWindowRect();
+      }
+
+      function openFloatingCard(nodeId) {
+        const node = nodeMap.get(nodeId);
+        if (!node) return;
+
+        selectedId = nodeId;
+        if (crownTrace.active && crownTrace.sourceId !== nodeId) {
+          disableCrownTrace();
+        }
+        if (rankFilter !== 'ALL' && node.rank !== rankFilter) {
+          rankFilter = 'ALL';
+          updateRankPills();
+        }
+
+        const st = RANK_STYLES[node.rank];
+        cardEl.style.borderColor = st.border;
+        cardEl.style.boxShadow = `0 20px 60px rgba(0,0,0,0.82), 0 0 28px rgba(${st.rgb}, 0.24), inset 0 1px 0 rgba(255,255,255,0.08)`;
+
+        cardRankBadge.textContent = node.code;
+        cardRankBadge.style.backgroundColor = st.pillBg;
+        cardRankBadge.style.color = st.color;
+        cardRankBadge.style.border = `1px solid ${st.border}`;
+
+        cardHeaderTitle.textContent = node.title;
+        cardEssence.textContent = node.essence;
+        cardSymptom.textContent = node.symptom;
+        cardWhy.textContent = node.why;
+        cardBad.textContent = node.bad;
+        cardGood.textContent = node.good;
+
+        if (crownTrace.active && crownTrace.sourceId === node.id) {
+          cardTraceBanner.classList.remove('hidden');
+          const fedCount = Math.max(0, crownTrace.nodeIds.size - 1);
+          if (node.id === 'sp') {
+            cardTraceBanner.innerHTML = `<strong>✦ Полная сборка S+:</strong> все ${fedCount} кирпичиков кристалла снизу сходятся сюда и образуют свободный «Рентген Задач».`;
+          } else {
+            const uWord = pluralRu(fedCount, 'верхний узел', 'верхних узла', 'верхних узлов');
+            const pWord = pluralRu(crownTrace.pathCount, 'маршрут', 'маршрута', 'маршрутов');
+            cardTraceBanner.innerHTML = `<strong>✦ Зачем нужен этот кирпич:</strong> он питает <strong>${fedCount} ${uWord}</strong> и держит <strong>${crownTrace.pathCount} ${pWord}</strong> до короны S+.`;
+          }
+          btnPathToCrown.textContent = '✦ СБРОСИТЬ ПУТЬ';
+          btnPathToCrown.classList.add('trace-on');
+        } else {
+          cardTraceBanner.classList.add('hidden');
+          btnPathToCrown.textContent = node.id === 'sp' ? '✦ ВСЁ, ЧТО ПИТАЕТ S+' : '✦ ПУТЬ ДО S+';
+          btnPathToCrown.classList.remove('trace-on');
+        }
+
+        cardSteps.innerHTML = '';
+        node.steps.forEach((step, idx) => {
+          const li = document.createElement('li');
+          li.className = 'step-item';
+          li.innerHTML = `<span class="step-num">${idx + 1}</span><span>${step}</span>`;
+          cardSteps.appendChild(li);
+        });
+
+        cardLinks.innerHTML = '';
+        const incoming = edgeList.filter(e => e.to === node.id && e.type === 'causal');
+        const outgoing = edgeList.filter(e => e.from === node.id && e.type === 'causal');
+        const parallel = edgeList.filter(e => (e.from === node.id || e.to === node.id) && e.type === 'parallel');
+        const feedback = edgeList.filter(e => (e.from === node.id || e.to === node.id) && e.type === 'feedback');
+
+        const groups = [
+          { title: '← На чём держится', items: incoming.map(e => ({ other: nodeMap.get(e.from), role: e.label })) },
+          { title: '→ Что передаёт наверх', items: outgoing.map(e => ({ other: nodeMap.get(e.to), role: e.label })) },
+          { title: '⇄ Парное усиление', items: parallel.map(e => ({ other: nodeMap.get(e.from === node.id ? e.to : e.from), role: e.label })) },
+          { title: '↺ Обратная петля', items: feedback.map(e => ({ other: nodeMap.get(e.from === node.id ? e.to : e.from), role: e.label })) }
+        ];
+
+        groups.forEach(g => {
+          if (!g.items.length) return;
+          const wrap = document.createElement('div');
+          const hdr = document.createElement('div');
+          hdr.className = 'link-group-hdr';
+          hdr.textContent = g.title;
+          wrap.appendChild(hdr);
+
+          const col = document.createElement('div');
+          col.style.display = 'flex';
+          col.style.flexDirection = 'column';
+          col.style.gap = '5px';
+
+          g.items.forEach(({ other, role }) => {
+            if (!other) return;
+            const ost = RANK_STYLES[other.rank];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'link-btn';
+            btn.innerHTML = `
+              <span class="link-left">
+                <span class="link-code" style="color:${ost.color}">${other.code}</span>
+                <span class="link-title">${other.title}</span>
+              </span>
+              <span class="link-role">${role}</span>
+            `;
+            btn.addEventListener('click', () => {
+              haptic('select');
+              focusNode(other.id, true);
+            });
+            col.appendChild(btn);
+          });
+
+          wrap.appendChild(col);
+          cardLinks.appendChild(wrap);
+        });
+
+        if (!floatWin.initialized) initWindowPosition();
+        else applyWindowRect();
+
+        floatWin.open = true;
+        cardEl.classList.remove('card-hidden');
+        document.getElementById('cardBody').scrollTop = 0;
+        syncTelegramBackButton();
+        syncUrlHash(node.id);
+      }
+
+      function closeFloatingCard() {
+        floatWin.open = false;
+        selectedId = null;
+        if (crownTrace.active) disableCrownTrace();
+        cardEl.classList.add('card-hidden');
+        syncTelegramBackButton();
+        syncUrlHash(null);
+      }
+
+      function syncTelegramBackButton() {
+        try {
+          const bb = tgApp && tgApp.BackButton;
+          if (!bb) return;
+          const needBack = floatWin.open || !legendModal.classList.contains('hidden');
+          if (needBack) bb.show();
+          else bb.hide();
+        } catch (_) {}
+      }
+
+      function syncUrlHash(nodeId) {
+        try {
+          const isRealTg = Boolean(tgApp && tgApp.platform && tgApp.platform !== 'unknown');
+          if (isRealTg || (window.location.hash || '').toLowerCase().includes('tgwebapp')) return;
+          if (nodeId) {
+            window.history.replaceState(null, '', '#' + nodeId);
+          } else if (window.location.hash) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        } catch (_) {}
+      }
+
+      function onViewportShift() {
+        clearTimeout(tgViewportTimer);
+        tgViewportTimer = setTimeout(() => {
+          resize();
+          if (!selectedId && !floatWin.open && (performance.now() - appStartTime) < 2500) {
+            fitGraphToScreen(false);
+          }
+        }, 60);
+      }
+
+      function resolveNodeBySlug(raw) {
+        if (!raw) return null;
+        const cleaned = String(raw).trim().toLowerCase().replace(/^#/, '');
+        if (!cleaned || cleaned.includes('tgwebapp')) return null;
+        if (nodeMap.has(cleaned)) return cleaned;
+        const compact = cleaned.replace(/[-_\s]/g, '');
+        if (compact === 's+' || compact === 'splus' || compact === 'sp') return 'sp';
+        for (let i = 0; i < nodeList.length; i++) {
+          const n = nodeList[i];
+          const codeCompact = n.code.toLowerCase().replace(/[-_\s]/g, '');
+          const codeShort = codeCompact.replace(/0(\d)$/, '$1');
+          if (compact === codeCompact || compact === codeShort || cleaned === n.id) {
+            return n.id;
+          }
+        }
+        return null;
+      }
+
+      function getDeepLinkNodeId() {
+        try {
+          const tgParam = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param;
+          const fromTg = resolveNodeBySlug(tgParam);
+          if (fromTg) return fromTg;
+        } catch (_) {}
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const fromQuery = resolveNodeBySlug(
+            params.get('tgWebAppStartParam') || params.get('startapp') || params.get('node')
+          );
+          if (fromQuery) return fromQuery;
+        } catch (_) {}
+        try {
+          const rawHash = (window.location.hash || '').replace(/^#/, '');
+          if (rawHash && !rawHash.toLowerCase().includes('tgwebapp')) {
+            const fromHash = resolveNodeBySlug(rawHash.split('&')[0]);
+            if (fromHash) return fromHash;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function tryApplyDeepLink() {
+        if (deepLinkHandled) return false;
+        const targetId = getDeepLinkNodeId();
+        if (!targetId) return false;
+        deepLinkHandled = true;
+        setTimeout(() => {
+          setWindowMinimized(false);
+          focusNode(targetId, true);
+        }, 120);
+        return true;
+      }
+
+      function initTelegramBridge() {
+        if (!tgApp || tgBound) return;
+        tgBound = true;
+        try {
+          if (typeof tgApp.ready === 'function') tgApp.ready();
+          if (typeof tgApp.expand === 'function') tgApp.expand();
+          if (typeof tgApp.disableVerticalSwipes === 'function') tgApp.disableVerticalSwipes();
+          if (typeof tgApp.setHeaderColor === 'function') tgApp.setHeaderColor('#04060d');
+          if (typeof tgApp.setBackgroundColor === 'function') tgApp.setBackgroundColor('#04060d');
+
+          if (typeof tgApp.onEvent === 'function') {
+            tgApp.onEvent('viewportChanged', onViewportShift);
+            tgApp.onEvent('safeAreaChanged', onViewportShift);
+            tgApp.onEvent('contentSafeAreaChanged', onViewportShift);
+          }
+
+          if (tgApp.BackButton && typeof tgApp.BackButton.onClick === 'function') {
+            tgApp.BackButton.onClick(() => {
+              if (!legendModal.classList.contains('hidden')) {
+                legendModal.classList.add('hidden');
+                syncTelegramBackButton();
+              } else if (floatWin.open) {
+                closeFloatingCard();
+              }
+            });
+          }
+
+          syncTelegramBackButton();
+          tryApplyDeepLink();
+        } catch (_) {}
+      }
+
+      /* -----------------------------------------------------------------------
+         7. КНОПКИ РАНГОВ И КАМЕРА
+         ----------------------------------------------------------------------- */
+      function syncRankPillsUI() {
+        document.querySelectorAll('[data-rank-filter]').forEach(btn => {
+          const r = btn.dataset.rankFilter;
+          if (r !== 'ALL' && RANK_STYLES[r]) {
+            btn.style.color = RANK_STYLES[r].color;
+            const dot = btn.querySelector('.rank-dot');
+            if (dot) {
+              dot.style.backgroundColor = RANK_STYLES[r].color;
+              dot.style.boxShadow = `0 0 8px ${RANK_STYLES[r].color}`;
+            }
+          }
+        });
+      }
+
+      function updateRankPills() {
+        document.querySelectorAll('[data-rank-filter]').forEach(btn => {
+          const r = btn.dataset.rankFilter;
+          const active = r === rankFilter;
+          btn.classList.toggle('active', active);
+          if (active) {
+            btn.style.backgroundColor = r === 'ALL' ? 'rgba(0, 216, 255, 0.22)' : RANK_STYLES[r].pillBg;
+            btn.style.borderColor = r === 'ALL' ? 'rgba(0, 216, 255, 0.72)' : RANK_STYLES[r].border;
+          } else {
+            btn.style.backgroundColor = '';
+            btn.style.borderColor = '';
+          }
+        });
+      }
+
+      function worldToScreen(wx, wy) {
+        return {
+          x: (wx - cam.x) * cam.zoom + vw / 2,
+          y: (wy - cam.y) * cam.zoom + vh / 2
+        };
+      }
+
+      function screenToWorld(sx, sy) {
+        return {
+          x: (sx - vw / 2) / cam.zoom + cam.x,
+          y: (sy - vh / 2) / cam.zoom + cam.y
+        };
+      }
+
+      function fitNodesToScreen(targetNodes, instant) {
+        const list = (targetNodes && targetNodes.length) ? targetNodes : nodeList;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        list.forEach(n => {
+          minX = Math.min(minX, n.x - n.w / 2);
+          maxX = Math.max(maxX, n.x + n.w / 2);
+          minY = Math.min(minY, n.y - n.h / 2);
+          maxY = Math.max(maxY, n.y + n.h / 2);
+        });
+
+        const padX = vw < 640 ? 34 : 96;
+        const padTop = 82;
+        const padBottom = 92;
+        const availW = Math.max(180, vw - padX * 2);
+        const availH = Math.max(180, vh - padTop - padBottom);
+        const spanW = Math.max(240, maxX - minX);
+        const spanH = Math.max(180, maxY - minY);
+
+        const z = Math.min(1.16, Math.max(0.30, Math.min(availW / spanW, availH / spanH)));
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2 + (padBottom - padTop) / (2 * z);
+
+        if (instant) {
+          cam.x = cam.targetX = cx;
+          cam.y = cam.targetY = cy;
+          cam.zoom = cam.targetZoom = z;
+          cam.animating = false;
+        } else {
+          cam.targetX = cx;
+          cam.targetY = cy;
+          cam.targetZoom = z;
+          cam.animating = true;
+        }
+      }
+
+      function fitGraphToScreen(instant) {
+        const targets = rankFilter === 'ALL'
+          ? nodeList
+          : nodeList.filter(n => n.rank === rankFilter);
+        fitNodesToScreen(targets, instant);
+      }
+
+      function initCameraForDevice() {
+        fitGraphToScreen(true);
+      }
+
+      function focusNode(nodeId, openCard) {
+        const n = nodeMap.get(nodeId);
+        if (!n) return;
+        if (openCard) openFloatingCard(nodeId);
+
+        const targetZoom = vw < 640 ? 0.86 : 1.00;
+        let offsetX = 0;
+        let offsetY = 0;
+        if (floatWin.open && !floatWin.minimized) {
+          if (vw >= 768) offsetX = (floatWin.w * 0.36) / targetZoom;
+          else offsetY = (floatWin.h * 0.32) / targetZoom;
+        }
+        cam.targetX = n.x + offsetX;
+        cam.targetY = n.y + offsetY;
+        cam.targetZoom = targetZoom;
+        cam.animating = true;
+      }
+
+      function hitTestNode(sx, sy) {
+        const w = screenToWorld(sx, sy);
+        for (let i = nodeList.length - 1; i >= 0; i--) {
+          const n = nodeList[i];
+          if (
+            w.x >= n.x - n.w / 2 &&
+            w.x <= n.x + n.w / 2 &&
+            w.y >= n.y - n.h / 2 &&
+            w.y <= n.y + n.h / 2
+          ) {
+            return n;
+          }
+        }
+        return null;
+      }
+
+      /* -----------------------------------------------------------------------
+         8. ФИЗИКА ТЕНСЕГРИТИ
+         ----------------------------------------------------------------------- */
+      function stepPhysics() {
+        if (cam.animating) {
+          const lerp = 0.12;
+          cam.x += (cam.targetX - cam.x) * lerp;
+          cam.y += (cam.targetY - cam.y) * lerp;
+          cam.zoom += (cam.targetZoom - cam.zoom) * lerp;
+          if (
+            Math.abs(cam.targetX - cam.x) < 0.4 &&
+            Math.abs(cam.targetY - cam.y) < 0.4 &&
+            Math.abs(cam.targetZoom - cam.zoom) < 0.002
+          ) {
+            cam.x = cam.targetX;
+            cam.y = cam.targetY;
+            cam.zoom = cam.targetZoom;
+            cam.animating = false;
+          }
+        }
+
+        const anchorK = 0.026;
+        const springK = 0.017;
+        const damping = 0.84;
+
+        for (let i = 0; i < nodeList.length; i++) {
+          const n = nodeList[i];
+          if (pointerState.draggingNode === n) continue;
+          n.vx += (n.ax - n.x) * anchorK;
+          n.vy += (n.ay - n.y) * anchorK;
+        }
+
+        for (let i = 0; i < edgeList.length; i++) {
+          const e = edgeList[i];
+          const a = nodeMap.get(e.from);
+          const b = nodeMap.get(e.to);
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.max(1, Math.hypot(dx, dy));
+          const stretch = dist - e.restLen;
+          const force = stretch * (e.type === 'feedback' ? springK * 0.42 : springK);
+          const fx = (dx / dist) * force;
+          const fy = (dy / dist) * force;
+
+          if (pointerState.draggingNode !== a) { a.vx += fx; a.vy += fy; }
+          if (pointerState.draggingNode !== b) { b.vx -= fx; b.vy -= fy; }
+        }
+
+        for (let i = 0; i < nodeList.length; i++) {
+          for (let j = i + 1; j < nodeList.length; j++) {
+            const a = nodeList[i];
+            const b = nodeList[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const minDX = (a.w + b.w) * 0.5 + 18;
+            const minDY = (a.h + b.h) * 0.5 + 16;
+            if (Math.abs(dx) < minDX && Math.abs(dy) < minDY) {
+              const overlapX = minDX - Math.abs(dx);
+              const overlapY = minDY - Math.abs(dy);
+              if (overlapX < overlapY) {
+                const push = overlapX * 0.06 * (dx >= 0 ? 1 : -1);
+                if (pointerState.draggingNode !== a) a.vx -= push;
+                if (pointerState.draggingNode !== b) b.vx += push;
+              } else {
+                const push = overlapY * 0.06 * (dy >= 0 ? 1 : -1);
+                if (pointerState.draggingNode !== a) a.vy -= push;
+                if (pointerState.draggingNode !== b) b.vy += push;
+              }
+            }
+          }
+        }
+
+        for (let i = 0; i < nodeList.length; i++) {
+          const n = nodeList[i];
+          if (pointerState.draggingNode === n) {
+            n.vx = 0;
+            n.vy = 0;
+            continue;
+          }
+          n.vx *= damping;
+          n.vy *= damping;
+          n.x += n.vx;
+          n.y += n.vy;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         9. ОТРИСОВКА: БЫСТРЫЙ BLOOM, РАЗРЫВ ПРОВОДА И «ТЕКСТ ВДОЛЬ ЛИНИИ»
+         ----------------------------------------------------------------------- */
+      function roundRectPath(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      function drawArrowhead(c, x, y, angle, size, color) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(angle);
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(-size, -size * 0.56);
+        c.lineTo(-size * 0.72, 0);
+        c.lineTo(-size, size * 0.56);
+        c.closePath();
+        c.fillStyle = color;
+        c.fill();
+        c.restore();
+      }
+
+      function drawLayeredBloom(c, x, y, w, h, r, rgb, boost) {
+        const cx = x + w / 2;
+        const cy = y + h / 2;
+        const rad = Math.max(w, h) * (0.64 + boost * 0.14);
+        const halo = c.createRadialGradient(cx, cy, h * 0.15, cx, cy, rad);
+        halo.addColorStop(0, `rgba(${rgb}, ${Math.min(0.42, 0.18 + boost * 0.18)})`);
+        halo.addColorStop(0.55, `rgba(${rgb}, ${Math.min(0.18, 0.06 + boost * 0.08)})`);
+        halo.addColorStop(1, `rgba(${rgb}, 0)`);
+        c.fillStyle = halo;
+        c.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+
+        roundRectPath(c, x, y, w, h, r);
+        c.strokeStyle = `rgba(${rgb}, ${Math.min(0.26, 0.10 + boost * 0.12)})`;
+        c.lineWidth = 10 + boost * 4;
+        c.stroke();
+
+        c.strokeStyle = `rgba(${rgb}, ${Math.min(0.45, 0.22 + boost * 0.18)})`;
+        c.lineWidth = 4.5 + boost * 1.5;
+        c.stroke();
+      }
+
+      function drawAlongLineLabel(c, lbl) {
+        c.save();
+        c.translate(lbl.x, lbl.y);
+        c.rotate(lbl.angle);
+        if (lbl.scale && lbl.scale !== 1) {
+          c.scale(lbl.scale, lbl.scale);
+        }
+        c.font = lbl.bright
+          ? '600 9.6px -apple-system, BlinkMacSystemFont, Roboto, sans-serif'
+          : '400 8.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineJoin = 'round';
+        c.miterLimit = 2;
+
+        c.globalAlpha = Math.min(1, lbl.alpha * 1.15);
+        c.strokeStyle = '#040710';
+        c.lineWidth = lbl.bright ? 4.4 : 3.2;
+        c.strokeText(lbl.text, 0, 0);
+
+        if (lbl.bright) {
+          c.globalAlpha = lbl.alpha * 0.32;
+          c.strokeStyle = lbl.accent;
+          c.lineWidth = 2.0;
+          c.strokeText(lbl.text, 0, 0);
+        }
+
+        c.globalAlpha = lbl.alpha;
+        c.fillStyle = lbl.fill;
+        c.fillText(lbl.text, 0, 0);
+        c.restore();
+      }
+
+      function render(now) {
+        const t = now * 0.001;
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Фон пустоты
+        const bgGrad = ctx.createRadialGradient(vw * 0.5, vh * 0.44, 24, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.82);
+        bgGrad.addColorStop(0, '#0c152b');
+        bgGrad.addColorStop(0.52, '#050914');
+        bgGrad.addColorStop(1, '#020409');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, vw, vh);
+
+        // Звёзды
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const sx = ((s.x * vw - cam.x * 0.055) % vw + vw) % vw;
+          const sy = ((s.y * vh - cam.y * 0.055) % vh + vh) % vh;
+          ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha * (0.74 + 0.26 * Math.sin(t * 1.4 + i))})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Тонкая координатная сетка
+        const gridStep = 74 * cam.zoom;
+        if (gridStep > 22) {
+          const ox = ((vw / 2 - cam.x * cam.zoom) % gridStep + gridStep) % gridStep;
+          const oy = ((vh / 2 - cam.y * cam.zoom) % gridStep + gridStep) % gridStep;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.04)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = ox; x < vw; x += gridStep) { ctx.moveTo(x, 0); ctx.lineTo(x, vh); }
+          for (let y = oy; y < vh; y += gridStep) { ctx.moveTo(0, y); ctx.lineTo(vw, y); }
+          ctx.stroke();
+        }
+
+        const activeNeighborIds = new Set();
+        if (selectedId) {
+          activeNeighborIds.add(selectedId);
+          edgeList.forEach(e => {
+            if (e.from === selectedId) activeNeighborIds.add(e.to);
+            if (e.to === selectedId) activeNeighborIds.add(e.from);
+          });
+        }
+
+        ctx.save();
+        ctx.translate(vw / 2, vh / 2);
+        ctx.scale(cam.zoom, cam.zoom);
+        ctx.translate(-cam.x, -cam.y);
+
+        // Подписи этажей слева
+        const tierY = { E: 540, D: 360, C: 180, B: 0, A: -180, S: -360, SP: -545 };
+        ctx.font = '700 11px ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        RANK_ORDER.forEach(r => {
+          const st = RANK_STYLES[r];
+          const activeTier = rankFilter === 'ALL' || rankFilter === r;
+          ctx.fillStyle = activeTier ? st.color : 'rgba(148,163,184,0.16)';
+          ctx.globalAlpha = activeTier ? 0.52 : 0.18;
+          ctx.fillText(st.name, -558, tierY[r]);
+        });
+        ctx.globalAlpha = 1;
+
+        const traceAge = crownTrace.active ? (now - crownTrace.startTime) * 0.001 : 0;
+        const passiveLabels = [];
+        const activeLabels = [];
+        const hasFocusMode = Boolean(selectedId || crownTrace.active);
+
+        function drawSingleEdge(e, wantHighlightedPass) {
+          const a = nodeMap.get(e.from);
+          const b = nodeMap.get(e.to);
+          const stA = RANK_STYLES[a.rank];
+          const stB = RANK_STYLES[b.rank];
+
+          const isConnectedToSelected = Boolean(selectedId && (e.from === selectedId || e.to === selectedId));
+          const isInTrace = Boolean(crownTrace.active && crownTrace.edgeIds.has(e.id));
+          const isActiveEdge = crownTrace.active ? isInTrace : isConnectedToSelected;
+          if (isActiveEdge !== wantHighlightedPass) return;
+
+          const matchesFilter = rankFilter === 'ALL' || a.rank === rankFilter || b.rank === rankFilter;
+
+          let alpha = 0.50;
+          if (crownTrace.active) {
+            alpha = isInTrace ? 0.98 : (isConnectedToSelected ? 0.28 : 0.07);
+          } else if (selectedId) {
+            alpha = isConnectedToSelected ? 0.96 : 0.10;
+          } else if (!matchesFilter) {
+            alpha = 0.12;
+          }
+
+          const geom = computeEdgeGeometry(e, false);
+          const pStart = geom.pStart;
+          const ctrl = geom.ctrl;
+          const pEnd = geom.pEnd;
+          const dist = geom.dist;
+
+          let showLabel = false;
+          let labelBright = false;
+          let labelAlpha = 0;
+
+          if (labelMode !== 'off' && dist > 64) {
+            if (isActiveEdge) {
+              showLabel = true;
+              labelBright = true;
+              labelAlpha = (crownTrace.active && !isConnectedToSelected && e.to !== 'sp') ? 0.88 : 0.98;
+            } else if (labelMode === 'always' && !hasFocusMode && cam.zoom >= 0.60) {
+              showLabel = true;
+              labelBright = false;
+              const zoomFade = Math.min(1, (cam.zoom - 0.60) / 0.24);
+              labelAlpha = (matchesFilter ? 0.56 : 0.14) * zoomFade;
+            }
+          }
+
+          const t0 = e.labelT;
+          let useWireBreak = false;
+          let t1 = t0, t2 = t0;
+          let lblX = 0, lblY = 0, lblAngle = 0;
+
+          if (showLabel) {
+            const tan = quadTangent(pStart, ctrl, pEnd, t0);
+            const speed = Math.max(1, Math.hypot(tan.x, tan.y));
+            const labelScale = labelBright && cam.zoom < 0.85
+              ? Math.min(1.36, 0.85 / Math.max(0.45, cam.zoom))
+              : 1;
+            const textW = labelBright ? (e.labelWBold * labelScale) : e.labelWThin;
+            const gapPad = labelBright ? (14 * labelScale) : 9;
+            const dt = ((textW + gapPad) * 0.5) / speed;
+            t1 = t0 - dt;
+            t2 = t0 + dt;
+
+            if (t1 > 0.08 && t2 < 0.90 && (t2 - t1) < 0.76) {
+              useWireBreak = true;
+              const gapA = quadPoint(pStart, ctrl, pEnd, t1);
+              const gapB = quadPoint(pStart, ctrl, pEnd, t2);
+              lblX = (gapA.x + gapB.x) * 0.5;
+              lblY = (gapA.y + gapB.y) * 0.5;
+              lblAngle = normalizeReadableAngle(Math.atan2(gapB.y - gapA.y, gapB.x - gapA.x));
+            } else {
+              const midPt = quadPoint(pStart, ctrl, pEnd, t0);
+              lblX = midPt.x;
+              lblY = midPt.y;
+              lblAngle = normalizeReadableAngle(Math.atan2(tan.y, tan.x));
+            }
+
+            const accentColor = isInTrace
+              ? '#fde047'
+              : (e.type === 'feedback' ? '#facc15' : (e.type === 'parallel' ? '#d8b4fe' : stB.color));
+
+            const lblObj = {
+              x: lblX,
+              y: lblY,
+              angle: lblAngle,
+              scale: labelScale,
+              text: e.label,
+              bright: labelBright,
+              alpha: labelAlpha,
+              accent: accentColor,
+              fill: labelBright
+                ? (isInTrace ? '#fef9c3' : '#f8fafc')
+                : (e.type === 'feedback' ? '#fde68a' : (e.type === 'parallel' ? '#e9d5ff' : '#cbd5e1'))
+            };
+            if (labelBright) activeLabels.push(lblObj);
+            else passiveLabels.push(lblObj);
+          }
+
+          const grad = ctx.createLinearGradient(pStart.x, pStart.y, pEnd.x, pEnd.y);
+          if (isInTrace) {
+            grad.addColorStop(0, stA.color);
+            grad.addColorStop(0.5, '#fff3b0');
+            grad.addColorStop(1, stB.color);
+          } else {
+            grad.addColorStop(0, stA.color);
+            grad.addColorStop(1, stB.color);
+          }
+
+          const strokeWire = () => {
+            if (useWireBreak) {
+              const leftSeg = splitQuadLeft(pStart, ctrl, pEnd, t1);
+              const rightSeg = splitQuadRight(pStart, ctrl, pEnd, t2);
+              ctx.beginPath();
+              ctx.moveTo(leftSeg.p0.x, leftSeg.p0.y);
+              ctx.quadraticCurveTo(leftSeg.p1.x, leftSeg.p1.y, leftSeg.p2.x, leftSeg.p2.y);
+              ctx.moveTo(rightSeg.p0.x, rightSeg.p0.y);
+              ctx.quadraticCurveTo(rightSeg.p1.x, rightSeg.p1.y, rightSeg.p2.x, rightSeg.p2.y);
+              ctx.stroke();
+            } else {
+              ctx.beginPath();
+              ctx.moveTo(pStart.x, pStart.y);
+              ctx.quadraticCurveTo(ctrl.x, ctrl.y, pEnd.x, pEnd.y);
+              ctx.stroke();
+            }
+          };
+
+          ctx.save();
+          if (e.type === 'parallel') ctx.setLineDash([7, 5]);
+          else if (e.type === 'feedback') ctx.setLineDash([3, 5]);
+          else ctx.setLineDash([]);
+
+          if (isInTrace || isConnectedToSelected) {
+            ctx.globalAlpha = isInTrace ? 0.25 : 0.18;
+            ctx.strokeStyle = isInTrace ? '#facc15' : stB.color;
+            ctx.lineWidth = isInTrace ? 8.2 : 6.2;
+            strokeWire();
+          }
+
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = isInTrace ? 2.9 : (isConnectedToSelected ? 2.4 : (e.type === 'feedback' ? 1.75 : 1.65));
+          strokeWire();
+          ctx.setLineDash([]);
+
+          if (useWireBreak && labelBright) {
+            const capA = quadPoint(pStart, ctrl, pEnd, t1);
+            const capB = quadPoint(pStart, ctrl, pEnd, t2);
+            ctx.globalAlpha = alpha * 0.85;
+            ctx.fillStyle = isInTrace ? '#fff3b0' : stB.color;
+            ctx.beginPath();
+            ctx.arc(capA.x, capA.y, 1.8, 0, Math.PI * 2);
+            ctx.arc(capB.x, capB.y, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const endAngle = Math.atan2(pEnd.y - ctrl.y, pEnd.x - ctrl.x);
+          drawArrowhead(ctx, pEnd.x, pEnd.y, endAngle, (isInTrace || isConnectedToSelected) ? 10.5 : 8, isInTrace ? '#fff3b0' : stB.color);
+
+          if (e.type === 'parallel') {
+            const startAngle = Math.atan2(pStart.y - ctrl.y, pStart.x - ctrl.x);
+            drawArrowhead(ctx, pStart.x, pStart.y, startAngle, isConnectedToSelected ? 9.5 : 7, stA.color);
+          }
+
+          if (alpha > 0.24) {
+            const speed = isInTrace ? 0.42 : (e.type === 'feedback' ? 0.18 : 0.25);
+            const count = isInTrace ? 2 : 1;
+            const pRgb = isInTrace ? '250, 204, 21' : (e.type === 'feedback' ? '253, 224, 71' : stB.rgb);
+            const pCore = isInTrace ? '#fffbeb' : (e.type === 'feedback' ? '#fde047' : stB.color);
+            const pR = isInTrace ? 3.4 : (isConnectedToSelected ? 3.0 : 2.1);
+
+            for (let k = 0; k < count; k++) {
+              const prog = (t * speed + e.phase + k * 0.5) % 1;
+              let pAlpha = alpha;
+              if (useWireBreak && prog > t1 - 0.025 && prog < t2 + 0.025) pAlpha = 0;
+              if (pAlpha <= 0.01) continue;
+              const pt = quadPoint(pStart, ctrl, pEnd, prog);
+              ctx.globalAlpha = pAlpha;
+              ctx.fillStyle = `rgba(${pRgb}, 0.28)`;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, pR * 2.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = pCore;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, pR, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          ctx.restore();
+        }
+
+        // 1) Пассивные связи + тонкие подписи
+        for (let i = 0; i < edgeList.length; i++) drawSingleEdge(edgeList[i], false);
+        for (let i = 0; i < passiveLabels.length; i++) drawAlongLineLabel(ctx, passiveLabels[i]);
+
+        // 2) Активные связи + яркие подписи вдоль линий
+        for (let i = 0; i < edgeList.length; i++) drawSingleEdge(edgeList[i], true);
+        for (let i = 0; i < activeLabels.length; i++) drawAlongLineLabel(ctx, activeLabels[i]);
+
+        // 3) Прямоугольные кирпичики поверх проводов и подписей
+        const drawNodeOrder = nodeList.slice().sort((a, b) => {
+          const score = (n) => (pointerState.draggingNode === n ? 3 : (selectedId === n.id ? 2 : (crownTrace.active && crownTrace.nodeIds.has(n.id) ? 1 : 0)));
+          return score(a) - score(b);
+        });
+
+        for (let i = 0; i < drawNodeOrder.length; i++) {
+          const n = drawNodeOrder[i];
+          const st = RANK_STYLES[n.rank];
+          const isCrown = n.rank === 'SP';
+          const isSelected = selectedId === n.id;
+          const isHovered = hoveredId === n.id;
+          const isInTrace = crownTrace.active && crownTrace.nodeIds.has(n.id);
+
+          let alpha = 1;
+          if (crownTrace.active) alpha = isInTrace ? 1 : 0.16;
+          else if (selectedId && !activeNeighborIds.has(n.id)) alpha = 0.22;
+          else if (!selectedId && rankFilter !== 'ALL' && n.rank !== rankFilter) alpha = 0.20;
+
+          const x = n.x - n.w / 2;
+          const y = n.y - n.h / 2;
+          const radius = isCrown ? 14 : 12;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+
+          let waveBoost = 0;
+          if (isInTrace) {
+            const depth = crownTrace.depthMap.get(n.id) || 0;
+            const waveDiff = Math.abs((traceAge * 3.2) - depth);
+            if (waveDiff < 1.2) waveBoost = (1.2 - waveDiff) * 0.7;
+          }
+
+          const pulse = isSelected ? 0.25 * Math.sin(t * 4.2) : (isCrown ? 0.22 * Math.sin(t * 2.4) : 0);
+          const glowBoost = (isSelected ? 0.85 : (isInTrace ? 0.75 : (isHovered ? 0.5 : (isCrown ? 0.8 : 0.15)))) + pulse + waveBoost;
+
+          if (alpha > 0.35) {
+            if (isCrown) {
+              drawLayeredBloom(ctx, x - 2, y - 2, n.w + 4, n.h + 4, 15, '0, 216, 255', glowBoost * 0.7);
+            }
+            drawLayeredBloom(ctx, x, y, n.w, n.h, radius, isInTrace ? '250, 204, 21' : st.rgb, glowBoost);
+          }
+
+          roundRectPath(ctx, x, y, n.w, n.h, radius);
+          if (isCrown) {
+            const crownFill = ctx.createLinearGradient(x, y, x + n.w, y + n.h);
+            crownFill.addColorStop(0, 'rgba(34, 28, 12, 0.97)');
+            crownFill.addColorStop(0.5, 'rgba(12, 26, 44, 0.97)');
+            crownFill.addColorStop(1, 'rgba(38, 28, 8, 0.97)');
+            ctx.fillStyle = crownFill;
+          } else {
+            ctx.fillStyle = st.bg;
+          }
+          ctx.fill();
+
+          ctx.lineWidth = isSelected ? 2.5 : (isInTrace ? 2.2 : (isHovered ? 2.0 : 1.45));
+          if (isCrown) {
+            const borderGrad = ctx.createLinearGradient(x, y, x + n.w, y + n.h);
+            borderGrad.addColorStop(0, '#fff3b0');
+            borderGrad.addColorStop(0.5, '#00d8ff');
+            borderGrad.addColorStop(1, '#facc15');
+            ctx.strokeStyle = borderGrad;
+          } else {
+            ctx.strokeStyle = (isSelected || isInTrace) ? st.color : st.border;
+          }
+          ctx.stroke();
+
+          roundRectPath(ctx, x + 5, y + 8, 3.8, n.h - 16, 2);
+          ctx.fillStyle = isCrown ? '#fff3b0' : st.color;
+          ctx.fill();
+
+          if (isSelected || isInTrace || n.rank === 'S' || isCrown) {
+            ctx.strokeStyle = isCrown ? '#00d8ff' : st.color;
+            ctx.lineWidth = 1.7;
+            const cLen = isCrown ? 11 : 8;
+            ctx.beginPath();
+            ctx.moveTo(x - 1, y + cLen); ctx.lineTo(x - 1, y - 1); ctx.lineTo(x + cLen, y - 1);
+            ctx.moveTo(x + n.w - cLen, y + n.h + 1); ctx.lineTo(x + n.w + 1, y + n.h + 1); ctx.lineTo(x + n.w + 1, y + n.h - cLen);
+            ctx.stroke();
+          }
+
+          ctx.font = '700 10px ui-monospace, Menlo, Consolas, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = st.color;
+          ctx.fillText(n.code, x + 16, y + 9);
+
+          if (isInTrace && n.id !== crownTrace.sourceId) {
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#fde047';
+            ctx.fillText('✦', x + n.w - 11, y + 8);
+          }
+
+          ctx.textAlign = 'left';
+          ctx.font = isCrown ? '700 13px -apple-system, BlinkMacSystemFont, Roboto, sans-serif' : '600 12.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+          ctx.fillStyle = isCrown ? '#fffbeb' : '#f1f5f9';
+          const maxTextW = n.w - 26;
+          ctx.fillText(n.shortTitle[0], x + 16, y + (isCrown ? 27 : 25), maxTextW);
+          if (n.shortTitle[1]) {
+            ctx.font = isCrown ? '500 11.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif' : '600 12.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+            ctx.fillStyle = isCrown ? '#bae6fd' : '#e2e8f0';
+            ctx.fillText(n.shortTitle[1], x + 16, y + (isCrown ? 46 : 42), maxTextW);
+          }
+
+          ctx.restore();
+        }
+
+        ctx.restore(); // Выходим из world-space
+
+        // Световой луч-привязка от узла к плавающему окну
+        if (selectedId && floatWin.open) {
+          const selNode = nodeMap.get(selectedId);
+          if (selNode) {
+            const ns = worldToScreen(selNode.x, selNode.y);
+            const rect = cardEl.getBoundingClientRect();
+            const winCx = rect.left + rect.width / 2;
+            const winCy = rect.top + rect.height / 2;
+            const anchorOnWin = rectEdgePoint(winCx, winCy, rect.width, rect.height, ns.x, ns.y);
+            const st = RANK_STYLES[selNode.rank];
+            const beamColor = crownTrace.active ? '#fde047' : st.color;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(ns.x, ns.y);
+            ctx.lineTo(anchorOnWin.x, anchorOnWin.y);
+            ctx.strokeStyle = beamColor;
+            ctx.globalAlpha = 0.45;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 5]);
+            ctx.lineDashOffset = -t * 28;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.globalAlpha = 0.92;
+            ctx.fillStyle = beamColor;
+            ctx.beginPath();
+            ctx.arc(anchorOnWin.x, anchorOnWin.y, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      /* -----------------------------------------------------------------------
+         10. ЖЕСТЫ ХОЛСТА (МЫШЬ + ANDROID ТАЧ / ТЕНСЕГРИТИ / ПИНЧ-ЗУМ)
+         ----------------------------------------------------------------------- */
+      function onCanvasPointerDown(sx, sy) {
+        cam.animating = false;
+        pointerState.startScreenX = sx;
+        pointerState.startScreenY = sy;
+        pointerState.lastScreenX = sx;
+        pointerState.lastScreenY = sy;
+        pointerState.movedDist = 0;
+        pointerState.downTime = performance.now();
+
+        const hit = hitTestNode(sx, sy);
+        if (hit) {
+          const w = screenToWorld(sx, sy);
+          pointerState.draggingNode = hit;
+          pointerState.panning = false;
+          pointerState.dragOffsetWorldX = hit.x - w.x;
+          pointerState.dragOffsetWorldY = hit.y - w.y;
+        } else {
+          pointerState.draggingNode = null;
+          pointerState.panning = true;
+        }
+      }
+
+      function onCanvasPointerMove(sx, sy) {
+        const dx = sx - pointerState.lastScreenX;
+        const dy = sy - pointerState.lastScreenY;
+        pointerState.movedDist += Math.hypot(dx, dy);
+        pointerState.lastScreenX = sx;
+        pointerState.lastScreenY = sy;
+
+        if (pointerState.draggingNode) {
+          const w = screenToWorld(sx, sy);
+          pointerState.draggingNode.x = w.x + pointerState.dragOffsetWorldX;
+          pointerState.draggingNode.y = w.y + pointerState.dragOffsetWorldY;
+        } else if (pointerState.panning) {
+          cam.x -= dx / cam.zoom;
+          cam.y -= dy / cam.zoom;
+        } else {
+          const h = hitTestNode(sx, sy);
+          hoveredId = h ? h.id : null;
+          canvas.style.cursor = hoveredId ? 'pointer' : 'grab';
+        }
+      }
+
+      function onCanvasPointerUp() {
+        const wasTap = pointerState.movedDist < 12 && (performance.now() - pointerState.downTime) < 380;
+        if (wasTap && pointerState.draggingNode) {
+          haptic('light');
+          if (floatWin.minimized) setWindowMinimized(false);
+          focusNode(pointerState.draggingNode.id, true);
+        }
+        pointerState.draggingNode = null;
+        pointerState.panning = false;
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        onCanvasPointerDown(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (floatWin.dragging || floatWin.resizingDir) return;
+        onCanvasPointerMove(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (pointerState.draggingNode || pointerState.panning) onCanvasPointerUp();
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        cam.animating = false;
+        const before = screenToWorld(e.clientX, e.clientY);
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        cam.zoom = Math.min(2.2, Math.max(0.26, cam.zoom * factor));
+        const after = screenToWorld(e.clientX, e.clientY);
+        cam.x += before.x - after.x;
+        cam.y += before.y - after.y;
+      }, { passive: false });
+
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1) {
+          pointerState.pinchActive = false;
+          const t0 = e.touches[0];
+          onCanvasPointerDown(t0.clientX, t0.clientY);
+        } else if (e.touches.length === 2) {
+          pointerState.draggingNode = null;
+          pointerState.panning = false;
+          pointerState.pinchActive = true;
+          cam.animating = false;
+
+          const t0 = e.touches[0];
+          const t1 = e.touches[1];
+          pointerState.pinchStartDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+          pointerState.pinchStartZoom = cam.zoom;
+          const midX = (t0.clientX + t1.clientX) / 2;
+          const midY = (t0.clientY + t1.clientY) / 2;
+          const midWorld = screenToWorld(midX, midY);
+          pointerState.pinchMidWorldX = midWorld.x;
+          pointerState.pinchMidWorldY = midWorld.y;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && !pointerState.pinchActive) {
+          const t0 = e.touches[0];
+          onCanvasPointerMove(t0.clientX, t0.clientY);
+        } else if (e.touches.length === 2 && pointerState.pinchActive) {
+          const t0 = e.touches[0];
+          const t1 = e.touches[1];
+          const currDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+          const ratio = currDist / pointerState.pinchStartDist;
+          cam.zoom = Math.min(2.2, Math.max(0.26, pointerState.pinchStartZoom * ratio));
+
+          const midX = (t0.clientX + t1.clientX) / 2;
+          const midY = (t0.clientY + t1.clientY) / 2;
+          cam.x = pointerState.pinchMidWorldX - (midX - vw / 2) / cam.zoom;
+          cam.y = pointerState.pinchMidWorldY - (midY - vh / 2) / cam.zoom;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0) {
+          if (!pointerState.pinchActive) onCanvasPointerUp();
+          pointerState.pinchActive = false;
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         11. ПЕРЕТАСКИВАНИЕ И РЕСАЙЗ ПЛАВАЮЩЕГО ОКНА
+         ----------------------------------------------------------------------- */
+      function startWinDrag(clientX, clientY) {
+        floatWin.dragging = true;
+        floatWin.startX = clientX;
+        floatWin.startY = clientY;
+        floatWin.origX = floatWin.x;
+        floatWin.origY = floatWin.y;
+      }
+
+      function startWinResize(dir, clientX, clientY) {
+        if (floatWin.minimized) return;
+        floatWin.resizingDir = dir;
+        floatWin.startX = clientX;
+        floatWin.startY = clientY;
+        floatWin.origX = floatWin.x;
+        floatWin.origY = floatWin.y;
+        floatWin.origW = floatWin.w;
+        floatWin.origH = floatWin.h;
+      }
+
+      function moveWinInteraction(clientX, clientY) {
+        if (floatWin.dragging) {
+          floatWin.x = floatWin.origX + (clientX - floatWin.startX);
+          floatWin.y = floatWin.origY + (clientY - floatWin.startY);
+          applyWindowRect();
+          return;
+        }
+
+        if (floatWin.resizingDir) {
+          const dir = floatWin.resizingDir;
+          const dx = clientX - floatWin.startX;
+          const dy = clientY - floatWin.startY;
+          let newX = floatWin.origX;
+          let newY = floatWin.origY;
+          let newW = floatWin.origW;
+          let newH = floatWin.origH;
+
+          if (dir.includes('e')) newW = floatWin.origW + dx;
+          if (dir.includes('s')) newH = floatWin.origH + dy;
+          if (dir.includes('w')) {
+            newW = floatWin.origW - dx;
+            if (newW >= floatWin.minW) newX = floatWin.origX + dx;
+          }
+          if (dir.includes('n')) {
+            newH = floatWin.origH - dy;
+            if (newH >= floatWin.minH) newY = floatWin.origY + dy;
+          }
+
+          floatWin.x = newX;
+          floatWin.y = newY;
+          floatWin.w = Math.max(floatWin.minW, newW);
+          floatWin.h = Math.max(floatWin.minH, newH);
+          applyWindowRect();
+        }
+      }
+
+      function endWinInteraction() {
+        floatWin.dragging = false;
+        floatWin.resizingDir = null;
+      }
+
+      cardDragHandle.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        startWinDrag(e.clientX, e.clientY);
+      });
+
+      cardDragHandle.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button')) return;
+        setWindowMinimized(!floatWin.minimized);
+      });
+
+      cardDragHandle.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        if (e.touches.length !== 1) return;
+        const now = performance.now();
+        if (now - floatWin.lastHeaderTap < 280) {
+          setWindowMinimized(!floatWin.minimized);
+          floatWin.lastHeaderTap = 0;
+          return;
+        }
+        floatWin.lastHeaderTap = now;
+        startWinDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      document.querySelectorAll('.win-resize').forEach(handle => {
+        const dir = handle.dataset.resize;
+        handle.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          startWinResize(dir, e.clientX, e.clientY);
+        });
+        handle.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          e.preventDefault();
+          e.stopPropagation();
+          startWinResize(dir, e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (floatWin.dragging || floatWin.resizingDir) moveWinInteraction(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('touchmove', (e) => {
+        if ((floatWin.dragging || floatWin.resizingDir) && e.touches.length === 1) {
+          e.preventDefault();
+          moveWinInteraction(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      window.addEventListener('mouseup', endWinInteraction);
+      window.addEventListener('touchend', endWinInteraction);
+
+      /* -----------------------------------------------------------------------
+         12. ВСЕ КНОПКИ И НАВИГАЦИЯ (ПОЛНАЯ ПРИВЯЗКА)
+         ----------------------------------------------------------------------- */
+      function setupControls() {
+        document.querySelectorAll('[data-rank-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            haptic('select');
+            if (crownTrace.active) disableCrownTrace();
+            rankFilter = btn.dataset.rankFilter;
+            updateRankPills();
+            fitGraphToScreen(false);
+          });
+        });
+
+        const btnToggleLabels = document.getElementById('btnToggleLabels');
+        const lblModeText = document.getElementById('lblModeText');
+        const labelModes = [
+          { id: 'auto', text: 'АВТО', hint: 'Подписи вдоль линий: только у активных связей' },
+          { id: 'always', text: 'ВСЕ', hint: 'Подписи вдоль линий: видны при приближении' },
+          { id: 'off', text: 'ВЫКЛ', hint: 'Подписи вдоль линий скрыты' }
+        ];
+        let labelModeIdx = 0;
+
+        btnToggleLabels.addEventListener('click', () => {
+          haptic('select');
+          labelModeIdx = (labelModeIdx + 1) % labelModes.length;
+          const m = labelModes[labelModeIdx];
+          labelMode = m.id;
+          lblModeText.textContent = m.text;
+          btnToggleLabels.style.borderColor = labelMode === 'always'
+            ? 'rgba(0, 216, 255, 0.72)'
+            : (labelMode === 'off' ? 'rgba(148, 163, 184, 0.25)' : '');
+          btnToggleLabels.style.opacity = labelMode === 'off' ? '0.62' : '1';
+          if (labelMode === 'always' && cam.zoom < 0.60 && !selectedId && !crownTrace.active) {
+            showToast('Режим ВСЕ: приблизь пальцами, чтобы прочесть все подписи', 2800);
+          } else {
+            showToast(m.hint, 2200);
+          }
+        });
+
+        const startTour = () => {
+          haptic('light');
+          legendModal.classList.add('hidden');
+          if (crownTrace.active) disableCrownTrace();
+          rankFilter = 'ALL';
+          updateRankPills();
+          setWindowMinimized(false);
+          focusNode(nodeList[0].id, true);
+        };
+        document.getElementById('btnStartTour').addEventListener('click', startTour);
+        document.getElementById('legendStartTour').addEventListener('click', startTour);
+
+        document.getElementById('btnFitView').addEventListener('click', () => {
+          haptic('select');
+          fitGraphToScreen(false);
+        });
+
+        document.getElementById('btnOpenLegend').addEventListener('click', () => {
+          haptic('select');
+          legendModal.classList.remove('hidden');
+          syncTelegramBackButton();
+        });
+
+        document.getElementById('btnCloseLegend').addEventListener('click', () => {
+          legendModal.classList.add('hidden');
+          syncTelegramBackButton();
+        });
+
+        legendModal.addEventListener('click', (e) => {
+          if (e.target === legendModal) {
+            legendModal.classList.add('hidden');
+            syncTelegramBackButton();
+          }
+        });
+
+        window.addEventListener('hashchange', () => {
+          const id = resolveNodeBySlug(window.location.hash);
+          if (id && id !== selectedId) {
+            setWindowMinimized(false);
+            focusNode(id, true);
+          }
+        });
+
+        document.getElementById('btnCloseCard').addEventListener('click', () => {
+          haptic('light');
+          closeFloatingCard();
+        });
+
+        document.getElementById('btnMinimizeCard').addEventListener('click', () => {
+          haptic('select');
+          setWindowMinimized(!floatWin.minimized);
+        });
+
+        document.getElementById('btnCycleSize').addEventListener('click', () => {
+          haptic('select');
+          setWindowMinimized(false);
+          floatWin.presetIndex = (floatWin.presetIndex + 1) % 3;
+          const p = getWindowPresets()[floatWin.presetIndex];
+          floatWin.w = p.w;
+          floatWin.h = p.h;
+          applyWindowRect();
+        });
+
+        document.getElementById('btnNextNode').addEventListener('click', () => {
+          haptic('select');
+          if (!selectedId) { focusNode(nodeList[0].id, true); return; }
+          const currIdx = nodeMap.get(selectedId).index;
+          focusNode(nodeList[(currIdx + 1) % nodeList.length].id, true);
+        });
+
+        document.getElementById('btnPrevNode').addEventListener('click', () => {
+          haptic('select');
+          if (!selectedId) { focusNode(nodeList[nodeList.length - 1].id, true); return; }
+          const currIdx = nodeMap.get(selectedId).index;
+          focusNode(nodeList[(currIdx - 1 + nodeList.length) % nodeList.length].id, true);
+        });
+
+        btnPathToCrown.addEventListener('click', () => {
+          if (!selectedId) return;
+          haptic('medium');
+          if (crownTrace.active && crownTrace.sourceId === selectedId) {
+            disableCrownTrace();
+            openFloatingCard(selectedId);
+            focusNode(selectedId, false);
+          } else {
+            computeCrownTrace(selectedId);
+            openFloatingCard(selectedId);
+            const traceNodes = Array.from(crownTrace.nodeIds).map(id => nodeMap.get(id)).filter(Boolean);
+            fitNodesToScreen(traceNodes, false);
+          }
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (!legendModal.classList.contains('hidden')) {
+              legendModal.classList.add('hidden');
+              syncTelegramBackButton();
+            } else if (floatWin.open) {
+              closeFloatingCard();
+            }
+          } else if (floatWin.open && e.key === 'ArrowRight') {
+            document.getElementById('btnNextNode').click();
+          } else if (floatWin.open && e.key === 'ArrowLeft') {
+            document.getElementById('btnPrevNode').click();
+          }
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         13. АДАПТАЦИЯ ЭКРАНА И ЗАПУСК ЦИКЛА
+         ----------------------------------------------------------------------- */
+      function resize() {
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(vw * dpr);
+        canvas.height = Math.round(vh * dpr);
+        if (floatWin.initialized) applyWindowRect();
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+          resize();
+          if (!selectedId) fitGraphToScreen(false);
+        }, 200);
+      });
+
+      let rafId = null;
+
+      function animate(now) {
+        if (document.hidden) {
+          rafId = null;
+          return;
+        }
+        try {
+          stepPhysics();
+          render(now || performance.now());
+        } catch (err) {
+          console.error('Ошибка отрисовки графа:', err);
+        }
+        rafId = requestAnimationFrame(animate);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !rafId) {
+          rafId = requestAnimationFrame(animate);
+        }
+      });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', onViewportShift);
+      }
+
+      window.onload = function () {
+        try {
+          resize();
+          optimizeLabelPositions();
+          syncRankPillsUI();
+          updateRankPills();
+          setupControls();
+          initCameraForDevice();
+          appReady = true;
+          initTelegramBridge();
+          const openedByLink = tryApplyDeepLink();
+          if (!openedByLink) {
+            setTimeout(() => {
+              if (!selectedId && !deepLinkHandled && legendModal.classList.contains('hidden')) {
+                showToast('Тапни на кирпич или потяни пальцем · Начни с E-01', 4200);
+              }
+            }, 700);
+          }
+          rafId = requestAnimationFrame(animate);
+        } catch (err) {
+          console.error('Ошибка запуска приложения:', err);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
