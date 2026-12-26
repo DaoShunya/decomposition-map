@@ -1521,9 +1521,15 @@
         const a = nodeMap.get(e.from);
         const b = nodeMap.get(e.to);
         const dist = Math.hypot(b.ax - a.ax, b.ay - a.ay);
+        // Фиксируем сторону изгиба обратных петель один раз по якорным координатам,
+        // чтобы дуга не перескакивала при сдвиге узлов через центр (как у A-03 и D-01: 320 + (-320) = 0)
+        let feedbackSide = (a.ax + b.ax) >= 0 ? 1 : -1;
+        if (e.from === 'sp' && e.to === 'e1') feedbackSide = -1;
+        if (e.from === 's2' && e.to === 'e2') feedbackSide = 1;
         return Object.assign({}, e, {
           id: idx,
           restLen: dist,
+          feedbackSide: feedbackSide,
           phase: (idx * 0.31) % 1,
           labelT: 0.5,
           labelWThin: 72,
@@ -1584,10 +1590,7 @@
 
       function getEdgeCurve(e, aPos, bPos, dist) {
         if (e.type === 'feedback') {
-          let side = (aPos.x + bPos.x) >= 0 ? 1 : -1;
-          if (e.from === 'sp' && e.to === 'e1') side = -1;
-          if (e.from === 's2' && e.to === 'e2') side = 1;
-          return Math.min(280, dist * 0.30) * side;
+          return Math.min(280, dist * 0.30) * e.feedbackSide;
         }
         if (e.type === 'parallel') {
           const key = `${e.from}-${e.to}`;
