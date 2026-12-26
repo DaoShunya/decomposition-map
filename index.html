@@ -93,7 +93,7 @@
       align-items: center;
       gap: 9px;
       min-width: 0;
-      max-width: 58%;
+      max-width: 56%;
     }
 
     .brand-dot {
@@ -149,7 +149,7 @@
       font-size: 11px;
       font-weight: 700;
       color: #cbd5e1;
-      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
     }
 
     .hud-btn:hover {
@@ -182,6 +182,11 @@
       border-color: rgba(250, 204, 21, 0.85);
       background: rgba(250, 204, 21, 0.20);
       color: #fef9c3;
+    }
+
+    .hud-btn-sound-off {
+      opacity: 0.56;
+      color: #64748b;
     }
 
     /* Нижняя панель рангов */
@@ -779,14 +784,16 @@
 
     /* Узкие Android-экраны (360–420px) */
     @media (max-width: 420px) {
-      .hud-top { left: 8px; right: 8px; gap: 6px; }
-      .hud-brand { flex: 1; max-width: none; padding: 6px 10px; gap: 7px; }
-      .hud-actions { gap: 4px; }
-      .hud-btn { height: 34px; border-radius: 10px; }
-      .hud-btn-icon { width: 34px; }
-      .hud-btn-label { width: 34px; padding: 0; }
+      .hud-top { left: 8px; right: 8px; gap: 5px; }
+      .hud-brand { flex: 1; max-width: none; padding: 6px 8px; gap: 6px; }
+      .brand-title { font-size: 12px; }
+      .brand-sub { font-size: 9.5px; }
+      .hud-actions { gap: 3px; }
+      .hud-btn { height: 32px; border-radius: 9px; }
+      .hud-btn-icon { width: 31px; font-size: 13px; }
+      .hud-btn-label { width: 31px; padding: 0; }
       .hud-btn-label .lbl-text { display: none; }
-      .hud-btn-tour { padding: 0 9px; font-size: 10.5px; }
+      .hud-btn-tour { padding: 0 7px; font-size: 10px; gap: 3px; }
     }
 
     /* Защита от системного свайпа «Назад» на Android */
@@ -830,6 +837,18 @@
     <div class="hud-actions">
       <button id="btnToggleLabels" type="button" class="hud-glass hud-btn hud-btn-label" title="Режим подписей вдоль связей: АВТО / ВСЕ / ВЫКЛ">
         <span>🏷</span><span id="lblModeText" class="lbl-text">АВТО</span>
+      </button>
+      <button id="btnToggleSound" type="button" class="hud-glass hud-btn hud-btn-icon" title="Звук (вкл/выкл)" aria-label="Звук">
+        <svg id="iconSoundOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="iconSoundOff" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
       </button>
       <button id="btnStartTour" type="button" class="hud-glass hud-btn hud-btn-tour" title="Пройти путь от E-01 до S+">
         <span>▶</span><span>E→S+</span>
@@ -1016,14 +1035,576 @@
       }
       preloadTelegramSdk();
 
-      function haptic(kind) {
-        try {
-          const hf = tgApp && tgApp.HapticFeedback;
-          if (!hf) return;
-          if (kind === 'select' && typeof hf.selectionChanged === 'function') hf.selectionChanged();
-          else if (typeof hf.impactOccurred === 'function') hf.impactOccurred(kind || 'light');
-        } catch (_) {}
+      function haptic() {
+        // Чистый тактильный отклик без вибрации — ощущения даёт звуковой движок Web Audio API
       }
+
+      /* -----------------------------------------------------------------------
+         0.5. ВОЛШЕБНЫЙ ЗВУКОВОЙ ДВИЖОК (Web Audio API · Арфа, Эфир и Натяжение)
+         ----------------------------------------------------------------------- */
+      const sfx = (function () {
+        const STORAGE_KEY = 'decomp_map_sound_muted';
+        let audioCtx = null;
+        let masterGain = null;
+        let shimmerBus = null;
+        let noiseBuf = null;
+        const pluckCache = new Map();
+        let muted = false;
+
+        try {
+          muted = window.localStorage.getItem(STORAGE_KEY) === '1';
+        } catch (_) {}
+
+        // 19 волшебных нот (D-лидийский строй с #4): от глубокой арфы E-01 к сияющей вершине S+
+        const NODE_SCALE_HZ = [
+          146.83, // 0:  E-01 (D3)
+          164.81, // 1:  E-02 (E3)
+          185.00, // 2:  D-01 (F#3)
+          207.65, // 3:  D-02 (G#3 · лидийский блеск)
+          220.00, // 4:  D-03 (A3)
+          246.94, // 5:  C-01 (B3)
+          277.18, // 6:  C-02 (C#4)
+          293.66, // 7:  C-03 (D4)
+          329.63, // 8:  C-04 (E4)
+          369.99, // 9:  B-01 (F#4)
+          415.30, // 10: B-02 (G#4 · лидийский блеск)
+          440.00, // 11: B-03 (A4)
+          493.88, // 12: B-04 (B4)
+          554.37, // 13: A-01 (C#5)
+          587.33, // 14: A-02 (D5)
+          659.25, // 15: A-03 (E5)
+          739.99, // 16: S-01 (F#5)
+          830.61, // 17: S-02 (G#5 · лидийский блеск)
+          880.00  // 18: S+   (A5 + сияющий аккорд)
+        ];
+
+        function ensureContext() {
+          if (muted) return null;
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!audioCtx) {
+              audioCtx = new Ctx();
+              masterGain = audioCtx.createGain();
+              masterGain.gain.value = 0.25;
+
+              // Лёгкий эфирный отзвук (2 короткие линии задержки с мягким срезом верхов)
+              shimmerBus = audioCtx.createGain();
+              shimmerBus.gain.value = 0.28;
+
+              const delayA = audioCtx.createDelay(0.5);
+              delayA.delayTime.value = 0.145;
+              const delayB = audioCtx.createDelay(0.5);
+              delayB.delayTime.value = 0.235;
+
+              const fbFilter = audioCtx.createBiquadFilter();
+              fbFilter.type = 'lowpass';
+              fbFilter.frequency.value = 2300;
+
+              const fbGain = audioCtx.createGain();
+              fbGain.gain.value = 0.24;
+
+              const wetGain = audioCtx.createGain();
+              wetGain.gain.value = 0.34;
+
+              shimmerBus.connect(delayA);
+              shimmerBus.connect(delayB);
+              delayA.connect(fbFilter);
+              delayB.connect(fbFilter);
+              fbFilter.connect(wetGain);
+              fbFilter.connect(fbGain);
+              fbGain.connect(delayA);
+              wetGain.connect(masterGain);
+
+              // Мягкий компрессор защищает динамик телефона при быстрых касаниях
+              if (typeof audioCtx.createDynamicsCompressor === 'function') {
+                const comp = audioCtx.createDynamicsCompressor();
+                comp.threshold.value = -16;
+                comp.ratio.value = 4;
+                masterGain.connect(comp);
+                comp.connect(audioCtx.destination);
+              } else {
+                masterGain.connect(audioCtx.destination);
+              }
+            }
+            if (audioCtx.state === 'suspended') {
+              audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+          } catch (_) {
+            return null;
+          }
+        }
+
+        function getSoftNoiseBuffer(ac) {
+          if (noiseBuf && noiseBuf.sampleRate === ac.sampleRate) return noiseBuf;
+          const sr = ac.sampleRate || 44100;
+          const len = Math.floor(sr * 0.18);
+          const buf = ac.createBuffer(1, len, sr);
+          const d = buf.getChannelData(0);
+          let b0 = 0, b1 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.72 * b0 + 0.28 * w;
+            b1 = 0.55 * b1 + 0.45 * b0;
+            d[i] = b1;
+          }
+          noiseBuf = buf;
+          return buf;
+        }
+
+        // Синтез хрустальной арфовой струны (Карплус–Стронг с дробной задержкой)
+        function getPluckBuffer(ac, freq, ringSec, brightness) {
+          const key = `${Math.round(freq * 4)}_${Math.round(ringSec * 50)}_${Math.round(brightness * 10)}`;
+          const cached = pluckCache.get(key);
+          if (cached && cached.sampleRate === ac.sampleRate) return cached;
+
+          const sr = ac.sampleRate || 44100;
+          const dur = Math.max(0.20, ringSec + 0.10);
+          const len = Math.max(1024, Math.floor(sr * dur));
+          const buf = ac.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+
+          const lpBlend = 0.46 - brightness * 0.16;
+          const exactN = Math.max(14, (sr / Math.max(75, freq)) - lpBlend);
+          const nInt = Math.floor(exactN);
+          const frac = exactN - nInt;
+          const initLen = Math.min(len, nInt + 2);
+
+          const raw = new Float32Array(initLen);
+          let seed = (Math.floor(freq * 131) % 2147483646) + 1;
+          for (let i = 0; i < initLen; i++) {
+            seed = (seed * 16807) % 2147483647;
+            const rnd = (seed / 1073741823.5) - 1;
+            const contour = Math.sin((Math.PI * i) / initLen);
+            raw[i] = rnd * (0.42 + 0.58 * contour);
+          }
+
+          const smoothPasses = brightness > 0.65 ? 2 : 3;
+          for (let p = 0; p < smoothPasses; p++) {
+            let prev = 0;
+            for (let i = 0; i < initLen; i++) {
+              const cur = raw[i];
+              raw[i] = prev * 0.44 + cur * 0.56;
+              prev = cur;
+            }
+          }
+
+          let mean = 0;
+          for (let i = 0; i < initLen; i++) mean += raw[i];
+          mean /= initLen;
+          for (let i = 0; i < initLen; i++) data[i] = raw[i] - mean;
+
+          const cycles = Math.max(26, freq * ringSec);
+          const decay = Math.min(0.9972, Math.max(0.955, Math.pow(0.032, 1 / cycles)));
+
+          let prevDelayed = 0;
+          for (let i = initLen; i < len; i++) {
+            const idxA = i - nInt;
+            const idxB = idxA - 1;
+            const sA = idxA >= 0 ? data[idxA] : 0;
+            const sB = idxB >= 0 ? data[idxB] : 0;
+            const delayed = sA + frac * (sB - sA);
+            data[i] = decay * ((1 - lpBlend) * delayed + lpBlend * prevDelayed);
+            prevDelayed = delayed;
+          }
+
+          const fadeIn = Math.min(len, Math.floor(sr * 0.0035));
+          for (let i = 0; i < fadeIn; i++) data[i] *= i / fadeIn;
+          const fadeOut = Math.min(len, Math.floor(sr * 0.055));
+          for (let i = 0; i < fadeOut; i++) data[len - 1 - i] *= i / fadeOut;
+
+          let peak = 0.001;
+          for (let i = 0; i < len; i++) {
+            const a = Math.abs(data[i]);
+            if (a > peak) peak = a;
+          }
+          const scale = 0.85 / peak;
+          for (let i = 0; i < len; i++) data[i] *= scale;
+
+          // Ограничиваем размер кэша, чтобы при множестве натяжений память оставалась лёгкой
+          if (pluckCache.size > 96) {
+            const firstKey = pluckCache.keys().next().value;
+            pluckCache.delete(firstKey);
+          }
+          pluckCache.set(key, buf);
+          return buf;
+        }
+
+        function playTone(opts) {
+          const ac = ensureContext();
+          if (!ac || !masterGain) return;
+          try {
+            const now = ac.currentTime + (opts.delay || 0);
+            const dur = opts.dur || 0.18;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            const filter = ac.createBiquadFilter();
+
+            osc.type = opts.type || 'sine';
+            const fStart = opts.freq || 330;
+            const fEnd = opts.freqEnd || fStart;
+            osc.frequency.setValueAtTime(fStart, now);
+            if (fEnd !== fStart) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), now + dur);
+            }
+            if (opts.detune) osc.detune.setValueAtTime(opts.detune, now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(opts.cutoff || 2400, now);
+
+            const peak = opts.gain || 0.18;
+            const attack = opts.attack || 0.008;
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(peak, now + attack);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(masterGain);
+            if (opts.wet && shimmerBus) {
+              const send = ac.createGain();
+              send.gain.value = opts.wet;
+              gain.connect(send);
+              send.connect(shimmerBus);
+            }
+
+            osc.start(now);
+            osc.stop(now + dur + 0.025);
+          } catch (_) {}
+        }
+
+        function playStringFreq(freq, opts) {
+          const ac = ensureContext();
+          if (!ac || !masterGain) return;
+          try {
+            const cfg = opts || {};
+            const now = ac.currentTime + (cfg.delay || 0);
+            const ringSec = cfg.ringSec || 0.58;
+            const brightness = cfg.brightness !== undefined ? cfg.brightness : 0.50;
+            const vol = cfg.gain !== undefined ? cfg.gain : 0.30;
+            const rateStart = cfg.rateStart || 1;
+            const rateEnd = cfg.rateEnd || rateStart;
+
+            const buf = getPluckBuffer(ac, freq, ringSec, brightness);
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+            if (rateStart !== 1 || rateEnd !== 1) {
+              src.playbackRate.setValueAtTime(rateStart, now);
+              if (rateEnd !== rateStart) {
+                src.playbackRate.exponentialRampToValueAtTime(Math.max(0.5, rateEnd), now + Math.min(0.24, ringSec * 0.6));
+              }
+            }
+
+            const lpf = ac.createBiquadFilter();
+            lpf.type = 'lowpass';
+            lpf.frequency.setValueAtTime(Math.min(3800, freq * (5.2 + brightness * 1.6)), now);
+            lpf.frequency.exponentialRampToValueAtTime(Math.min(2000, freq * 2.3), now + ringSec * 0.78);
+
+            const gain = ac.createGain();
+            gain.gain.setValueAtTime(vol, now);
+
+            src.connect(lpf);
+            lpf.connect(gain);
+            gain.connect(masterGain);
+
+            // Посылаем струну в эфирный отзвук
+            if (shimmerBus && cfg.wet !== 0) {
+              const send = ac.createGain();
+              send.gain.value = cfg.wet !== undefined ? cfg.wet : 0.55;
+              gain.connect(send);
+              send.connect(shimmerBus);
+            }
+            src.start(now);
+
+            // Волшебный хрустальный обертон-ореол (челеста/стеклянная арфа)
+            if (cfg.halo !== false) {
+              const haloFreq = Math.min(2200, freq * 2);
+              playTone({
+                type: 'sine',
+                freq: haloFreq,
+                detune: 4,
+                dur: Math.min(0.52, ringSec * 0.72),
+                delay: (cfg.delay || 0) + 0.006,
+                gain: vol * 0.20,
+                attack: 0.016,
+                cutoff: 2800,
+                wet: 0.65
+              });
+            }
+
+            // Мягкая тёплая основа для плотности звучания на телефоне
+            if (cfg.body !== false) {
+              playTone({
+                type: 'sine',
+                freq: freq,
+                dur: Math.min(0.30, ringSec * 0.48),
+                delay: cfg.delay || 0,
+                gain: vol * 0.32,
+                attack: 0.006,
+                cutoff: Math.min(1800, freq * 2.5),
+                wet: 0.25
+              });
+            }
+          } catch (_) {}
+        }
+
+        function resolveNodeIndex(nodeOrIdx) {
+          if (typeof nodeOrIdx === 'number') {
+            return Math.min(NODE_SCALE_HZ.length - 1, Math.max(0, nodeOrIdx));
+          }
+          if (nodeOrIdx && typeof nodeOrIdx.index === 'number') {
+            return Math.min(NODE_SCALE_HZ.length - 1, Math.max(0, nodeOrIdx.index));
+          }
+          return 7;
+        }
+
+        return {
+          unlock() {
+            ensureContext();
+          },
+          isMuted() { return muted; },
+          toggleMute() {
+            muted = !muted;
+            try { window.localStorage.setItem(STORAGE_KEY, muted ? '1' : '0'); } catch (_) {}
+            if (!muted) this.uiClick();
+            return muted;
+          },
+          suspend() {
+            try { if (audioCtx && audioCtx.state === 'running') audioCtx.suspend(); } catch (_) {}
+          },
+          // Волшебный щипок арфовой струны с эфирным ореолом: тон растёт от E-01 к S+
+          nodeTap(nodeOrIdx) {
+            const idx = resolveNodeIndex(nodeOrIdx);
+            const progress = idx / (NODE_SCALE_HZ.length - 1);
+            const baseFreq = NODE_SCALE_HZ[idx];
+            const brightness = 0.34 + progress * 0.54;
+            const ringSec = 0.54 + progress * 0.22;
+
+            playStringFreq(baseFreq, {
+              ringSec: ringSec,
+              brightness: brightness,
+              gain: 0.30,
+              wet: 0.58 + progress * 0.22
+            });
+
+            // Лёгкая «искрящаяся» квинта на средних и высоких рангах
+            if (idx >= 6 && idx < NODE_SCALE_HZ.length - 1) {
+              const sparkleHz = Math.min(2093, baseFreq * 1.498);
+              playTone({
+                type: 'sine',
+                freq: sparkleHz,
+                detune: -3,
+                dur: 0.42,
+                delay: 0.022,
+                gain: 0.045 + progress * 0.035,
+                attack: 0.018,
+                cutoff: 2600,
+                wet: 0.85
+              });
+            }
+
+            // Для финала S+ — светлый волшебный аккорд-перебор
+            if (idx === NODE_SCALE_HZ.length - 1) {
+              playStringFreq(587.33, { delay: 0.028, ringSec: 0.82, brightness: 0.65, gain: 0.21, wet: 0.78 });
+              playStringFreq(739.99, { delay: 0.062, ringSec: 0.78, brightness: 0.72, gain: 0.17, wet: 0.82 });
+              playStringFreq(1174.66, { delay: 0.098, ringSec: 0.72, brightness: 0.68, gain: 0.11, body: false, wet: 0.90 });
+            } else if (idx >= NODE_SCALE_HZ.length - 3) {
+              // На ранге S — нежный октавный флажолет
+              playStringFreq(baseFreq * 0.5, { delay: 0.026, ringSec: 0.62, brightness: 0.38, gain: 0.13, body: false, wet: 0.65 });
+            }
+          },
+          // Нейтральный, полупрозрачно-магический звук появления плавающей плашки
+          panelOpen(delaySec) {
+            const ac = ensureContext();
+            if (!ac || !masterGain) return;
+            try {
+              const d = delaySec || 0;
+              const now = ac.currentTime + d;
+
+              // 1) Мягкое эфирное дыхание воздуха (как разворачивание световой карточки)
+              const nSrc = ac.createBufferSource();
+              nSrc.buffer = getSoftNoiseBuffer(ac);
+              const bp = ac.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.Q.value = 1.6;
+              bp.frequency.setValueAtTime(520, now);
+              bp.frequency.exponentialRampToValueAtTime(1680, now + 0.095);
+
+              const nGain = ac.createGain();
+              nGain.gain.setValueAtTime(0.0001, now);
+              nGain.gain.linearRampToValueAtTime(0.072, now + 0.026);
+              nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+              nSrc.connect(bp);
+              bp.connect(nGain);
+              nGain.connect(masterGain);
+              if (shimmerBus) nGain.connect(shimmerBus);
+              nSrc.start(now);
+              nSrc.stop(now + 0.125);
+
+              // 2) Нейтральный стеклянный «всплыв» без навязчивой мелодии
+              playTone({
+                type: 'sine',
+                freq: 293.66,
+                freqEnd: 440.00,
+                dur: 0.088,
+                delay: d + 0.006,
+                gain: 0.095,
+                attack: 0.008,
+                cutoff: 1300,
+                wet: 0.45
+              });
+              playTone({
+                type: 'sine',
+                freq: 587.33,
+                freqEnd: 659.25,
+                dur: 0.11,
+                delay: d + 0.018,
+                gain: 0.042,
+                attack: 0.012,
+                cutoff: 1800,
+                wet: 0.60
+              });
+            } catch (_) {}
+          },
+          // Едва заметный кристальный перелист, если плашка уже открыта
+          panelSwap(delaySec) {
+            playTone({
+              type: 'sine',
+              freq: 369.99,
+              freqEnd: 440.00,
+              dur: 0.052,
+              delay: delaySec || 0,
+              gain: 0.052,
+              attack: 0.006,
+              cutoff: 1200,
+              wet: 0.40
+            });
+          },
+          // Лёгкий хрустальный клик для кнопок интерфейса и рангов
+          uiClick(pitchScale) {
+            const k = pitchScale || 1;
+            playTone({ type: 'sine', freq: 540 * k, freqEnd: 420 * k, dur: 0.068, gain: 0.12, attack: 0.004, cutoff: 1900, wet: 0.35 });
+            playTone({ type: 'sine', freq: 1080 * k, freqEnd: 880 * k, dur: 0.055, delay: 0.005, gain: 0.045, attack: 0.005, cutoff: 2600, wet: 0.55 });
+          },
+          // Мягкий стартовый захват струны при начале оттягивания
+          grab(nodeOrIdx) {
+            const idx = resolveNodeIndex(nodeOrIdx);
+            const f = NODE_SCALE_HZ[idx] * 0.67;
+            playStringFreq(f, {
+              ringSec: 0.24,
+              brightness: 0.24,
+              gain: 0.15,
+              body: false,
+              halo: false,
+              wet: 0.42
+            });
+          },
+          // Редкий струнный звук натяжения: чем сильнее натяжение (0..1), тем выше, звонче и напряжённее струна
+          tensionPluck(nodeOrIdx, tension, stretchingOut) {
+            const idx = resolveNodeIndex(nodeOrIdx);
+            const t = Math.min(1, Math.max(0, tension || 0));
+            const base = NODE_SCALE_HZ[idx];
+            // Частота упруго ползёт вверх вместе со степенью натяжения (около октавы диапазона)
+            const tensionFreq = Math.min(1480, Math.max(125, base * (0.68 + t * 0.92)));
+            // Короткий, редкий, упругий щипок-натяг с микроподтяжкой высоты
+            const bendStart = stretchingOut ? 0.975 : 1.022;
+            const bendEnd = stretchingOut ? (1.015 + t * 0.03) : 0.982;
+
+            playStringFreq(tensionFreq, {
+              ringSec: 0.22 + t * 0.24,
+              brightness: 0.22 + t * 0.56,
+              gain: 0.13 + t * 0.12,
+              rateStart: bendStart,
+              rateEnd: bendEnd,
+              body: false,
+              halo: t > 0.35,
+              wet: 0.38 + t * 0.38
+            });
+
+            // При сильном натяжении (>55%) появляется тонкий хрустальный флажолет натянутой тетивы
+            if (t > 0.55 && stretchingOut) {
+              playTone({
+                type: 'sine',
+                freq: Math.min(2200, tensionFreq * 2),
+                freqEnd: Math.min(2300, tensionFreq * 2.04),
+                dur: 0.16 + t * 0.12,
+                delay: 0.008,
+                gain: 0.025 + (t - 0.55) * 0.06,
+                attack: 0.012,
+                cutoff: 2800,
+                wet: 0.78
+              });
+            }
+          },
+          // Пружинный отпуск ноды: чем сильнее была натянута, тем богаче обратный звон струн
+          release(nodeOrIdx, tension) {
+            const idx = resolveNodeIndex(nodeOrIdx);
+            const t = Math.min(1, Math.max(0, tension || 0.2));
+            const base = NODE_SCALE_HZ[idx];
+            const releaseFreq = Math.max(130, base * (0.75 + t * 0.25));
+
+            playStringFreq(releaseFreq, {
+              ringSec: 0.32 + t * 0.34,
+              brightness: 0.26 + t * 0.36,
+              gain: 0.14 + t * 0.11,
+              rateStart: 1.03 + t * 0.04,
+              rateEnd: 0.992,
+              body: t > 0.3,
+              halo: t > 0.4,
+              wet: 0.55
+            });
+          },
+          // Сворачивание / разворачивание плавающей плашки
+          minimize(isMin) {
+            playTone({
+              type: 'sine',
+              freq: isMin ? 440 : 293.66,
+              freqEnd: isMin ? 293.66 : 440,
+              dur: 0.095,
+              gain: 0.11,
+              attack: 0.006,
+              cutoff: 1600,
+              wet: 0.45
+            });
+          },
+          // Мягкое эфирное закрытие окна
+          close() {
+            playTone({ type: 'sine', freq: 369.99, freqEnd: 220.00, dur: 0.11, gain: 0.10, attack: 0.006, cutoff: 1200, wet: 0.48 });
+          },
+          // Волшебный восходящий арфовый перебор к короне «✦ ПУТЬ ДО S+»
+          crownOn(sourceNode) {
+            const startIdx = resolveNodeIndex(sourceNode);
+            const step = Math.max(1, Math.floor((NODE_SCALE_HZ.length - 1 - startIdx) / 4));
+            const indices = startIdx >= NODE_SCALE_HZ.length - 3
+              ? [10, 12, 14, 16, 18]
+              : [
+                  startIdx,
+                  Math.min(18, startIdx + step),
+                  Math.min(18, startIdx + step * 2),
+                  Math.min(18, startIdx + step * 3),
+                  18
+                ];
+            indices.forEach((ni, k) => {
+              playStringFreq(NODE_SCALE_HZ[ni], {
+                delay: k * 0.056,
+                ringSec: 0.52 + k * 0.10,
+                brightness: 0.44 + k * 0.11,
+                gain: 0.21 - k * 0.012,
+                body: k === 0 || k === indices.length - 1,
+                wet: 0.72 + k * 0.05
+              });
+            });
+          },
+          // Мечтательный спад при сбросе «✦ ПУТЬ ДО S+»
+          crownOff() {
+            playStringFreq(587.33, { ringSec: 0.34, brightness: 0.32, gain: 0.15, body: false, wet: 0.60 });
+            playStringFreq(440.00, { delay: 0.055, ringSec: 0.36, brightness: 0.28, gain: 0.14, body: false, wet: 0.60 });
+            playStringFreq(293.66, { delay: 0.115, ringSec: 0.42, brightness: 0.24, gain: 0.13, body: false, wet: 0.65 });
+          }
+        };
+      })();
 
       /* -----------------------------------------------------------------------
          1. РАНГИ И НЕОНОВАЯ ПАЛИТРА (E → D → C → B → A → S → S+)
@@ -1731,6 +2312,10 @@
 
       const pointerState = {
         draggingNode: null,
+        dragSoundPlayed: false,
+        lastTensionStretch: 0,
+        lastTensionTime: 0,
+        maxTension: 0,
         panning: false,
         startScreenX: 0,
         startScreenY: 0,
@@ -1778,7 +2363,6 @@
         });
 
         if (sourceId === 'sp') {
-          // От самой короны показываем весь кристалл, питающий её снизу
           const q = ['sp'];
           crownTrace.nodeIds.add('sp');
           crownTrace.depthMap.set('sp', 0);
@@ -1797,7 +2381,6 @@
           }
           crownTrace.pathCount = 32;
         } else {
-          // Идём вверх от sourceId по причинным связям
           const q = [sourceId];
           crownTrace.nodeIds.add(sourceId);
           crownTrace.depthMap.set(sourceId, 0);
@@ -1815,7 +2398,6 @@
             });
           }
 
-          // Подсчёт количества уникальных маршрутов до S+
           const memo = new Map();
           function countPaths(id) {
             if (id === 'sp') return 1;
@@ -1961,9 +2543,12 @@
         applyWindowRect();
       }
 
-      function openFloatingCard(nodeId) {
+      function openFloatingCard(nodeId, silentAudio) {
         const node = nodeMap.get(nodeId);
         if (!node) return;
+
+        const wasHidden = !floatWin.open || floatWin.minimized;
+        const prevSelected = selectedId;
 
         selectedId = nodeId;
         if (crownTrace.active && crownTrace.sourceId !== nodeId) {
@@ -2057,6 +2642,7 @@
             `;
             btn.addEventListener('click', () => {
               haptic('select');
+              sfx.nodeTap(other);
               focusNode(other.id, true);
             });
             col.appendChild(btn);
@@ -2066,12 +2652,19 @@
           cardLinks.appendChild(wrap);
         });
 
+        if (floatWin.minimized) setWindowMinimized(false);
         if (!floatWin.initialized) initWindowPosition();
         else applyWindowRect();
 
         floatWin.open = true;
         cardEl.classList.remove('card-hidden');
         document.getElementById('cardBody').scrollTop = 0;
+
+        if (!silentAudio) {
+          if (wasHidden) sfx.panelOpen(0.032);
+          else if (prevSelected && prevSelected !== nodeId) sfx.panelSwap(0.025);
+        }
+
         syncTelegramBackButton();
         syncUrlHash(node.id);
       }
@@ -2165,7 +2758,7 @@
         deepLinkHandled = true;
         setTimeout(() => {
           setWindowMinimized(false);
-          focusNode(targetId, true);
+          focusNode(targetId, true, true);
         }, 120);
         return true;
       }
@@ -2189,9 +2782,11 @@
           if (tgApp.BackButton && typeof tgApp.BackButton.onClick === 'function') {
             tgApp.BackButton.onClick(() => {
               if (!legendModal.classList.contains('hidden')) {
+                sfx.close();
                 legendModal.classList.add('hidden');
                 syncTelegramBackButton();
               } else if (floatWin.open) {
+                sfx.close();
                 closeFloatingCard();
               }
             });
@@ -2294,10 +2889,10 @@
         fitGraphToScreen(true);
       }
 
-      function focusNode(nodeId, openCard) {
+      function focusNode(nodeId, openCard, silentAudio) {
         const n = nodeMap.get(nodeId);
         if (!n) return;
-        if (openCard) openFloatingCard(nodeId);
+        if (openCard) openFloatingCard(nodeId, silentAudio);
 
         const targetZoom = vw < 640 ? 0.86 : 1.00;
         let offsetX = 0;
@@ -2918,6 +3513,7 @@
          10. ЖЕСТЫ ХОЛСТА (МЫШЬ + ANDROID ТАЧ / ТЕНСЕГРИТИ / ПИНЧ-ЗУМ)
          ----------------------------------------------------------------------- */
       function onCanvasPointerDown(sx, sy) {
+        sfx.unlock();
         cam.animating = false;
         pointerState.startScreenX = sx;
         pointerState.startScreenY = sy;
@@ -2925,6 +3521,10 @@
         pointerState.lastScreenY = sy;
         pointerState.movedDist = 0;
         pointerState.downTime = performance.now();
+        pointerState.dragSoundPlayed = false;
+        pointerState.lastTensionStretch = 0;
+        pointerState.lastTensionTime = 0;
+        pointerState.maxTension = 0;
 
         const hit = hitTestNode(sx, sy);
         if (hit) {
@@ -2933,6 +3533,7 @@
           pointerState.panning = false;
           pointerState.dragOffsetWorldX = hit.x - w.x;
           pointerState.dragOffsetWorldY = hit.y - w.y;
+          pointerState.lastTensionStretch = Math.hypot(hit.x - hit.ax, hit.y - hit.ay);
         } else {
           pointerState.draggingNode = null;
           pointerState.panning = true;
@@ -2947,9 +3548,32 @@
         pointerState.lastScreenY = sy;
 
         if (pointerState.draggingNode) {
+          const n = pointerState.draggingNode;
           const w = screenToWorld(sx, sy);
-          pointerState.draggingNode.x = w.x + pointerState.dragOffsetWorldX;
-          pointerState.draggingNode.y = w.y + pointerState.dragOffsetWorldY;
+          n.x = w.x + pointerState.dragOffsetWorldX;
+          n.y = w.y + pointerState.dragOffsetWorldY;
+
+          const stretch = Math.hypot(n.x - n.ax, n.y - n.ay);
+          const tension = Math.min(1, stretch / 320);
+          if (tension > pointerState.maxTension) pointerState.maxTension = tension;
+
+          const now = performance.now();
+          if (!pointerState.dragSoundPlayed && pointerState.movedDist >= 14) {
+            pointerState.dragSoundPlayed = true;
+            pointerState.lastTensionStretch = stretch;
+            pointerState.lastTensionTime = now;
+            haptic('select');
+            sfx.grab(n);
+          } else if (pointerState.dragSoundPlayed) {
+            // Редкие струнные импульсы натяжения: шаг чуть уплотняется при сильном растяжении, с паузой ≥ 135 мс
+            const stepPx = 58 - tension * 18;
+            const deltaStretch = stretch - pointerState.lastTensionStretch;
+            if (Math.abs(deltaStretch) >= stepPx && (now - pointerState.lastTensionTime) >= 135) {
+              sfx.tensionPluck(n, tension, deltaStretch > 0);
+              pointerState.lastTensionStretch = stretch;
+              pointerState.lastTensionTime = now;
+            }
+          }
         } else if (pointerState.panning) {
           cam.x -= dx / cam.zoom;
           cam.y -= dy / cam.zoom;
@@ -2964,10 +3588,18 @@
         const wasTap = pointerState.movedDist < 12 && (performance.now() - pointerState.downTime) < 380;
         if (wasTap && pointerState.draggingNode) {
           haptic('light');
-          if (floatWin.minimized) setWindowMinimized(false);
+          sfx.nodeTap(pointerState.draggingNode);
           focusNode(pointerState.draggingNode.id, true);
+        } else if (pointerState.draggingNode && pointerState.dragSoundPlayed) {
+          const n = pointerState.draggingNode;
+          const releaseTension = Math.min(1, Math.hypot(n.x - n.ax, n.y - n.ay) / 320);
+          sfx.release(n, Math.max(releaseTension, pointerState.maxTension * 0.45));
         }
         pointerState.draggingNode = null;
+        pointerState.dragSoundPlayed = false;
+        pointerState.lastTensionStretch = 0;
+        pointerState.lastTensionTime = 0;
+        pointerState.maxTension = 0;
         pointerState.panning = false;
       }
 
@@ -3004,6 +3636,10 @@
           onCanvasPointerDown(t0.clientX, t0.clientY);
         } else if (e.touches.length === 2) {
           pointerState.draggingNode = null;
+          pointerState.dragSoundPlayed = false;
+          pointerState.lastTensionStretch = 0;
+          pointerState.lastTensionTime = 0;
+          pointerState.maxTension = 0;
           pointerState.panning = false;
           pointerState.pinchActive = true;
           cam.animating = false;
@@ -3117,7 +3753,9 @@
 
       cardDragHandle.addEventListener('dblclick', (e) => {
         if (e.target.closest('button')) return;
-        setWindowMinimized(!floatWin.minimized);
+        const nextMin = !floatWin.minimized;
+        sfx.minimize(nextMin);
+        setWindowMinimized(nextMin);
       });
 
       cardDragHandle.addEventListener('touchstart', (e) => {
@@ -3125,7 +3763,9 @@
         if (e.touches.length !== 1) return;
         const now = performance.now();
         if (now - floatWin.lastHeaderTap < 280) {
-          setWindowMinimized(!floatWin.minimized);
+          const nextMin = !floatWin.minimized;
+          sfx.minimize(nextMin);
+          setWindowMinimized(nextMin);
           floatWin.lastHeaderTap = 0;
           return;
         }
@@ -3166,11 +3806,33 @@
          12. ВСЕ КНОПКИ И НАВИГАЦИЯ (ПОЛНАЯ ПРИВЯЗКА)
          ----------------------------------------------------------------------- */
       function setupControls() {
+        const btnToggleSound = document.getElementById('btnToggleSound');
+        const iconSoundOn = document.getElementById('iconSoundOn');
+        const iconSoundOff = document.getElementById('iconSoundOff');
+
+        function syncSoundButtonUI() {
+          const isMuted = sfx.isMuted();
+          iconSoundOn.classList.toggle('hidden', isMuted);
+          iconSoundOff.classList.toggle('hidden', !isMuted);
+          btnToggleSound.classList.toggle('hud-btn-sound-off', isMuted);
+        }
+        syncSoundButtonUI();
+
+        btnToggleSound.addEventListener('click', () => {
+          haptic('select');
+          const isMuted = sfx.toggleMute();
+          syncSoundButtonUI();
+          showToast(isMuted ? 'Звуки выключены' : 'Звуки включены', 1600);
+        });
+
         document.querySelectorAll('[data-rank-filter]').forEach(btn => {
           btn.addEventListener('click', () => {
             haptic('select');
+            const r = btn.dataset.rankFilter;
+            const rankIdx = RANK_ORDER.indexOf(r);
+            sfx.uiClick(rankIdx >= 0 ? (0.85 + rankIdx * 0.06) : 0.95);
             if (crownTrace.active) disableCrownTrace();
-            rankFilter = btn.dataset.rankFilter;
+            rankFilter = r;
             updateRankPills();
             fitGraphToScreen(false);
           });
@@ -3187,6 +3849,7 @@
 
         btnToggleLabels.addEventListener('click', () => {
           haptic('select');
+          sfx.uiClick(1.06);
           labelModeIdx = (labelModeIdx + 1) % labelModes.length;
           const m = labelModes[labelModeIdx];
           labelMode = m.id;
@@ -3204,11 +3867,11 @@
 
         const startTour = () => {
           haptic('light');
+          sfx.nodeTap(nodeList[0]);
           legendModal.classList.add('hidden');
           if (crownTrace.active) disableCrownTrace();
           rankFilter = 'ALL';
           updateRankPills();
-          setWindowMinimized(false);
           focusNode(nodeList[0].id, true);
         };
         document.getElementById('btnStartTour').addEventListener('click', startTour);
@@ -3216,22 +3879,26 @@
 
         document.getElementById('btnFitView').addEventListener('click', () => {
           haptic('select');
+          sfx.uiClick(0.92);
           fitGraphToScreen(false);
         });
 
         document.getElementById('btnOpenLegend').addEventListener('click', () => {
           haptic('select');
+          sfx.uiClick(1.1);
           legendModal.classList.remove('hidden');
           syncTelegramBackButton();
         });
 
         document.getElementById('btnCloseLegend').addEventListener('click', () => {
+          sfx.close();
           legendModal.classList.add('hidden');
           syncTelegramBackButton();
         });
 
         legendModal.addEventListener('click', (e) => {
           if (e.target === legendModal) {
+            sfx.close();
             legendModal.classList.add('hidden');
             syncTelegramBackButton();
           }
@@ -3241,22 +3908,26 @@
           const id = resolveNodeBySlug(window.location.hash);
           if (id && id !== selectedId) {
             setWindowMinimized(false);
-            focusNode(id, true);
+            focusNode(id, true, true);
           }
         });
 
         document.getElementById('btnCloseCard').addEventListener('click', () => {
           haptic('light');
+          sfx.close();
           closeFloatingCard();
         });
 
         document.getElementById('btnMinimizeCard').addEventListener('click', () => {
           haptic('select');
-          setWindowMinimized(!floatWin.minimized);
+          const nextMin = !floatWin.minimized;
+          sfx.minimize(nextMin);
+          setWindowMinimized(nextMin);
         });
 
         document.getElementById('btnCycleSize').addEventListener('click', () => {
           haptic('select');
+          sfx.uiClick(1.04);
           setWindowMinimized(false);
           floatWin.presetIndex = (floatWin.presetIndex + 1) % 3;
           const p = getWindowPresets()[floatWin.presetIndex];
@@ -3267,28 +3938,43 @@
 
         document.getElementById('btnNextNode').addEventListener('click', () => {
           haptic('select');
-          if (!selectedId) { focusNode(nodeList[0].id, true); return; }
+          if (!selectedId) {
+            sfx.nodeTap(nodeList[0]);
+            focusNode(nodeList[0].id, true);
+            return;
+          }
           const currIdx = nodeMap.get(selectedId).index;
-          focusNode(nodeList[(currIdx + 1) % nodeList.length].id, true);
+          const nextNode = nodeList[(currIdx + 1) % nodeList.length];
+          sfx.nodeTap(nextNode);
+          focusNode(nextNode.id, true);
         });
 
         document.getElementById('btnPrevNode').addEventListener('click', () => {
           haptic('select');
-          if (!selectedId) { focusNode(nodeList[nodeList.length - 1].id, true); return; }
+          if (!selectedId) {
+            const lastNode = nodeList[nodeList.length - 1];
+            sfx.nodeTap(lastNode);
+            focusNode(lastNode.id, true);
+            return;
+          }
           const currIdx = nodeMap.get(selectedId).index;
-          focusNode(nodeList[(currIdx - 1 + nodeList.length) % nodeList.length].id, true);
+          const prevNode = nodeList[(currIdx - 1 + nodeList.length) % nodeList.length];
+          sfx.nodeTap(prevNode);
+          focusNode(prevNode.id, true);
         });
 
         btnPathToCrown.addEventListener('click', () => {
           if (!selectedId) return;
           haptic('medium');
           if (crownTrace.active && crownTrace.sourceId === selectedId) {
+            sfx.crownOff();
             disableCrownTrace();
-            openFloatingCard(selectedId);
+            openFloatingCard(selectedId, true);
             focusNode(selectedId, false);
           } else {
+            sfx.crownOn(nodeMap.get(selectedId));
             computeCrownTrace(selectedId);
-            openFloatingCard(selectedId);
+            openFloatingCard(selectedId, true);
             const traceNodes = Array.from(crownTrace.nodeIds).map(id => nodeMap.get(id)).filter(Boolean);
             fitNodesToScreen(traceNodes, false);
           }
@@ -3297,9 +3983,11 @@
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             if (!legendModal.classList.contains('hidden')) {
+              sfx.close();
               legendModal.classList.add('hidden');
               syncTelegramBackButton();
             } else if (floatWin.open) {
+              sfx.close();
               closeFloatingCard();
             }
           } else if (floatWin.open && e.key === 'ArrowRight') {
@@ -3347,7 +4035,9 @@
       }
 
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && !rafId) {
+        if (document.hidden) {
+          sfx.suspend();
+        } else if (!rafId) {
           rafId = requestAnimationFrame(animate);
         }
       });
