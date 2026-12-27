@@ -128,6 +128,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: color 0.25s ease;
     }
 
     .hud-actions {
@@ -149,7 +150,7 @@
       font-size: 11px;
       font-weight: 700;
       color: #cbd5e1;
-      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease, box-shadow 0.2s ease;
     }
 
     .hud-btn:hover {
@@ -187,6 +188,29 @@
     .hud-btn-sound-off {
       opacity: 0.56;
       color: #64748b;
+    }
+
+    .hud-btn-jazz-active {
+      border-color: rgba(250, 204, 21, 0.78);
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(0, 216, 255, 0.14));
+      color: #fef08a;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.26), 0 0 10px rgba(0, 216, 255, 0.20);
+      animation: jazzBreath 2.6s ease-in-out infinite;
+    }
+
+    .hud-btn-jazz-active.jazz-beat {
+      border-color: #fde047;
+      animation: jazzBeat 0.34s ease-out;
+    }
+
+    @keyframes jazzBreath {
+      0%, 100% { box-shadow: 0 0 12px rgba(250, 204, 21, 0.22), 0 0 8px rgba(0, 216, 255, 0.16); }
+      50% { box-shadow: 0 0 19px rgba(250, 204, 21, 0.38), 0 0 14px rgba(0, 216, 255, 0.30); }
+    }
+
+    @keyframes jazzBeat {
+      0% { box-shadow: 0 0 24px rgba(250, 204, 21, 0.68), 0 0 14px rgba(0, 216, 255, 0.45); }
+      100% { box-shadow: 0 0 12px rgba(250, 204, 21, 0.22), 0 0 8px rgba(0, 216, 255, 0.16); }
     }
 
     /* Нижняя панель рангов */
@@ -249,6 +273,568 @@
       height: 7px;
       border-radius: 999px;
       flex-shrink: 0;
+    }
+
+    .rank-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(148, 163, 184, 0.24);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    .tool-pill {
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .tool-pill-stuck {
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.42);
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .tool-pill-stuck:hover,
+    .tool-pill-stuck.active {
+      color: #fff1f2;
+      border-color: rgba(251, 113, 133, 0.85);
+      background: rgba(244, 63, 94, 0.26);
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.24);
+    }
+
+    .tool-pill-xray {
+      color: #7dd3fc;
+      border-color: rgba(0, 216, 255, 0.45);
+      background: linear-gradient(135deg, rgba(0, 216, 255, 0.14), rgba(250, 204, 21, 0.12));
+    }
+
+    .tool-pill-xray:hover,
+    .tool-pill-xray.active {
+      color: #fef9c3;
+      border-color: rgba(250, 204, 21, 0.82);
+      background: linear-gradient(135deg, rgba(0, 216, 255, 0.24), rgba(250, 204, 21, 0.24));
+      box-shadow: 0 0 16px rgba(0, 216, 255, 0.26);
+    }
+
+    /* Плавающая плашка активного маршрута «Я застрял» */
+    #diagBanner {
+      position: fixed;
+      top: calc(56px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 34;
+      width: min(560px, calc(100vw - 20px));
+      border-radius: 16px;
+      padding: 10px 12px;
+      border-color: rgba(251, 113, 133, 0.52);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72), 0 0 22px rgba(244, 63, 94, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diag-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .diag-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffe4e6;
+      min-width: 0;
+    }
+
+    .diag-recipe {
+      font-size: 11.8px;
+      line-height: 1.44;
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    .diag-steps-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .diag-step-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(251, 113, 133, 0.36);
+      color: #f8fafc;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .diag-step-chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(250, 204, 21, 0.78);
+    }
+
+    .diag-step-chip.chip-current {
+      background: rgba(251, 113, 133, 0.24);
+      border-color: #fb7185;
+      color: #fff1f2;
+    }
+
+    .diag-step-num {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: rgba(251, 113, 133, 0.24);
+      color: #fda4af;
+    }
+
+    .diag-arrow {
+      color: #64748b;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .diag-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .diag-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    .diag-xray-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fef08a;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.14);
+      transition: filter 0.15s ease;
+    }
+
+    .diag-xray-btn:hover {
+      filter: brightness(1.15);
+    }
+
+    /* Кнопка запуска Рентгена внутри карточки S+ */
+    .card-xray-cta {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fef9c3;
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(0, 216, 255, 0.18));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: filter 0.16s ease, transform 0.14s ease;
+    }
+
+    .card-xray-cta:hover {
+      filter: brightness(1.16);
+      transform: translateY(-1px);
+    }
+
+    /* Модалка выбора боли «Я застрял» */
+    .stuck-card-modal {
+      max-width: 500px;
+      border-color: rgba(251, 113, 133, 0.42);
+    }
+
+    .stuck-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .stuck-option {
+      width: 100%;
+      text-align: left;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(71, 85, 105, 0.52);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .stuck-option:hover {
+      transform: translateY(-1px);
+      border-color: rgba(251, 113, 133, 0.72);
+      background: rgba(30, 41, 59, 0.88);
+    }
+
+    .stuck-opt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stuck-opt-title {
+      font-size: 12.8px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .stuck-opt-route {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.34);
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .stuck-opt-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    /* Интерактивный мастер «5-минутный Рентген задачи» */
+    #xrayModal {
+      z-index: 52;
+    }
+
+    .xray-shell {
+      width: 100%;
+      max-width: 470px;
+      max-height: calc(100vh - 34px);
+      border-radius: 20px;
+      border-color: rgba(0, 216, 255, 0.45);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 32px rgba(0, 216, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .xray-hdr {
+      padding: 13px 15px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      background: linear-gradient(180deg, rgba(0, 216, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .xray-hdr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .xray-hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .xray-mini-btn {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(15, 23, 42, 0.7);
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .xray-mini-btn:hover {
+      border-color: rgba(0, 216, 255, 0.6);
+      color: #f8fafc;
+    }
+
+    .xray-mini-btn.confirm-danger {
+      border-color: rgba(251, 113, 133, 0.8);
+      background: rgba(244, 63, 94, 0.24);
+      color: #ffe4e6;
+    }
+
+    .xray-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .xray-tab {
+      padding: 5px 4px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(71, 85, 105, 0.42);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .xray-tab.tab-active {
+      color: #fffbeb;
+      border-color: rgba(0, 216, 255, 0.8);
+      background: rgba(0, 216, 255, 0.2);
+    }
+
+    .xray-tab.tab-filled {
+      border-color: rgba(52, 211, 153, 0.48);
+      color: #a7f3d0;
+    }
+
+    .xray-tab.tab-active.tab-filled {
+      color: #fffbeb;
+      border-color: #fde047;
+    }
+
+    .xray-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .xray-body::-webkit-scrollbar {
+      width: 5px;
+    }
+    .xray-body::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+
+    .xray-floor-banner {
+      border-radius: 11px;
+      padding: 8px 11px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 12px;
+      line-height: 1.44;
+      color: #e2e8f0;
+    }
+
+    .xray-floor-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .xray-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .xray-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .xray-code-tag {
+      font-size: 9.5px;
+      color: #38bdf8;
+      opacity: 0.9;
+    }
+
+    .xray-input,
+    .xray-textarea {
+      width: 100%;
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: rgba(4, 9, 20, 0.85);
+      border: 1px solid rgba(71, 85, 105, 0.65);
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      font-size: 12.8px;
+      line-height: 1.45;
+      outline: none;
+      resize: vertical;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .xray-input:focus,
+    .xray-textarea:focus {
+      border-color: rgba(0, 216, 255, 0.82);
+      box-shadow: 0 0 0 2px rgba(0, 216, 255, 0.15);
+    }
+
+    .xray-input::placeholder,
+    .xray-textarea::placeholder {
+      color: #64748b;
+    }
+
+    .xray-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .xray-choice {
+      padding: 8px 9px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 11.4px;
+      line-height: 1.35;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(71, 85, 105, 0.55);
+      transition: all 0.15s ease;
+    }
+
+    .xray-choice strong {
+      display: block;
+      font-size: 11.5px;
+      color: #f8fafc;
+      margin-bottom: 2px;
+    }
+
+    .xray-choice.choice-on {
+      border-color: rgba(0, 216, 255, 0.82);
+      background: rgba(0, 216, 255, 0.15);
+      color: #e0f2fe;
+    }
+
+    .xray-tip {
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11.4px;
+      line-height: 1.42;
+      background: rgba(250, 204, 21, 0.09);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      color: #fef08a;
+    }
+
+    .xray-preview-box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(2, 6, 16, 0.9);
+      border: 1px solid rgba(52, 211, 153, 0.36);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .xray-preview-text {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: #d1fae5;
+      max-height: 210px;
+      overflow-y: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .xray-footer {
+      padding: 10px 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(4, 7, 16, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .xray-primary-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fef9c3;
+      border: 1px solid rgba(250, 204, 21, 0.68);
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(0, 216, 255, 0.18));
+      transition: filter 0.15s ease;
+    }
+
+    .xray-primary-btn:hover {
+      filter: brightness(1.16);
+    }
+
+    .modal-cta-secondary {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffe4e6;
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      background: rgba(244, 63, 94, 0.16);
+      transition: filter 0.16s ease;
+    }
+
+    .modal-cta-secondary:hover {
+      filter: brightness(1.15);
+    }
+
+    @media (min-width: 900px) {
+      #xrayModal {
+        justify-content: flex-end;
+        align-items: stretch;
+        padding: 62px 16px 68px;
+        background: rgba(2, 4, 10, 0.24);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      .xray-shell {
+        width: 438px;
+        max-height: 100%;
+      }
     }
 
     /* Тост-уведомление */
@@ -783,40 +1369,30 @@
     }
 
     /* Узкие Android-экраны (360–420px) */
-    .hud-btn-jazz-active {
-      border-color: rgba(250, 204, 21, 0.78) !important;
-      color: #fde68a;
-      animation: jazzGlow 2.4s ease-in-out infinite;
-    }
-    .hud-btn-jazz-active.jazz-beat { animation: jazzBeat 0.34s ease-out; }
-    @keyframes jazzGlow {
-      0%, 100% { box-shadow: 0 0 9px rgba(250, 204, 21, 0.26), 0 0 0 1px rgba(0, 216, 255, 0.24); }
-      50% { box-shadow: 0 0 16px rgba(250, 204, 21, 0.40), 0 0 0 1px rgba(0, 216, 255, 0.48); }
-    }
-    @keyframes jazzBeat {
-      0% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.72), 0 0 0 2px rgba(0, 216, 255, 0.60); }
-      100% { box-shadow: 0 0 9px rgba(250, 204, 21, 0.26), 0 0 0 1px rgba(0, 216, 255, 0.24); }
-    }
-
     @media (max-width: 420px) {
-      .hud-top { left: 8px; right: 8px; gap: 5px; }
-      .hud-brand { flex: 1; max-width: none; padding: 6px 8px; gap: 6px; }
-      .brand-title { font-size: 12px; }
-      .brand-sub { font-size: 9.5px; }
+      .hud-top { left: 8px; right: 8px; gap: 4px; }
+      .hud-brand { flex: 1; max-width: none; padding: 5px 7px; gap: 5px; }
+      .brand-dot { width: 7px; height: 7px; }
+      .brand-title { font-size: 11px; }
+      .brand-sub { font-size: 9px; }
       .hud-actions { gap: 3px; }
       .hud-btn { height: 32px; border-radius: 9px; }
-      .hud-btn-icon { width: 31px; font-size: 13px; }
-      .hud-btn-label { width: 31px; padding: 0; }
+      .hud-btn-icon { width: 29px; font-size: 13px; }
+      .hud-btn-label { width: 29px; padding: 0; }
       .hud-btn-label .lbl-text { display: none; }
       .hud-btn-tour { padding: 0 6px; font-size: 10px; gap: 3px; }
-      .hud-btn-icon, .hud-btn-label { width: 29px; }
+      #diagBanner { top: calc(50px + var(--safe-top)); padding: 8px 10px; gap: 6px; }
+      .diag-title { font-size: 11.8px; }
+      .diag-recipe { font-size: 11.2px; }
+      .xray-choices { grid-template-columns: 1fr; }
     }
+
     @media (max-width: 380px) {
       .hud-top { left: 6px; right: 6px; }
-      .hud-brand { padding: 6px 5px; gap: 0; }
+      .hud-brand { padding: 5px 6px; gap: 0; }
       .brand-dot { display: none; }
       .brand-title { font-size: 11px; letter-spacing: -0.01em; }
-      .brand-sub { font-size: 8.5px; letter-spacing: -0.04em; }
+      .brand-sub { font-size: 8.6px; letter-spacing: -0.03em; }
     }
 
     /* Защита от системного свайпа «Назад» на Android + лёгкий blur */
@@ -905,9 +1481,26 @@
   <!-- Всплывающая подсказка -->
   <div id="toastBox" aria-live="polite"></div>
 
+  <!-- Плашка активного маршрута «Я застрял» -->
+  <aside id="diagBanner" class="hud-glass hidden" aria-label="Рецепт выхода из тупика">
+    <div class="diag-top">
+      <div id="diagTitle" class="diag-title">⚡ Диагноз</div>
+      <button id="btnCloseDiag" type="button" class="win-ctrl-btn btn-close" title="Сбросить маршрут" aria-label="Закрыть маршрут">✕</button>
+    </div>
+    <p id="diagRecipe" class="diag-recipe"></p>
+    <div id="diagStepsRow" class="diag-steps-row"></div>
+    <div class="diag-actions">
+      <span class="diag-hint">Нажми на шаг, чтобы открыть кирпич</span>
+      <button id="btnDiagToXray" type="button" class="diag-xray-btn">✦ Разобрать в Рентгене</button>
+    </div>
+  </aside>
+
   <!-- Нижняя панель рангов (E → D → C → B → A → S → S+) -->
-  <nav class="hud-bottom" aria-label="Фильтр по рангам">
+  <nav class="hud-bottom" aria-label="Фильтр по рангам и инструменты">
     <div class="hud-glass rank-bar">
+      <button id="btnOpenStuck" type="button" class="rank-pill tool-pill tool-pill-stuck" title="Я застрял: выбери проблему и получи маршрут по карте">⚡ Застрял</button>
+      <button id="btnOpenXray" type="button" class="rank-pill tool-pill tool-pill-xray" title="Интерактивный рентген твоей задачи">✦ Рентген</button>
+      <span class="rank-sep" aria-hidden="true"></span>
       <button type="button" data-rank-filter="ALL" class="rank-pill active">ВСЕ</button>
       <button type="button" data-rank-filter="E" class="rank-pill"><span class="rank-dot"></span>E · Опора</button>
       <button type="button" data-rank-filter="D" class="rank-pill"><span class="rank-dot"></span>D · Туман</button>
@@ -947,6 +1540,7 @@
 
     <div id="cardBody">
       <div id="cardTraceBanner" class="box-trace hidden"></div>
+      <button id="cardXrayCta" type="button" class="card-xray-cta hidden">✦ ПРОГНАТЬ МОЮ ЗАДАЧУ ЧЕРЕЗ РЕНТГЕН</button>
 
       <div class="box-essence">
         <div class="sec-label" style="color:#38bdf8;">Суть</div>
@@ -1029,7 +1623,7 @@
         <div class="rank-mini-cell"><span style="color:#c084fc;font-weight:800;">A</span> · Люди и ИИ</div>
         <div class="rank-mini-cell"><span style="color:#facc15;font-weight:800;">S</span> · Замысел и гибкость</div>
         <div class="rank-mini-cell" style="grid-column:1 / -1;border-color:rgba(250,204,21,0.45);">
-          <span style="color:#fff3b0;font-weight:800;">S+</span> · Рентген Задач (финальный собранный навык)
+          <span style="color:#fff3b0;font-weight:800;">S+</span> · Рентген задач (финальный собранный навык)
         </div>
       </div>
 
@@ -1037,9 +1631,60 @@
         <strong style="color:#cbd5e1;">Жесты:</strong> потяни любой кирпич пальцем (упругий эффект тенсегрити), 1 палец по фону — сдвиг, 2 пальца — зум. Окно карточки можно двигать за шапку, менять размер кнопкой <strong style="color:#cbd5e1;">⤢</strong> или за правый нижний уголок.
       </p>
 
+      <button id="legendOpenStuck" type="button" class="modal-cta-secondary">
+        ⚡ Я ЗАСТРЯЛ — ПОДОБРАТЬ МАРШРУТ ПО БОЛИ
+      </button>
+
       <button id="legendStartTour" type="button" class="modal-cta">
         ▶ НАЧАТЬ ПУТЬ ОТ E-01 ДО КОРОНЫ S+
       </button>
+    </div>
+  </div>
+
+  <!-- Модалка диагностики «Я застрял» -->
+  <div id="stuckModal" class="modal-backdrop hidden" role="dialog" aria-label="Диагностика: где я застрял">
+    <div class="hud-glass modal-card stuck-card-modal">
+      <div class="modal-hdr">
+        <h3 class="modal-title" style="color:#fda4af;">⚡ ГДЕ ТЫ ЗАСТРЯЛ ПРЯМО СЕЙЧАС?</h3>
+        <button id="btnCloseStuck" type="button" class="win-ctrl-btn btn-close" aria-label="Закрыть">✕</button>
+      </div>
+      <p style="margin:0;font-size:12px;color:#94a3b8;">
+        Выбери свою ситуацию — кристалл погасит лишнее и подсветит точный маршрут выхода с нужными кирпичиками.
+      </p>
+      <div id="stuckList" class="stuck-list"></div>
+    </div>
+  </div>
+
+  <!-- Интерактивный мастер «Рентген задачи» -->
+  <div id="xrayModal" class="modal-backdrop hidden" role="dialog" aria-label="Рентген задачи">
+    <div class="hud-glass xray-shell">
+      <div class="xray-hdr">
+        <div class="xray-hdr-row">
+          <h3 class="modal-title" style="color:#7dd3fc;">✦ РЕНТГЕН МОЕЙ ЗАДАЧИ</h3>
+          <div class="xray-hdr-actions">
+            <button id="btnXrayDemo" type="button" class="xray-mini-btn" title="Подставить живой пример">Пример</button>
+            <button id="btnXrayReset" type="button" class="xray-mini-btn" title="Очистить поля">Сброс</button>
+            <button id="btnCloseXray" type="button" class="win-ctrl-btn btn-close" aria-label="Закрыть">✕</button>
+          </div>
+        </div>
+        <div id="xrayTabs" class="xray-tabs">
+          <button type="button" class="xray-tab tab-active" data-xray-step="0">1 · E</button>
+          <button type="button" class="xray-tab" data-xray-step="1">2 · D</button>
+          <button type="button" class="xray-tab" data-xray-step="2">3 · C</button>
+          <button type="button" class="xray-tab" data-xray-step="3">4 · B</button>
+          <button type="button" class="xray-tab" data-xray-step="4">5 · S+</button>
+        </div>
+      </div>
+
+      <div id="xrayBody" class="xray-body"></div>
+
+      <div class="xray-footer">
+        <button id="btnXrayPrev" type="button" class="foot-btn">← Назад</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btnXrayCopy" type="button" class="foot-btn" title="Скопировать текущий план">📋 Копировать</button>
+          <button id="btnXrayNext" type="button" class="xray-primary-btn">Дальше →</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1115,6 +1760,14 @@
           783.99, // 17: S-02 (G5)
           880.00  // 18: S+   (A5 + тёплое созвучие короны)
         ];
+
+        // 4 фиксированных пресета артикуляции для джазового движка (кэшируются без дрейфа)
+        const JAZZ_ART_PRESETS = {
+          bass:   { ringSec: 0.94, brightness: 0.22, gain: 0.27, body: true,  halo: false, wet: 0.62 },
+          ghost:  { ringSec: 0.34, brightness: 0.22, gain: 0.11, body: false, halo: false, wet: 0.44 },
+          melody: { ringSec: 0.60, brightness: 0.38, gain: 0.22, body: true,  halo: false, wet: 0.66 },
+          accent: { ringSec: 0.78, brightness: 0.50, gain: 0.27, body: true,  halo: true,  wet: 0.80 }
+        };
 
         // Ступени консонантных обертонов натяжения (0..4)
         const TENSION_RATIOS = [0.75, 1.0, 1.25, 1.5, 2.0];
@@ -1433,26 +2086,25 @@
           return 7;
         }
 
-        // Фиксированные пресеты артикуляции: стабильные ключи pluckCache
-        const ART_PRESETS = {
-          bass:   { ringSec: 0.94, brightness: 0.22, gain: 0.27, body: true,  halo: false, wet: 0.62 },
-          ghost:  { ringSec: 0.34, brightness: 0.22, gain: 0.11, body: false, halo: false, wet: 0.44 },
-          melody: { ringSec: 0.60, brightness: 0.38, gain: 0.22, body: true,  halo: false, wet: 0.66 },
-          accent: { ringSec: 0.78, brightness: 0.50, gain: 0.27, body: true,  halo: true,  wet: 0.80 }
-        };
-
         return {
-          getTime() { return audioCtx ? audioCtx.currentTime : 0; },
-          isRunning() { return Boolean(audioCtx && audioCtx.state === 'running'); },
-          ensureUnmuted() {
-            if (!muted) return false;
-            muted = false;
-            try { window.localStorage.setItem(STORAGE_KEY, '0'); } catch (_) {}
-            ensureContext();
-            return true;
-          },
           unlock() {
             ensureContext();
+          },
+          getTime() {
+            return audioCtx ? audioCtx.currentTime : 0;
+          },
+          isRunning() {
+            return Boolean(audioCtx && audioCtx.state === 'running');
+          },
+          ensureUnmuted() {
+            if (muted) {
+              muted = false;
+              try { window.localStorage.setItem(STORAGE_KEY, '0'); } catch (_) {}
+              ensureContext();
+              return true;
+            }
+            ensureContext();
+            return false;
           },
           isMuted() { return muted; },
           toggleMute() {
@@ -1465,23 +2117,36 @@
             try { if (audioCtx && audioCtx.state === 'running') audioCtx.suspend(); } catch (_) {}
           },
           nodeTap(nodeOrIdx, opts) {
-            const baseDelay = opts && opts.delay ? opts.delay : 0;
-            const art = opts && opts.art ? ART_PRESETS[opts.art] : null;
-            const crownFull = !opts || opts.crownFull !== false;
             const idx = resolveNodeIndex(nodeOrIdx);
             const progress = idx / (NODE_SCALE_HZ.length - 1);
             const baseFreq = NODE_SCALE_HZ[idx];
-            const brightness = 0.28 + progress * 0.36;
-            const ringSec = 0.58 + progress * 0.24;
+            const baseDelay = (opts && opts.delay) ? opts.delay : 0;
+            const artPreset = (opts && opts.art) ? JAZZ_ART_PRESETS[opts.art] : null;
+            const crownFull = !(opts && opts.crownFull === false);
 
-            playStringFreq(baseFreq, Object.assign({ delay: baseDelay }, art || {
-              ringSec: ringSec,
-              brightness: brightness,
-              gain: 0.29 - progress * 0.03,
-              wet: 0.65 + progress * 0.25
-            }));
+            if (artPreset) {
+              playStringFreq(baseFreq, {
+                delay: baseDelay,
+                ringSec: artPreset.ringSec,
+                brightness: artPreset.brightness,
+                gain: artPreset.gain,
+                body: artPreset.body,
+                halo: artPreset.halo,
+                wet: artPreset.wet
+              });
+            } else {
+              const brightness = 0.28 + progress * 0.36;
+              const ringSec = 0.58 + progress * 0.24;
+              playStringFreq(baseFreq, {
+                delay: baseDelay,
+                ringSec: ringSec,
+                brightness: brightness,
+                gain: 0.29 - progress * 0.03,
+                wet: 0.65 + progress * 0.25
+              });
+            }
 
-            if (idx >= 10 && idx < NODE_SCALE_HZ.length - 1 && !(opts && opts.art === 'ghost')) {
+            if (idx >= 10 && idx < NODE_SCALE_HZ.length - 1 && (!opts || opts.art !== 'ghost')) {
               playStringFreq(baseFreq * 0.5, {
                 delay: baseDelay + 0.022,
                 ringSec: 0.64,
@@ -1692,6 +2357,22 @@
             playStringFreq(493.88, { ringSec: 0.40, brightness: 0.26, gain: 0.13, body: false, halo: false, wet: 0.70 });
             playStringFreq(329.63, { delay: 0.064, ringSec: 0.44, brightness: 0.24, gain: 0.12, body: false, halo: false, wet: 0.72 });
             playStringFreq(220.00, { delay: 0.130, ringSec: 0.52, brightness: 0.22, gain: 0.12, body: false, halo: false, wet: 0.76 });
+          },
+          routeChime(nodeOrIdxList) {
+            if (!nodeOrIdxList || !nodeOrIdxList.length) return;
+            const picks = nodeOrIdxList.slice(0, 4);
+            picks.forEach((item, k) => {
+              const idx = resolveNodeIndex(item);
+              playStringFreq(NODE_SCALE_HZ[idx], {
+                delay: k * 0.072,
+                ringSec: 0.56 + k * 0.08,
+                brightness: 0.30 + k * 0.06,
+                gain: 0.17 - k * 0.01,
+                body: k === 0,
+                halo: k === picks.length - 1,
+                wet: 0.74
+              });
+            });
           }
         };
       })();
@@ -1796,18 +2477,18 @@
         },
         {
           id: 'e2', rank: 'E', code: 'E-02',
-          title: 'Образ «Готово» и Рамки',
-          shortTitle: ['Образ «Готово»', 'и Рамки'],
+          title: 'Финиш и рамки',
+          shortTitle: ['Финиш', 'и рамки'],
           ax: 175, ay: 540,
-          essence: 'Нельзя порезать путь, если не видишь линию финиша и границы. Зафиксируй в 2 строках: как выглядит готовый результат и сколько у тебя есть времени/денег.',
+          essence: 'Нельзя порезать путь, если не видишь линию финиша и границы. Зафиксируй в 2 строках образ «Готово» (что именно можно пощупать или открыть) и жёсткие рамки по времени и бюджету.',
           symptom: 'Задача бесконечно расползается, ты полируешь детали неделями и всё равно не понимаешь, можно ли уже остановиться.',
           why: 'Без жёсткого финиша мозг включает перфекционизм и добавляет «а ещё хорошо бы…». Конкретная рамка (срок, бюджет, критерий готовности) сразу работает как ножницы для лишнего.',
           bad: '«Сделать крутой сайт для услуги» — непонятно ни когда готово, ни сколько страниц, ни к какому дню.',
           good: '«К пятнице 18:00: 1 страница с ценой, 3 примерами работ и формой заявки, которая шлёт уведомление в Telegram. Бюджет 0 ₽.»',
           steps: [
-            'Допиши фразу: «Я пойму, что задача закрыта, когда увижу вот это: …» — только то, что можно пощупать или открыть.',
+            'Допиши фразу: «Я пойму, что задача закрыта, когда увижу вот это: …» — только проверяемый результат, без общих слов.',
             'Поставь жёсткий потолок времени и ресурсов: «3 часа и 0 рублей» рождают совсем другой план, чем «как-нибудь сделаю».',
-            'Повесь образ «Готово» сверху списка — всё, что не ведёт к нему, пойдёт под нож.'
+            'Закрепи финиш и рамки сверху списка — всё, что не ведёт к ним, пойдёт под нож.'
           ]
         },
 
@@ -1817,15 +2498,15 @@
           title: 'Поиск слепой зоны',
           shortTitle: ['Поиск', 'слепой зоны'],
           ax: -320, ay: 360,
-          essence: 'Ступор почти никогда не про лень. Это сигнал, что внутри задачи спрятан неизвестный кусок: ты не знаешь КАК его делать или ЧТО выбрать.',
+          essence: 'Ступор почти никогда не про лень. У него две реальные причины: либо внутри спрятан туман незнания («не знаю КАК делать или ЧТО выбрать»), либо эмоциональный блок («знаю как, но страшно отказа, скучно или неприятно»).',
           symptom: 'Ты откладываешь вроде бы простую задачу третий день подряд, а вместо неё убираешь стол или отвечаешь на мелкие чаты.',
-          why: 'Неизвестность мозг читает как угрозу и автоматически уводит тебя в понятную рутину. Стоит ткнуть пальцем в конкретный вопрос — страх превращается в обычную справку.',
-          bad: 'Ругать себя: «Я тряпка, уже неделю не могу сесть за запуск рекламы».',
-          good: 'Поймать затык: «Я не сажусь, потому что не знаю, какой бюджет нужен на тест и где брать картинки. Значит первый шаг — 15 минут узнать это».',
+          why: 'Неизвестность мозг читает как угрозу и уводит тебя в понятную рутину, а эмоциональный блок вызывает бегство от дискомфорта. Как только ты честно назвал тип затыка, сразу ясно лекарство: туман лечится разведкой (B-01), а дискомфорт — 5-минутным входом (C-03) или пересмотром Замысла (S-01).',
+          bad: 'Ругать себя: «Я тряпка, уже неделю не могу сесть за запуск рекламы и обзвон клиентов».',
+          good: 'Разделить затык: «По рекламе — туман (не знаю бюджет на тест, значит 15 минут на разведку). По звонкам — страх отказа (значит 5-минутный вход: написать текст 1-го сообщения без звонка)».',
           steps: [
-            'Если задача вызывает отторжение — спроси: «Какой именно кусок здесь мне непонятен или пугает?».',
-            'Выпиши этот кусок в виде прямого вопроса («Как подключить оплату?» вместо «Настроить оплату»).',
-            'Отдели то, что ты уже умеешь, от 1–2 реальных слепых зон — они пойдут в разведку.'
+            'Если задача вызывает отторжение — спроси: «Я правда не знаю КАК это сделать, или знаю, но мне неприятно/страшно?»',
+            'Если это туман — сформулируй его прямым вопросом («Как подключить оплату?» вместо «Настроить оплату») и отправь в разведку.',
+            'Если это эмоциональный блок — не трать время на изучение теории: урежь старт до 5 минут (C-03) или проверь, нужно ли это вообще (S-01).'
           ]
         },
         {
@@ -1841,7 +2522,7 @@
           steps: [
             'Проведи по своему списку «Тест мусорки»: «Если я вообще не сделаю этот пункт, финиш реально сломается?».',
             'Всё с пометкой «было бы круто» перенеси в отдельный список «После первой версии» — психике так проще отпустить.',
-            'Оставляй в работе только то, без чего «Образ Готово» физически не сработает.'
+            'Оставляй в работе только то, без чего твой финиш физически не сработает.'
           ]
         },
         {
@@ -1864,8 +2545,8 @@
         // --- РАНГ C · МЕХАНИКА НАРЕЗКИ (4) ---
         {
           id: 'c1', rank: 'C', code: 'C-01',
-          title: 'Обратный ход (с конца)',
-          shortTitle: ['Обратный ход', '(с конца)'],
+          title: 'Обратный ход с конца',
+          shortTitle: ['Обратный ход', 'с конца'],
           ax: -430, ay: 180,
           essence: 'Не строй шаги от «сегодня вперёд» — так легко уйти в боковые тупики. Встань в точку «Готово» и отматывай назад: «Что должно быть готово за шаг до этого?».',
           symptom: 'Ты активно работаешь три дня, закрыл кучу задач, а к финалу почти не приблизился — копал красивую ветку в стороне.',
@@ -1880,12 +2561,12 @@
         },
         {
           id: 'c2', rank: 'C', code: 'C-02',
-          title: 'Ось нарезки (без дыр и дублей)',
-          shortTitle: ['Ось нарезки', '(без дыр и дублей)'],
+          title: 'Единая ось нарезки',
+          shortTitle: ['Единая ось', 'нарезки'],
           ax: -145, ay: 180,
-          essence: 'Дели задачу на одном уровне по ОДНОМУ правилу: либо по этапам времени, либо по частям продукта, либо по ролям — никогда не мешай оси в одну кучу.',
+          essence: 'Дели задачу на одном уровне по ОДНОМУ правилу — без дыр и дублей: либо по этапам времени, либо по частям продукта, либо по ролям. Ветки не должны пересекаться, а вместе обязаны давать 100% финиша.',
           symptom: 'В плане творится каша: рядом лежат «Дизайн», «Понедельник», «Позвонить Васе» и «Не забыть про налоги» — половина забыта, половина дублируется.',
-          why: 'Единая ось нарезки даёт полную картину без белых пятен: сразу видно, что куски не перекрывают друг друга и между ними нет провала.',
+          why: 'Единая ось нарезки (принцип MECE) даёт полную картину без белых пятен: сразу видно, что куски не перекрывают друг друга и между ними нет провала.',
           bad: 'Список запуска курса: «1. Записать уроки. 2. Реклама в пятницу. 3. Скидки. 4. Найти монтажёра. 5. Проверить звук».',
           good: 'Ось «Части продукта»: 1) Содержание (уроки, задания); 2) Техника (запись, монтаж, площадка); 3) Продажи (страница, реклама, оплата). Внутри каждой ветки — свои шаги.',
           steps: [
@@ -1896,34 +2577,34 @@
         },
         {
           id: 'c3', rank: 'C', code: 'C-03',
-          title: 'Калибровка куска и 1-й шаг',
-          shortTitle: ['Калибровка куска', 'и 1-й шаг'],
+          title: 'Размер куска и 1-й шаг',
+          shortTitle: ['Размер куска', 'и 1-й шаг'],
           ax: 145, ay: 180,
-          essence: 'Дроби задачу ровно до того размера, на который не страшно смотреть (обычно 15–90 минут), а самый первый шаг делай смехотворно лёгким (на 5 минут).',
-          symptom: 'Две крайности: либо куски по 2 недели («написать диплом») и вечный паралич, либо 120 микропунктов («открыть Word») и тошнота от бюрократии.',
-          why: 'Мозг легко переваривает блок на один присест с видимым мини-финишем. А 5-минутный вход ломает трение старта — дальше инерция тащит сама.',
-          bad: 'Пункт «Сделать ремонт в ванной» (слишком страшно) или 15 пунктов вида «Взять рулетку / померить левую стену / записать цифру».',
-          good: 'Блоки по 40–60 минут: «Снять замеры и накидать схему», «Собрать смету плитки». 1-й шаг на 5 минут: «Сфоткать ванную с 4 углов и скинуть в заметку».',
+          essence: 'Режь задачу на минимальное число кусков, которое снимает ступор (обычно 15–90 минут в одном режиме мозга), а самый первый шаг делай смехотворно лёгким (на 5 минут).',
+          symptom: 'Две крайности: либо куски по 2 недели («написать диплом») и паралич, либо 120 микропунктов, после которых сил на сборку обратно и переключения не остаётся.',
+          why: 'У лишнего дробления есть скрытая цена — налог на сборку (рекомпозицию): чем мельче ты порезал задачу, тем дороже склеивать стиль, контекст и стыки обратно. К тому же мозг теряет темп, когда в одном куске смешаны творчество, созвоны и тупая механика.',
+          bad: 'Пункт «Сделать ремонт в ванной» (страшно), 15 микропунктов про рулетку (бюрократия) или кусок «придумать концепцию + обзвонить 5 подрядчиков + заполнить смету».',
+          good: 'Однородные блоки по 40–60 минут: отдельно «Снять замеры и накидать схему» (мысль), отдельно пачкой «Обзвонить 3 мастеров» (коммуникация). 1-й шаг на 5 минут: «Сфоткать ванную с 4 углов».',
           steps: [
-            'Если от пункта хочется вздохнуть и отложить — режь его пополам, пока не появится мысль «о, это сделаю за один присест».',
-            'Если на написание плана уходит больше времени, чем на работу — укрупняй мелкую пыль обратно в 1 блок.',
-            'Для самого первого блока отдельно назначь 5-минутное действие-зажигалку.'
+            'Если от пункта хочется вздохнуть и отложить — режь его пополам, пока не появится мысль «о, сделаю за один присест».',
+            'Не дроби мельче, чем нужно: лишние куски создают налог на сборку. Однотипную рутину склеивай в один пакет (батчинг), а творчество держи отдельно от переписок.',
+            'Для самого первого блока отдельно назначь 5-минутное действие-зажигалку, ломающее трение старта.'
           ]
         },
         {
           id: 'c4', rank: 'C', code: 'C-04',
-          title: 'Стыки, Параллели и Горлышко',
-          shortTitle: ['Стыки, Параллели', 'и Горлышко'],
+          title: 'Стыки и горлышко',
+          shortTitle: ['Стыки', 'и горлышко'],
           ax: 430, ay: 180,
-          essence: 'Проекты редко ломаются внутри шага — они ломаются на стыках между ними. Отметь, что идёт строго по очереди, что параллельно, где узкое горлышко и в каком формате передаётся результат.',
-          symptom: 'Дизайнер нарисовал одно, верстальщик ждал другой формат, всё встало из-за одной неодобренной мелочи, а срок сгорел.',
-          why: 'Время всего проекта равно длине самой долгой зависимой цепочки (узкого горлышка). Чёткий стык («что на входе → что на выходе») убирает 80% переделок.',
-          bad: 'Делать всё по очереди, пока 3 независимые задачи простаивают, и передавать работу со словами «там в чате глянь».',
-          good: 'Текст и дизайн идут параллельно; стык оговорен заранее (текст в таблице до среды 15:00); всё внимание на главном горлышке — согласовании платежей.',
+          essence: 'Проекты редко ломаются внутри шага — они ломаются на стыках, ожиданиях и узком горлышке. Отметь, что идёт строго по очереди, что параллельно, где ты ждёшь чужой ответ и в каком формате передаётся результат.',
+          symptom: 'Дизайнер сдал не тот формат, всё встало из-за трёхдневного ожидания согласования, а 10 часов чистой работы превратились в срыв срока на неделю.',
+          why: 'Календарный срок равен не сумме часов работы, а длине самой долгой зависимой цепочки (узкого горлышка) вместе со всеми внешними ожиданиями. Чёткий формат стыка и временной буфер перед главным горлышком спасают проект от эффекта домино.',
+          bad: 'Посчитать «10 шагов по 1 часу = завтра готово», забыв про 2 дня модерации платежей, и передавать работу со словами «там в чате глянь».',
+          good: 'Текст и дизайн идут параллельно; стык оговорен заранее (текст в таблице до среды 15:00); заявка на оплату отправлена в первый час + заложен буфер 24 часа на главном горлышке.',
           steps: [
-            'Проведи стрелки: какой шаг физически не может начаться без предыдущего — найди самую длинную цепочку (горлышко).',
-            'Вынеси независимые шаги в параллель, чтобы не ждать впустую.',
-            'На каждом важном стыке подпиши формат передачи: файл, ссылка, таблица, список из 3 пунктов.'
+            'Проведи стрелки зависимостей и найди узкое горлышко — самую длинную цепочку с учётом внешних ожиданий (согласование, доставка, ответы людей).',
+            'Вынеси независимые шаги в параллель, а всё с долгим ожиданием запускай в самом начале.',
+            'На каждом важном стыке подпиши формат передачи (файл, ссылка, таблица) и заложи небольшой буфер времени перед финишем.'
           ]
         },
 
@@ -1978,26 +2659,26 @@
         },
         {
           id: 'b4', rank: 'B', code: 'B-04',
-          title: 'Нарезка рисков (Инверсия)',
-          shortTitle: ['Нарезка рисков', '(Инверсия)'],
+          title: 'Риски в начало',
+          shortTitle: ['Риски', 'в начало'],
           ax: 430, ay: 0,
-          essence: 'Спроси заранее: «Где эта цепочка с наибольшей вероятностью рванёт?» — и вытащи самый опасный кусок в самое начало, пока не потратил время впустую.',
-          symptom: 'Всё шло идеально 2 недели, а за день до финиша вылезла одна фатальная проблема, которая обнулила всю прошлую работу.',
-          why: 'Проверять самый страшный риск в конце — самое дорогое решение. Если «разминировать» его в первый день, либо быстро починишь, либо сэкономишь недели жизни.',
-          bad: 'Снять и смонтировать ролик на 30 часов работы, а перед публикацией узнать, что музыку и кадры блокирует авторское право.',
-          good: 'До старта выписать 3 главных способа провалить проект и в первый же час проверить самый фатальный (права, оплата, доступ, спрос).',
+          essence: 'Оцени обратимость шагов и примени Инверсию: спроси «Где эта цепочка с наибольшей вероятностью рванёт?» — и вытащи самый опасный необратимый риск в самое начало, пока не потратил время впустую.',
+          symptom: 'Либо всё шло идеально 2 недели, а за день до финиша вылезла фатальная проблема, либо ты часами перестраховываешься там, где ошибку можно откатить за минуту.',
+          why: 'Решения делятся на «двери в две стороны» (легко откатить: пост, черновик, тест — не трать время на долгий анализ) и «двери в одну сторону» (дорого откатить: контракт, права, архитектура, снос стен). Разминируя фатальный риск в первый день, ты либо быстро чинишь его, либо экономишь недели.',
+          bad: 'Смонтировать ролик на 30 часов работы, а перед публикацией узнать про бан по правам — или, наоборот, три дня согласовывать цвет кнопки, которую менять 2 минуты.',
+          good: 'Обратимые мелочи пропустить без анализа сразу в срез; по необратимым рискам выписать 3 способа провалиться и в первый же час проверить самый фатальный (права, оплата, доступ, спрос).',
           steps: [
-            'Примени Инверсию: запиши 3 причины, почему эта задача может гарантированно сорваться.',
-            'Найди, в каком именно блоке или стыке прячется главный риск.',
-            'Поставь проверку этого риска первой в очередь — до красивой и долгой работы.'
+            'Сначала проверь обратимость: если шаг легко откатить без потерь — не усложняй анализ, тестируй сразу.',
+            'Для дорогих и необратимых зон примени Инверсию: запиши 3 причины, почему задача может гарантированно сорваться.',
+            'Поставь проверку главного риска первой в очередь — до красивой и долгой работы.'
           ]
         },
 
         // --- РАНГ A · РЫЧАГИ: ЛЮДИ И ИИ (3) ---
         {
           id: 'a1', rank: 'A', code: 'A-01',
-          title: 'Нарезка под людей (Автономный блок)',
-          shortTitle: ['Нарезка под людей', '(Автономный блок)'],
+          title: 'Блок под человека',
+          shortTitle: ['Блок под', 'человека'],
           ax: -320, ay: -180,
           essence: 'Чтобы задача реально снялась с твоей головы, отдавай не «поручение на словах», а автономный блок: Зачем + Вход + Образ готового + Границы свободы + Срок.',
           symptom: 'Ты вроде делегировал задачу, но тебе пишут каждые 20 минут с уточнениями, а потом всё равно приходится переделывать самому.',
@@ -2012,8 +2693,8 @@
         },
         {
           id: 'a2', rank: 'A', code: 'A-02',
-          title: 'Нарезка под ИИ (Чистый контекст)',
-          shortTitle: ['Нарезка под ИИ', '(Чистый контекст)'],
+          title: 'Контекст под ИИ',
+          shortTitle: ['Контекст', 'под ИИ'],
           ax: 0, ay: -180,
           essence: 'ИИ ломается, когда в один запрос валят 5 задач сразу. Режь работу на атомарные шаги с чистым контекстом, точным форматом выхода и жёстким списком «чего НЕ делать».',
           symptom: 'Нейросеть выдаёт длинную воду, забывает половину условий, ломает старый код или придумывает отсебятину.',
@@ -2062,17 +2743,17 @@
         },
         {
           id: 's2', rank: 'S', code: 'S-02',
-          title: 'Живая пересборка на ходу',
-          shortTitle: ['Живая пересборка', 'на ходу'],
+          title: 'Живая пересборка',
+          shortTitle: ['Живая', 'пересборка'],
           ax: 185, ay: -360,
-          essence: 'План — не бетон, а карта местности. Как только первые шаги, разведка или срез приносят новые факты — спокойно перекраивай оставшиеся ветки без паники и чувства вины.',
+          essence: 'План — не бетон, а карта местности. В запутанных, творческих и новых задачах, где ответ нельзя предсказать заранее, декомпозируют не жёсткий график до финиша, а серию коротких экспериментов с пересборкой после каждого факта.',
           symptom: 'Жизнь пошла не по плану, и ты либо упрямо долбишь устаревший список («раз записал — надо доделать»), либо бросаешь всё в раздражении.',
-          why: 'В живой реальности 100% точность на старте невозможна. Настоящий контроль — не угадать будущее заранее, а быстро обновлять маршрут, оставаясь верным Замыслу.',
+          why: 'В сложных живых системах целое не равно сумме частей — «разрезав слона пополам, не получишь двух маленьких слонов». Настоящий контроль — не угадать будущее заранее, а быстро обновлять маршрут по сигналам реальности, оставаясь верным Замыслу.',
           bad: 'Продолжать пилить 5 запланированных функций, хотя уже после 1-й клиенты прямо сказали, что им нужна другая.',
-          good: 'Раз в цикл (день / неделю / после среза) за 5 минут сверять карту с фактами: 2 ветки вычеркнуть, 1 уточнить, главный вектор сохранить.',
+          good: 'В новой нише нарезать не план на полгода, а 3 коротких эксперимента на неделю и после каждого за 5 минут пересобирать карту по фактам.',
           steps: [
-            'Встрой короткую точку пересборки после каждого вертикального среза или разведки.',
-            'Задавай 3 вопроса: «Что сработало? Что реальность опровергла? Какой шаг теперь самый умный?».',
+            'Если задача творческая или рынок незнаком — режь не весь путь до финиша, а 2–3 ближайших эксперимента с точкой сверки.',
+            'После каждого вертикального среза или разведки задай 3 вопроса: «Что сработало? Что реальность опровергла? Какой шаг теперь самый умный?».',
             'Отпускай отмершие куски плана без жалости — это не провал, а точная настройка.'
           ]
         },
@@ -2080,20 +2761,20 @@
         // --- РАНГ S+ · КОРОНА (1) ---
         {
           id: 'sp', rank: 'SP', code: 'S+',
-          title: 'Рентген Задач (Свободная декомпозиция)',
-          shortTitle: ['Рентген Задач', 'Свободная декомпозиция'],
+          title: 'Рентген задач',
+          shortTitle: ['Рентген задач', 'Свободная декомпозиция'],
           ax: 0, ay: -545,
-          essence: 'Финальный собранный навык: ты смотришь на любой хаос и за 5 минут видишь его насквозь — где замысел, где лишнее, где слепая зона, какой срез запустить первым и кому/чему отдать каждый блок.',
+          essence: 'Финальный собранный навык: ты смотришь на любой хаос и видишь его насквозь — где замысел, где лишнее, где слепая зона, какой срез запустить первым и кому/чему отдать каждый блок.',
           symptom: 'Отсутствие этой сборки видно сразу: либо страх и ступор перед крупным делом, либо бурная суета без движения к настоящему результату.',
           why: 'Все 18 кирпичиков ниже сходятся в единый автоматический цикл: от выгрузки хаоса и чистки тумана — через точную механику нарезки, проверку рисков и рычаги людей/ИИ — к жёсткому Замыслу и гибкой карте.',
           bad: 'Пытаться «проглотить слона целиком» на силе воли или бесконечно рисовать идеальные планы, которые разваливаются в первый день.',
-          good: 'За 5 минут прогнать любой проект через рентген и через 10 минут уже делать первый лёгкий шаг, проверяя главный риск.',
+          good: 'Прогнать проект через рентген в спокойном темпе и сразу перейти к первому лёгкому шагу, проверяя главный риск.',
           steps: [
-            'Минута 1 (E): Выгрузи хаос на лист + запиши в 2 строках «Готово» и рамки (срок / ресурс).',
-            'Минута 2 (D): Спроси «Зачем?» (S-01), вычеркни лишнее и найди 1–2 слепые зоны.',
-            'Минута 3 (C): Отмотай 4–6 шагов с конца по одной оси, проверь стыки и узкое горлышко.',
-            'Минута 4 (B): Вытащи главный риск/разведку в начало и выдели первый живой вертикальный срез.',
-            'Минута 5 (A→S): Разложи куски (себе / людям / ИИ) с проверкой, назначь 5-минутный 1-й шаг и пересобирай карту по фактам.'
+            'Шаг 1 (E): Выгрузи хаос на лист + запиши в 2 строках финиш и рамки (срок / ресурс).',
+            'Шаг 2 (D): Спроси «Зачем?» (S-01), вычеркни лишнее и отличи туман незнания от эмоционального ступора.',
+            'Шаг 3 (C): Отмотай 4–6 шагов с конца по одной оси, не мельчи лишнего, проверь стыки, ожидания и буфер на горлышке.',
+            'Шаг 4 (B): Обратимое не переанализируй — сразу в живой срез, а главный необратимый риск/разведку вытащи в начало.',
+            'Шаг 5 (A→S): Разложи куски (себе / людям / ИИ) с проверкой, назначь лёгкий 1-й шаг и пересобирай карту по фактам.'
           ]
         }
       ];
@@ -2226,7 +2907,9 @@
         cam.targetX = tx;
         cam.targetY = ty;
         cam.targetZoom = safeZoom;
-        cam.smoothTime = customSmoothTime || Math.min(0.46, Math.max(0.30, 0.29 + screenDist / 2400 + zoomDelta * 0.18));
+        cam.smoothTime = (typeof customSmoothTime === 'number' && customSmoothTime > 0)
+          ? customSmoothTime
+          : Math.min(0.46, Math.max(0.30, 0.29 + screenDist / 2400 + zoomDelta * 0.18));
         cam.animating = true;
       }
 
@@ -2562,6 +3245,571 @@
         startTime: 0
       };
 
+      /* -----------------------------------------------------------------------
+         4.5. РЕЖИМ ДИАГНОСТИКИ «⚡ ЗАСТРЯЛ» И «✦ РЕНТГЕН ЗАДАЧИ»
+         ----------------------------------------------------------------------- */
+      const DIAGNOSIS_CASES = [
+        {
+          id: 'overwhelm',
+          title: 'Голова кипит, не могу начать',
+          sub: 'Тревога, прострация, рука тянется в телефон или мелкую рутину',
+          route: ['e1', 'd1', 'c3'],
+          recipe: 'Освободи оперативку сырым списком на лист (E-01), отдели туман незнания от эмоционального страха (D-01) и запусти 5-минутный шаг-зажигалку (C-03).',
+          xrayStep: 0
+        },
+        {
+          id: 'sprawl',
+          title: 'План огромный, всё расползается',
+          sub: '40 пунктов, перфекционизм и бесконечное «а ещё хорошо бы…»',
+          route: ['e2', 'd2', 's1'],
+          recipe: 'Зафиксируй проверяемый финиш и потолок ресурсов (E-02), поднимись к Замыслу «зачем это нужно» (S-01) и безжалостно вычеркни лишнее (D-02).',
+          xrayStep: 1
+        },
+        {
+          id: 'busy_zero',
+          title: 'Много делаю, а итога ноль',
+          sub: 'Галочки закрываются, но главная цель не сдвинулась с места',
+          route: ['c1', 'b2', 'b3'],
+          recipe: 'Отмотай обязательные опоры с конца (C-01), вынеси в начало дня 1–2 самых весомых рычага (B-03) и собери минимальный рабочий срез целиком (B-02).',
+          xrayStep: 3
+        },
+        {
+          id: 'deadlines',
+          title: 'Всё ломается на стыках, сроки горят',
+          sub: 'Долгие ожидания чужих ответов, переделки и фатальные сюрпризы в конце',
+          route: ['c4', 'b4', 'a3'],
+          recipe: 'Найди узкое горлышко с календарным ожиданием и буфером (C-04), вытащи главный необратимый риск в начало (B-04) и вшей короткую приёмку (A-03).',
+          xrayStep: 2
+        },
+        {
+          id: 'people',
+          title: 'Делегировал — а всё вернулось ко мне',
+          sub: 'Исполнитель переспрашивает каждые 20 минут или приносит не то',
+          route: ['d3', 'c4', 'a1', 'a3'],
+          recipe: 'Сформулируй задачу физическим глаголом (D-03), оговори формат стыка (C-04), отдай автономный блок с границами свободы (A-01) и точкой проверки (A-03).',
+          xrayStep: 4
+        },
+        {
+          id: 'ai_slop',
+          title: 'ИИ выдаёт воду и ломает контекст',
+          sub: 'Нейросеть забывает условия, спорит и портит готовый результат',
+          route: ['c2', 'c3', 'a2', 'a3'],
+          recipe: 'Раздели ветки по одной оси (C-02), урежь задачу до атомарного куска (C-03), дай чистый контекст с запретами «чего НЕ делать» (A-02) и проверь отдельным шагом (A-03).',
+          xrayStep: 4
+        },
+        {
+          id: 'plan_broken',
+          title: 'Жизнь сломала план, всё впустую',
+          sub: 'Вводные поменялись, руки опускаются, старый график устарел',
+          route: ['b1', 's2', 's1'],
+          recipe: 'Возьми 45 минут живой разведки фактов (B-01), сохрани главный Замысел (S-01) и пересобери путь как серию коротких экспериментов без вины (S-02).',
+          xrayStep: 3
+        }
+      ];
+
+      const diagnosisState = {
+        active: false,
+        caseItem: null,
+        nodeIds: new Set(),
+        stepIndexMap: new Map(),
+        edgeIds: new Set(),
+        bridgePairs: []
+      };
+
+      const XRAY_STORAGE_KEY = 'decomp_map_xray_v1';
+      const XRAY_STEPS_META = [
+        {
+          rank: 'E',
+          tag: 'ШАГ 1 · РАНГ E · ОПОРА',
+          color: '#94a3b8',
+          hint: 'Выгрузи шум из головы и поставь жёсткий финиш с потолком времени/бюджета.',
+          nodes: ['e1', 'e2']
+        },
+        {
+          rank: 'D',
+          tag: 'ШАГ 2 · РАНГ D + S · ЗАМЫСЕЛ И ТУМАН',
+          color: '#10b981',
+          hint: 'Проверь, зачем это вообще нужно, отрежь лишнее и честно назови главный затык.',
+          nodes: ['d1', 'd2', 'd3', 's1']
+        },
+        {
+          rank: 'C',
+          tag: 'ШАГ 3 · РАНГ C · МЕХАНИКА НАРЕЗКИ',
+          color: '#00d8ff',
+          hint: 'Отмотай 3–5 опорных блоков по одной оси, отметь ожидания и назначь 5-минутный старт.',
+          nodes: ['c1', 'c2', 'c3', 'c4']
+        },
+        {
+          rank: 'B',
+          tag: 'ШАГ 4 · РАНГ B · РЕАЛЬНОСТЬ И РИСК',
+          color: '#3b82f6',
+          hint: 'Оцени обратимость, выдели первый живой срез и вытащи фатальный риск в начало.',
+          nodes: ['b1', 'b2', 'b3', 'b4']
+        },
+        {
+          rank: 'SP',
+          tag: 'ШАГ 5 · РАНГ A → S+ · РЫЧАГИ И СБОРКА',
+          color: '#fde047',
+          hint: 'Разложи куски между собой, людьми и ИИ, вшей проверку и забери готовый план.',
+          nodes: ['a1', 'a2', 'a3', 's2', 'sp']
+        }
+      ];
+
+      function createEmptyXrayData() {
+        return {
+          title: '',
+          chaos: '',
+          finish: '',
+          intent: '',
+          cut: '',
+          blockerType: 'fog',
+          blocker: '',
+          steps: '',
+          bottleneck: '',
+          firstStep: '',
+          reversibility: 'two_way',
+          slice: '',
+          risk: '',
+          leverage: '',
+          check: ''
+        };
+      }
+
+      const XRAY_DEMO_DATA = {
+        title: 'Запустить страницу услуги и получить первые 3 заявки',
+        chaos: 'Нужны текст, цена, примеры работ, куда вести заявки, домен, обложка, стыдно звать людей, непонятно как принимать оплату',
+        finish: 'К пятнице 18:00: 1 страница с оффером, ценой, 3 кейсами и формой в Telegram. Бюджет 0 ₽, лимит 5 часов.',
+        intent: 'Проверить живой спрос и получить 3 реальных диалога с клиентами, а не «идеальный дизайн».',
+        cut: 'Брендбук, логотип, блог, CRM, сложную воронку и Telegram-бота — всё после первых 3 оплат.',
+        blockerType: 'fog',
+        blocker: 'Как за 15 минут подключить форму заявки напрямую в мой Telegram без платных сервисов?',
+        steps: '1. Выписать оффер, цену и 3 кейса в 1 документ\n2. Собрать 1-экранную страницу и подключить форму\n3. Проверить открытие на телефоне и отправку заявки\n4. Опубликовать пост и написать 10 тёплым контактам',
+        bottleneck: 'Ожидание отзыва/разрешения на публикацию кейса от прошлого клиента (заложить буфер 24 часа, запросить в 1-й час).',
+        firstStep: 'Открыть заметку и за 5 минут накидать 3 буллита: кому помогаю, какой итог и сколько стоит.',
+        reversibility: 'two_way',
+        slice: '1 экран с текстом, ценой и кнопкой «Написать в Telegram» — работает уже сегодня вечером без формы.',
+        risk: 'Никто не поймёт, за что платить — разведка на 30 мин: показать черновик оффера 3 знакомым и спросить, что непонятно.',
+        leverage: 'Себе: оффер, созвоны, публикация. ИИ (A-02): вычистить воду в 3 абзацах и проверить слабые места текста.',
+        check: 'Тест за 2 мин: открыть ссылку с телефона, нажать кнопку, убедиться что сообщение дошло. Пересборка в среду после первых откликов.'
+      };
+
+      const xrayState = {
+        open: false,
+        step: 0,
+        highlightNodeIds: new Set(),
+        data: createEmptyXrayData(),
+        resetArmed: false,
+        resetTimer: null
+      };
+
+      try {
+        const savedXray = window.localStorage.getItem(XRAY_STORAGE_KEY);
+        if (savedXray) {
+          xrayState.data = Object.assign(createEmptyXrayData(), JSON.parse(savedXray));
+        }
+      } catch (_) {}
+
+      function saveXrayData() {
+        try {
+          window.localStorage.setItem(XRAY_STORAGE_KEY, JSON.stringify(xrayState.data));
+        } catch (_) {}
+      }
+
+      const diagBannerEl = document.getElementById('diagBanner');
+      const diagTitleEl = document.getElementById('diagTitle');
+      const diagRecipeEl = document.getElementById('diagRecipe');
+      const diagStepsRowEl = document.getElementById('diagStepsRow');
+      const stuckModalEl = document.getElementById('stuckModal');
+      const stuckListEl = document.getElementById('stuckList');
+      const xrayModalEl = document.getElementById('xrayModal');
+      const xrayBodyEl = document.getElementById('xrayBody');
+      const btnOpenStuckEl = document.getElementById('btnOpenStuck');
+      const btnOpenXrayEl = document.getElementById('btnOpenXray');
+      const cardXrayCtaEl = document.getElementById('cardXrayCta');
+
+      function clearDiagnosis(silent) {
+        if (!diagnosisState.active) return;
+        diagnosisState.active = false;
+        diagnosisState.caseItem = null;
+        diagnosisState.nodeIds.clear();
+        diagnosisState.stepIndexMap.clear();
+        diagnosisState.edgeIds.clear();
+        diagnosisState.bridgePairs = [];
+        diagBannerEl.classList.add('hidden');
+        btnOpenStuckEl.classList.remove('active');
+        if (!silent) {
+          triggerFocusWave(selectedId, crownTrace.active);
+        }
+      }
+
+      function renderDiagnosisBanner() {
+        if (!diagnosisState.active || !diagnosisState.caseItem) return;
+        const item = diagnosisState.caseItem;
+        diagTitleEl.textContent = `⚡ ${item.title}`;
+        diagRecipeEl.textContent = item.recipe;
+        diagStepsRowEl.innerHTML = '';
+
+        item.route.forEach((id, idx) => {
+          const n = nodeMap.get(id);
+          if (!n) return;
+          if (idx > 0) {
+            const arr = document.createElement('span');
+            arr.className = 'diag-arrow';
+            arr.textContent = '→';
+            diagStepsRowEl.appendChild(arr);
+          }
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'diag-step-chip' + (selectedId === id ? ' chip-current' : '');
+          chip.innerHTML = `<span class="diag-step-num">${idx + 1}</span><span>${n.code} · ${n.shortTitle[0]}</span>`;
+          chip.addEventListener('click', () => {
+            haptic('select');
+            n.visFlare = Math.max(n.visFlare, 0.90);
+            focusNode(id, true);
+          });
+          diagStepsRowEl.appendChild(chip);
+        });
+      }
+
+      function activateDiagnosis(caseId) {
+        const item = DIAGNOSIS_CASES.find(c => c.id === caseId);
+        if (!item) return;
+
+        if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+        if (xrayState.open) closeXrayModal(true);
+        if (floatWin.open) closeFloatingCard(true);
+        if (crownTrace.active) disableCrownTrace();
+        legendModal.classList.add('hidden');
+        stuckModalEl.classList.add('hidden');
+
+        rankFilter = 'ALL';
+        updateRankPills();
+        selectedId = null;
+
+        diagnosisState.active = true;
+        diagnosisState.caseItem = item;
+        diagnosisState.nodeIds = new Set(item.route);
+        diagnosisState.stepIndexMap = new Map();
+        item.route.forEach((id, idx) => diagnosisState.stepIndexMap.set(id, idx + 1));
+
+        diagnosisState.edgeIds = new Set();
+        diagnosisState.bridgePairs = [];
+        for (let i = 0; i < edgeList.length; i++) {
+          const e = edgeList[i];
+          if (diagnosisState.nodeIds.has(e.from) && diagnosisState.nodeIds.has(e.to)) {
+            diagnosisState.edgeIds.add(e.id);
+          }
+        }
+        for (let k = 0; k < item.route.length - 1; k++) {
+          const u = item.route[k];
+          const v = item.route[k + 1];
+          const hasDirect = edgeList.some(e => (e.from === u && e.to === v) || (e.from === v && e.to === u));
+          if (!hasDirect) {
+            diagnosisState.bridgePairs.push({ from: u, to: v, stepIdx: k });
+          }
+        }
+
+        btnOpenStuckEl.classList.add('active');
+        diagBannerEl.classList.remove('hidden');
+        renderDiagnosisBanner();
+
+        const routeNodes = item.route.map(id => nodeMap.get(id)).filter(Boolean);
+        const now = visualClock;
+        for (let i = 0; i < nodeList.length; i++) {
+          const n = nodeList[i];
+          const stepNo = diagnosisState.stepIndexMap.get(n.id);
+          if (stepNo) {
+            n.visWakeAt = now + (stepNo - 1) * 0.085;
+            n.visFlarePending = true;
+          } else {
+            n.visWakeAt = now;
+            n.visFlarePending = false;
+          }
+        }
+        for (let i = 0; i < edgeList.length; i++) {
+          const e = edgeList[i];
+          if (diagnosisState.edgeIds.has(e.id)) {
+            e.visWakeAt = now + 0.06;
+            e.visWaveStart = now + 0.08;
+            e.visWaveDir = 1;
+          } else {
+            e.visWakeAt = now;
+          }
+        }
+
+        sfx.routeChime(routeNodes);
+        const topInset = vw < 640 ? 195 : 170;
+        fitNodesToScreen(routeNodes, false, { topInset: topInset });
+        syncTelegramBackButton();
+      }
+
+      function copyTextToClipboard(text) {
+        let copied = false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {}
+        if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            navigator.clipboard.writeText(text).catch(() => {});
+            copied = true;
+          } catch (_) {}
+        }
+        return copied;
+      }
+
+      function buildXrayPlanText() {
+        const d = xrayState.data;
+        const lines = [];
+        lines.push(`✦ РЕНТГЕН ЗАДАЧИ: ${(d.title || 'Без названия').trim()}`);
+        lines.push('');
+        if (d.finish.trim()) lines.push(`🎯 Финиш и рамки (E-02):\n${d.finish.trim()}`);
+        if (d.intent.trim()) lines.push(`🧭 Замысел — зачем это (S-01):\n${d.intent.trim()}`);
+        if (d.cut.trim()) lines.push(`✂️ Вычеркнуто до v1 (D-02):\n${d.cut.trim()}`);
+        if (d.blocker.trim()) {
+          const bTag = d.blockerType === 'emotion' ? 'эмоциональный блок → 5-мин вход' : 'туман незнания → разведка';
+          lines.push(`🔍 Главный затык (D-01, ${bTag}):\n${d.blocker.trim()}`);
+        }
+        if (d.steps.trim()) lines.push(`🪜 Опорные блоки (C-01/C-02):\n${d.steps.trim()}`);
+        if (d.bottleneck.trim()) lines.push(`⏳ Горлышко и буфер (C-04):\n${d.bottleneck.trim()}`);
+        if (d.slice.trim()) lines.push(`⚡ Первый живой срез (B-02):\n${d.slice.trim()}`);
+        if (d.risk.trim()) {
+          const rTag = d.reversibility === 'one_way' ? 'необратимо — разминировать первым' : 'обратимо — тестировать сразу';
+          lines.push(`🛡 Главный риск (B-04, ${rTag}):\n${d.risk.trim()}`);
+        }
+        if (d.leverage.trim()) lines.push(`🤝 Рычаги: себе / людям / ИИ (A-01/A-02):\n${d.leverage.trim()}`);
+        if (d.check.trim()) lines.push(`✅ Проверка и пересборка (A-03/S-02):\n${d.check.trim()}`);
+        if (d.firstStep.trim()) lines.push(`🚀 1-Й ШАГ НА 5 МИНУТ ПРЯМО СЕЙЧАС (C-03):\n${d.firstStep.trim()}`);
+        if (lines.length <= 2) {
+          lines.push('Заполни хотя бы 2–3 поля на шагах 1–5 — здесь сразу соберётся чистый план действий.');
+        }
+        return lines.join('\n\n');
+      }
+
+      function updateXrayTabsUI() {
+        const d = xrayState.data;
+        const filled = [
+          Boolean(d.title.trim() || d.chaos.trim() || d.finish.trim()),
+          Boolean(d.intent.trim() || d.cut.trim() || d.blocker.trim()),
+          Boolean(d.steps.trim() || d.bottleneck.trim() || d.firstStep.trim()),
+          Boolean(d.slice.trim() || d.risk.trim()),
+          Boolean(d.leverage.trim() || d.check.trim())
+        ];
+        document.querySelectorAll('#xrayTabs .xray-tab').forEach((tab, idx) => {
+          tab.classList.toggle('tab-active', idx === xrayState.step);
+          tab.classList.toggle('tab-filled', filled[idx]);
+        });
+        const btnPrev = document.getElementById('btnXrayPrev');
+        const btnNext = document.getElementById('btnXrayNext');
+        btnPrev.style.opacity = xrayState.step === 0 ? '0.45' : '1';
+        btnNext.textContent = xrayState.step === 4 ? '📋 Скопировать план' : 'Дальше →';
+      }
+
+      function focusXrayFloorOnCrystal(stepIdx, playSound) {
+        const meta = XRAY_STEPS_META[stepIdx] || XRAY_STEPS_META[0];
+        xrayState.highlightNodeIds = new Set(meta.nodes);
+        const floorNodes = meta.nodes.map(id => nodeMap.get(id)).filter(Boolean);
+        const now = visualClock;
+        for (let i = 0; i < nodeList.length; i++) {
+          const n = nodeList[i];
+          if (xrayState.highlightNodeIds.has(n.id)) {
+            n.visWakeAt = now;
+            n.visFlare = Math.max(n.visFlare, 0.72);
+          }
+        }
+        if (playSound) sfx.routeChime(floorNodes);
+        const rightInset = vw >= 900 ? 454 : 0;
+        fitNodesToScreen(floorNodes, false, { rightInset: rightInset });
+      }
+
+      function renderXrayStep(playSound) {
+        const step = xrayState.step;
+        const meta = XRAY_STEPS_META[step];
+        const d = xrayState.data;
+        updateXrayTabsUI();
+        focusXrayFloorOnCrystal(step, playSound);
+
+        const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        let html = `
+          <div class="xray-floor-banner" style="border-color:${meta.color}66;">
+            <span class="xray-floor-tag" style="color:${meta.color};">${meta.tag}</span>
+            <span>${meta.hint}</span>
+          </div>
+        `;
+
+        if (step === 0) {
+          html += `
+            <div class="xray-field">
+              <label class="xray-label" for="xrTitle"><span>Название задачи</span><span class="xray-code-tag">E</span></label>
+              <input id="xrTitle" data-xr="title" class="xray-input" type="text" placeholder="Например: Запустить страницу услуги / Сделать ремонт в ванной" value="${esc(d.title)}" />
+            </div>
+            <div class="xray-field">
+              <label class="xray-label" for="xrChaos"><span>Выгрузка хаоса (всё, что давит в голове)</span><span class="xray-code-tag">E-01</span></label>
+              <textarea id="xrChaos" data-xr="chaos" class="xray-textarea" rows="3" placeholder="Вывали сырым списком без порядка и красивостей…">${esc(d.chaos)}</textarea>
+            </div>
+            <div class="xray-field">
+              <label class="xray-label" for="xrFinish"><span>Финиш «Готово» и жёсткие рамки (срок / бюджет)</span><span class="xray-code-tag">E-02</span></label>
+              <textarea id="xrFinish" data-xr="finish" class="xray-textarea" rows="3" placeholder="Я пойму, что готово, когда увижу… Потолок времени и денег: …">${esc(d.finish)}</textarea>
+            </div>
+          `;
+        } else if (step === 1) {
+          const tipText = d.blockerType === 'emotion'
+            ? 'Эмоциональный блок не лечится чтением теории — на следующем шаге урежь 1-й шаг до смехотворных 5 минут (C-03) или проверь Замысел (S-01).'
+            : 'Туман незнания снимается короткой разведкой (B-01): сформулируй затык как 1 прямой вопрос и выдели на ответ 30–60 минут.';
+          html += `
+            <div class="xray-field">
+              <label class="xray-label" for="xrIntent"><span>Замысел: какой эффект нужен в реальности?</span><span class="xray-code-tag">S-01</span></label>
+              <textarea id="xrIntent" data-xr="intent" class="xray-textarea" rows="2" placeholder="Зачем это вообще нужно? Можно ли прийти к эффекту короче?">${esc(d.intent)}</textarea>
+            </div>
+            <div class="xray-field">
+              <label class="xray-label" for="xrCut"><span>Отсечь лишнее (перенести в «После первой версии»)</span><span class="xray-code-tag">D-02</span></label>
+              <textarea id="xrCut" data-xr="cut" class="xray-textarea" rows="2" placeholder="Что можно НЕ делать сейчас, и финиш не сломается?">${esc(d.cut)}</textarea>
+            </div>
+            <div class="xray-field">
+              <label class="xray-label"><span>Природа главного затыка</span><span class="xray-code-tag">D-01</span></label>
+              <div class="xray-choices">
+                <button type="button" class="xray-choice ${d.blockerType !== 'emotion' ? 'choice-on' : ''}" data-xr-choice="blockerType:fog">
+                  <strong>🔍 Туман незнания</strong>Не знаю КАК делать или ЧТО выбрать
+                </button>
+                <button type="button" class="xray-choice ${d.blockerType === 'emotion' ? 'choice-on' : ''}" data-xr-choice="blockerType:emotion">
+                  <strong>🧊 Эмоциональный блок</strong>Знаю как, но страшно / неприятно
+                </button>
+              </div>
+              <div class="xray-tip">${tipText}</div>
+            </div>
+            <div class="xray-field">
+              <label class="xray-label" for="xrBlocker"><span>Сформулируй затык прямо</span><span class="xray-code-tag">D-01</span></label>
+              <input id="xrBlocker" data-xr="blocker" class="xray-input" type="text" placeholder="Например: Как принять оплату? / Боюсь отказа при первом звонке" value="${esc(d.blocker)}" />
+            </div>
+          `;
+        } else if (step === 2) {
+          html += `
+            <div class="xray-field">
+              <label class="xray-label" for="xrSteps"><span>3–5 опорных блоков с конца по одной оси (глаголами)</span><span class="xray-code-tag">C-01 / C-02 / D-03</span></label>
+              <textarea id="xrSteps" data-xr="steps" class="xray-textarea" rows="4" placeholder="1. Написать…&#10;2. Собрать…&#10;3. Проверить…">${esc(d.steps)}</textarea>
+            </div>
+            <div class="xray-field">
+              <label class="xray-label" for="xrBottleneck"><span>Узкое горлышко, чужие ожидания и буфер</span><span class="xray-code-tag">C-04</span></label>
+              <textarea id="xrBottleneck" data-xr="bottleneck" class="xray-textarea" rows="2" placeholder="Где придётся ждать ответа/согласования и какой буфер заложить?">${esc(d.bottleneck)}</textarea>
+            </div>
+            <div class="xray-field">
+              <label class="xray-label" for="xrFirstStep"><span>1-й шаг на 5 минут прямо сейчас (действие руками)</span><span class="xray-code-tag">C-03</span></label>
+              <input id="xrFirstStep" data-xr="firstStep" class="xray-input" type="text" placeholder="Смехотворно лёгкий вход, который ломает трение старта" value="${esc(d.firstStep)}" />
+            </div>
+          `;
+        } else if (step === 3) {
+          const revTip = d.reversibility === 'one_way'
+            ? 'Дверь в одну сторону: вытащи проверку главного риска в самый первый час до основной работы (B-04).'
+            : 'Дверь в две стороны: не трать часы на долгий анализ — быстрее проверить живым вертикальным срезом (B-02).';
+          html += `
+            <div class="xray-field">
+              <label class="xray-label"><span>Цена ошибки (обратимость решения)</span><span class="xray-code-tag">B-04</span></label>
+              <div class="xray-choices">
+                <button type="button" class="xray-choice ${d.reversibility !== 'one_way' ? 'choice-on' : ''}" data-xr-choice="reversibility:two_way">
+                  <strong>🚪 Дверь в 2 стороны</strong>Легко откатить → тестирую сразу
+                </button>
+                <button type="button" class="xray-choice ${d.reversibility === 'one_way' ? 'choice-on' : ''}" data-xr-choice="reversibility:one_way">
+                  <strong>🔒 Дверь в 1 сторону</strong>Дорого откатить → риск в начало
+                </button>
+              </div>
+              <div class="xray-tip">${revTip}</div>
+            </div>
+            <div class="xray-field">
+              <label class="xray-label" for="xrSlice"><span>Первый живой вертикальный срез</span><span class="xray-code-tag">B-02</span></label>
+              <textarea id="xrSlice" data-xr="slice" class="xray-textarea" rows="3" placeholder="Самая маленькая версия, которая уже работает от начала до конца…">${esc(d.slice)}</textarea>
+            </div>
+            <div class="xray-field">
+              <label class="xray-label" for="xrRisk"><span>Главный риск (Инверсия) и быстрая разведка</span><span class="xray-code-tag">B-04 / B-01</span></label>
+              <textarea id="xrRisk" data-xr="risk" class="xray-textarea" rows="3" placeholder="Где цепочка может рвануть? Как проверить это за 30–60 минут до старта?">${esc(d.risk)}</textarea>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="xray-field">
+              <label class="xray-label" for="xrLeverage"><span>Рычаги: себе / человеку / ИИ</span><span class="xray-code-tag">A-01 / A-02</span></label>
+              <textarea id="xrLeverage" data-xr="leverage" class="xray-textarea" rows="2" placeholder="Что делаю сам, что отдаю человеку (вход+готово), что отдаю ИИ (1 чистый шаг)…">${esc(d.leverage)}</textarea>
+            </div>
+            <div class="xray-field">
+              <label class="xray-label" for="xrCheck"><span>Встроенная проверка и точка пересборки</span><span class="xray-code-tag">A-03 / S-02</span></label>
+              <textarea id="xrCheck" data-xr="check" class="xray-textarea" rows="2" placeholder="Как за 2 мин проверить результат? Когда сверяю карту с фактами?">${esc(d.check)}</textarea>
+            </div>
+            <div class="xray-preview-box">
+              <div class="sec-label" style="color:#34d399;margin-bottom:0;">Готовый план (можно сразу скопировать)</div>
+              <pre id="xrayPreview" class="xray-preview-text"></pre>
+            </div>
+          `;
+        }
+
+        xrayBodyEl.innerHTML = html;
+        xrayBodyEl.scrollTop = 0;
+
+        const previewEl = document.getElementById('xrayPreview');
+        if (previewEl) previewEl.textContent = buildXrayPlanText();
+
+        xrayBodyEl.querySelectorAll('[data-xr]').forEach(el => {
+          el.addEventListener('input', () => {
+            xrayState.data[el.dataset.xr] = el.value;
+            saveXrayData();
+            updateXrayTabsUI();
+            const pv = document.getElementById('xrayPreview');
+            if (pv) pv.textContent = buildXrayPlanText();
+          });
+        });
+
+        xrayBodyEl.querySelectorAll('[data-xr-choice]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const parts = btn.dataset.xrChoice.split(':');
+            xrayState.data[parts[0]] = parts[1];
+            saveXrayData();
+            sfx.uiClick(1.04);
+            renderXrayStep(false);
+          });
+        });
+      }
+
+      function openXrayModal(initialStep) {
+        if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+        if (floatWin.open) closeFloatingCard(true);
+        if (crownTrace.active) disableCrownTrace();
+        clearDiagnosis(true);
+        legendModal.classList.add('hidden');
+        stuckModalEl.classList.add('hidden');
+
+        rankFilter = 'ALL';
+        updateRankPills();
+        if (typeof initialStep === 'number' && initialStep >= 0 && initialStep <= 4) {
+          xrayState.step = initialStep;
+        }
+        xrayState.open = true;
+        btnOpenXrayEl.classList.add('active');
+        xrayModalEl.classList.remove('hidden');
+        renderXrayStep(true);
+        syncTelegramBackButton();
+      }
+
+      function closeXrayModal(silent) {
+        if (!xrayState.open) return;
+        xrayState.open = false;
+        xrayState.highlightNodeIds.clear();
+        xrayModalEl.classList.add('hidden');
+        btnOpenXrayEl.classList.remove('active');
+        if (!silent) {
+          sfx.close();
+          fitGraphToScreen(false);
+        }
+        syncTelegramBackButton();
+      }
+
       const pointerState = {
         draggingNode: null,
         dragSoundPlayed: false,
@@ -2794,10 +4042,513 @@
         }
       }
 
+      /* -----------------------------------------------------------------------
+         5.8. РЕЖИМ «КРИСТАЛЬНЫЙ ДЖАЗ» (Динамичный Cool / Modal Jazz Engine)
+         ----------------------------------------------------------------------- */
+      const DEFAULT_HUD_SUB = 'От хаоса к ясным шагам · E → S+';
+      const hudSubTextEl = document.getElementById('hudSubText');
+      const btnToggleJazzEl = document.getElementById('btnToggleJazz');
+      const btnToggleSoundEl = document.getElementById('btnToggleSound');
+      const iconSoundOnEl = document.getElementById('iconSoundOn');
+      const iconSoundOffEl = document.getElementById('iconSoundOff');
+
+      function syncSoundIcon() {
+        const isOff = sfx.isMuted();
+        iconSoundOnEl.classList.toggle('hidden', isOff);
+        iconSoundOffEl.classList.toggle('hidden', !isOff);
+        btnToggleSoundEl.classList.toggle('hud-btn-sound-off', isOff);
+        btnToggleSoundEl.title = isOff ? 'Звук выключен (нажми, чтобы включить)' : 'Звук включён (нажми, чтобы выключить)';
+      }
+
+      const jazzEngine = (function () {
+        const LOOKAHEAD_SEC = 0.14;
+        const TICK_MS = 36;
+
+        // 5 функциональных джазовых гармоний на 19 узлах кристалла (бас, все ступени, цветные 7/9/11/maj7/6)
+        const chord = (bass, t, col) => ({ bass: bass.split(' '), t: t.split(' '), col: col.split(' ') });
+        const CHORDS = {
+          Am9:    chord('e1 d3', 'c1 c3 c4 b1 b2 b3 a1 a2 s1',    'c1 c3 b1 b3 a1'),
+          Em11:   chord('d3 e2', 'c1 c2 c3 b1 b2 b3 b4 a1 a3',    'c2 b1 b4 a3'),
+          D9sus4: chord('d2 e1', 'c1 c4 b1 b2 b3 b4 a2 a3 s1',    'c1 c4 b2 b3 a2 s1'),
+          Cmaj9:  chord('d1 c1', 'd3 c3 c4 b1 b2 b3 b4 a1 a3 s2', 'c3 b1 b4 a1 a3'),
+          'G6/9': chord('c1 e2', 'd2 d3 c2 c3 b1 b2 b3 b4 a1 s2', 'd3 c2 b2 b4')
+        };
+
+        // 16-тактовая форма A (0–3) · A' (4–7) · B (8–11) · A" (12–15)
+        const FORM = (
+          'Am9 Em11 D9sus4 G6/9 ' +
+          'Am9 Cmaj9 D9sus4 Em11 ' +
+          'Cmaj9 G6/9 D9sus4 Am9 ' +
+          'Am9 D9sus4 Em11 Am9'
+        ).split(' ');
+
+        // Только 3 динамичные, грувовые сцены (94–104 BPM; '+' = мягкое джазовое двузвучие comping)
+        const SCENES = [
+          {
+            name: 'Cool Swing', bpm: 94, sw: 0.60, zBias: 0.00,
+            cells: [
+              ['0B+ 1.5m 2m 3.5A+', '0.5g 1m 1.67g 2.5m'],
+              ['0B+ 1m 1.5m 2.5A+', '0.5g 1.5m 2.67g 3m 3.5B'],
+              ['0B+ 1.33g 1.67g 2A+', '0.5m 1.5m 2.5g 3A'],
+              ['0B 0.5g 1.5m 2.5A+', '1m 1.5g 2.5m 3.5B']
+            ]
+          },
+          {
+            name: 'Silk Flow', bpm: 104, sw: 0.58, zBias: -0.02,
+            cells: [
+              ['0B+ 0.5g 1m 1.5m 2m 2.5g 3.5A+', '0.5m 1m 1.67g 2m 3m'],
+              ['0B 1.33g 1.67g 2m 2.5m 3.5A', '0.5g 1m 1.5g 2.5m 3.5B'],
+              ['0B+ 1m 2g 2.5m 3.5A+', '0.5m 1.5m 2.33g 2.67g 3A'],
+              ['0B+ 0.5g 1.5m 2.5g 3A+', '1m 1.5m 2.5m 3.5B']
+            ]
+          },
+          {
+            name: 'Crystal Bounce', bpm: 98, sw: 0.59, zBias: 0.01,
+            cells: [
+              ['0B+ 1.5A+ 2.5g 3m', '0.5m 1.5m 2.67g 3A+'],
+              ['0B+ 0.67g 1m 2.5A+', '0.5g 1.5m 2.5B 3.5m'],
+              ['0B 1.5m 2.33g 2.67g 3A+', '1m 1.5g 2.5m 3.5B'],
+              ['0B+ 1m 1.67g 2m 3.5A+', '0.5g 1.5m 2.5A']
+            ]
+          }
+        ];
+
+        const ARTS = { B: 'bass', g: 'ghost', m: 'melody', A: 'accent' };
+        const KICK = { ghost: 1.3, melody: 2.1, bass: 2.8, accent: 3.2 };
+
+        // Таблица смежности и направления стрелок реального графа EDGES
+        const adj = new Map();
+        const dirSet = new Set();
+        nodeList.forEach(n => adj.set(n.id, new Set()));
+        edgeList.forEach(e => {
+          adj.get(e.from).add(e.to);
+          adj.get(e.to).add(e.from);
+          dirSet.add(`${e.from}->${e.to}`);
+        });
+        const ix = id => nodeMap.get(id).index;
+
+        btnToggleJazzEl.addEventListener('animationend', () => {
+          btnToggleJazzEl.classList.remove('jazz-beat');
+        });
+
+        let active = false;
+        let timer = null;
+        let crownOn = false;
+        let barNo = 0;
+        let bar = null;
+        let pos = 0;
+        let barStart = null;
+        let last = 'e1';
+        let prev2 = null;
+        let goal = null;
+        let lastArt = null;
+        let prevComp = null;
+        let visPrev = null;
+        let motif = {};
+        let pairPlan = [0, 1, 0, 2, 3, 1, 2, 3];
+        const queue = [];
+
+        function best(ids, art, target, col) {
+          const p = ix(last);
+          const nbrs = adj.get(last);
+          let pickId = ids[0];
+          let top = -Infinity;
+          for (let k = 0; k < ids.length; k++) {
+            const id = ids[k];
+            const i = ix(id);
+            const d = Math.abs(i - p);
+            let score = (d === 0 ? -9.5 : (d <= 3 ? 3.6 - d * 0.45 : (3 - d) * 1.45))
+              - Math.abs(i - target) * 0.58
+              + (nbrs.has(id) ? 2.2 : 0)
+              + (dirSet.has(`${last}->${id}`) ? 0.95 : 0)
+              + (col.indexOf(id) >= 0 ? (art === 'accent' ? 2.2 : 0.9) : 0)
+              - (id === prev2 ? 2.6 : 0)
+              + Math.random() * 1.65;
+            if (score > top) {
+              top = score;
+              pickId = id;
+            }
+          }
+          return pickId;
+        }
+
+        function choose(ch, art, target) {
+          // Ограничиваем шаг волной не более ±3 ступеней, без пинг-понга
+          const wave = ix(last) + Math.max(-3, Math.min(3, target - ix(last)));
+          if (art === 'ghost') {
+            // Джазовое опевание: ghost соседней ступенью подводит к цветной цели (7/9/11/maj7)
+            goal = best(ch.col, 'accent', wave, ch.col);
+            const near = ch.t
+              .filter(id => id !== goal && id !== last)
+              .sort((a, b) => Math.abs(ix(a) - ix(goal)) - Math.abs(ix(b) - ix(goal)));
+            return near[0] || best(ch.t, art, wave, ch.col);
+          }
+          if (art === 'accent' && lastArt === 'ghost' && Math.random() < 0.16) return last;
+          if (goal && ch.t.indexOf(goal) >= 0 && goal !== last) return goal;
+          return best(ch.t, art, wave, ch.col);
+        }
+
+        function pickWalkBass(nextChordName, curBass) {
+          const nextBass = CHORDS[nextChordName].bass[0];
+          const targetIdx = ix(nextBass);
+          const pool = ['e1', 'e2', 'd1', 'd2', 'd3', 'c1', 'c2'].filter(id => id !== curBass && id !== nextBass);
+          pool.sort((a, b) => {
+            const da = Math.abs(ix(a) - targetIdx) + (adj.get(a).has(nextBass) ? -0.6 : 0);
+            const db = Math.abs(ix(b) - targetIdx) + (adj.get(b).has(nextBass) ? -0.6 : 0);
+            return da - db;
+          });
+          return pool[0] || curBass;
+        }
+
+        function pickCompVoice(ch, mainId, art) {
+          const mi = ix(mainId);
+          let cands;
+          if (art === 'bass') {
+            // К басу подкладываем тёплую цветную 7/9/maj7 ступень в среднем поясе
+            cands = ch.col.filter(id => {
+              const dist = ix(id) - mi;
+              return dist >= 4 && dist <= 9;
+            });
+          } else {
+            // Под акцент в мелодии — мягкий внутренний голос (shell-вокабуляр Bill Evans)
+            cands = ch.t.filter(id => {
+              const dist = mi - ix(id);
+              return dist >= 3 && dist <= 6 && ix(id) >= 3;
+            });
+          }
+          if (!cands.length) return null;
+          let bestId = cands[0];
+          let top = -Infinity;
+          for (let k = 0; k < cands.length; k++) {
+            const id = cands[k];
+            const score = (adj.get(mainId).has(id) ? 1.8 : 0)
+              - (id === prevComp ? 1.4 : 0)
+              + Math.random() * 1.4;
+            if (score > top) {
+              top = score;
+              bestId = id;
+            }
+          }
+          prevComp = bestId;
+          return bestId;
+        }
+
+        function planChorusPairs(chorus) {
+          const p0 = chorus % 4;
+          const p1 = (p0 + 1 + (Math.random() < 0.5 ? 1 : 0)) % 4;
+          const p2 = (p0 + 2) % 4;
+          const p3 = (p1 + 2) % 4;
+          // Пары тактов: [0-1, 2-3, 4-5 (эхо A), 6-7, 8-9, 10-11, 12-13, 14-15]
+          pairPlan = [p0, p1, p0, p2, p3, p1, p2, p3];
+        }
+
+        function buildBar() {
+          const b = barNo % 16;
+          const chorus = Math.floor(barNo / 16);
+          if (b === 0) {
+            motif = {};
+            planChorusPairs(chorus);
+          }
+
+          const part = Math.floor(b / 4);
+          const sc = SCENES[chorus % SCENES.length];
+          const crownChorus = chorus % 2 === 1; // Торжественная корона S+ раз в 2 хоруса
+          const prevBpm = chorus ? SCENES[(chorus - 1) % SCENES.length].bpm : sc.bpm;
+          const bpm = b < 2 ? prevBpm + (sc.bpm - prevBpm) * ((b + 1) / 3) : sc.bpm;
+          const spb = 60 / bpm;
+          const rit = b === 15 ? 0.025 : 0;
+
+          const at = beat => {
+            const bi = Math.floor(beat);
+            const bf = beat - bi;
+            const x = Math.abs(bf - 0.5) < 0.02 ? bi + sc.sw : beat;
+            return x * spb * (1 + rit * x);
+          };
+
+          const name = FORM[b];
+          const nextName = FORM[(b + 1) % 16];
+          const ch = CHORDS[name];
+
+          let cell = sc.cells[pairPlan[Math.floor(b / 2)]][b % 2];
+          if (b === 15) {
+            cell = chorus % 2 === 0
+              ? '0B+ 1.33g 1.67g 2m 2.5A+ 3.5B'
+              : '0B+ 1m 1.5m 2.33g 2.67g 3.5A+';
+          }
+          if (crownChorus && b === 10) cell = '0m:a2 1m:s1 2A:sp';
+          if (crownChorus && b === 11) cell = '1.5g:s1 3g:a1';
+
+          // Вариативный вертикальный контур: чётные и нечётные хорусы дышат по-разному
+          const lift = chorus % 2 === 0 ? 0 : 1;
+          const contour = [
+            [6 + lift, 9, 8, 6],
+            [8, 10 + lift, 9, 7],
+            crownChorus ? [12, 15, 16, 11] : [10, 13, 12, 9],
+            [9, 7 + lift, 6, 3]
+          ][part][b % 4];
+
+          const tokens = cell.split(' ');
+          const events = tokens.map((tok, k) => {
+            const hasComp = tok.endsWith('+');
+            const clean = hasComp ? tok.slice(0, -1) : tok;
+            const parts = clean.split(':');
+            const head = parts[0];
+            const art = ARTS[head.slice(-1)];
+            const beat = parseFloat(head.slice(0, -1));
+            let id = parts[1] || null;
+
+            if (!id && art === 'bass') {
+              if (k > 0) {
+                id = pickWalkBass(nextName, last);
+              } else {
+                id = (crownChorus && b === 12) ? 'e1' : ch.bass[((b >> 1) + chorus) % 2];
+              }
+              goal = null;
+            }
+            if (!id) {
+              let target = contour - (b % 2 && k === tokens.length - 1 ? 3 : 0);
+              const key = `${b % 4}:${k}`;
+              if (part === 1 && motif[key] !== undefined) {
+                target = motif[key] + (chorus % 2 === 0 ? 2 : -1); // живой ответ A' на мотив A
+              }
+              id = choose(ch, art, target);
+              if (part === 0) motif[key] = ix(id);
+            }
+
+            if (art !== 'ghost' && id === goal) goal = null;
+            prev2 = last;
+            last = id;
+            lastArt = art;
+
+            const isCrown = id === 'sp';
+            const compId = (hasComp && !isCrown) ? pickCompVoice(ch, id, art) : null;
+            const holdCrown = crownChorus && b === 11;
+
+            return {
+              t: at(beat),
+              jit: (Math.random() * 2 - 1) * (art === 'ghost' ? 0.008 : 0.005),
+              node: nodeMap.get(id),
+              compNode: compId ? nodeMap.get(compId) : null,
+              art: art,
+              sc: sc,
+              crown: isCrown,
+              hold: holdCrown,
+              label: `♪ ${sc.name} · ${(isCrown || holdCrown) ? '✦ S+' : name}`
+            };
+          });
+
+          const dur = at(4);
+          events.forEach((ev, k) => {
+            ev.gap = (k + 1 < events.length ? events[k + 1].t : dur) - ev.t;
+          });
+          bar = { events: events, dur: dur };
+          pos = 0;
+        }
+
+        function schedule() {
+          if (!active || !sfx.isRunning()) return;
+          const now = sfx.getTime();
+          if (barStart === null) barStart = now + 0.06;
+
+          for (let guard = 0; guard < 10; guard++) {
+            if (pos >= bar.events.length) {
+              const nextStart = barStart + bar.dur;
+              if (nextStart > now + LOOKAHEAD_SEC) break;
+              barStart = nextStart;
+              barNo++;
+              buildBar();
+            }
+            const ev = bar.events[pos];
+            let when = barStart + ev.t;
+            if (when < now - 0.25) {
+              // После микрофриза или сворачивания мягко сдвигаем сетку без «пулемёта»
+              barStart += (now + 0.05) - when;
+              when = now + 0.05;
+            }
+            if (when > now + LOOKAHEAD_SEC) break;
+
+            const delay = Math.max(0, when + ev.jit - now);
+            sfx.nodeTap(ev.node, { delay: delay, art: ev.art, crownFull: ev.crown });
+            if (ev.compNode) {
+              // Тёплое ролл-двузвучие (30 мс) строго в рамках 4 пресетов артикуляции
+              sfx.nodeTap(ev.compNode, { delay: delay + 0.030, art: 'ghost', crownFull: false });
+            }
+            queue.push({ when: now + delay, ev: ev });
+            pos++;
+          }
+        }
+
+        function applyImpulse(node, fromNode, force) {
+          if (!node || pointerState.draggingNode === node) return;
+          let dx = (fromNode && fromNode !== node) ? (node.x - fromNode.x) : 1;
+          let dy = (fromNode && fromNode !== node) ? (node.y - fromNode.y) : 0.35;
+          const len = Math.max(1, Math.hypot(dx, dy));
+          node.vx += ((dx / len) * 0.82 - (dy / len) * 0.18) * force;
+          node.vy += ((dy / len) * 0.82 + (dx / len) * 0.18) * force;
+        }
+
+        function fire(ev) {
+          const n = ev.node;
+          const travel = visPrev ? Math.hypot(n.x - visPrev.x, n.y - visPrev.y) : 0;
+          applyImpulse(n, visPrev, KICK[ev.art]);
+          visPrev = n;
+          hudSubTextEl.textContent = ev.label;
+
+          if (ev.art === 'accent' || (ev.art === 'bass' && ev.compNode)) {
+            btnToggleJazzEl.classList.remove('jazz-beat');
+            void btnToggleJazzEl.offsetWidth;
+            btnToggleJazzEl.classList.add('jazz-beat');
+          }
+
+          if (ev.crown) {
+            crownOn = true;
+            selectedId = 'sp';
+            computeCrownTrace('sp');
+            triggerFocusWave('sp', true);
+            fitNodesToScreen(nodeList, false);
+            cam.smoothTime = 0.88;
+            return;
+          }
+
+          if (ev.hold && crownOn) {
+            // Во время золотого каскада даём тихим верхним отголоскам мягкую искру
+            n.visFlare = Math.max(n.visFlare, 0.86);
+            return;
+          }
+
+          if (crownOn) {
+            crownOn = false;
+            disableCrownTrace();
+          }
+
+          selectedId = n.id;
+          triggerFocusWave(n.id, false);
+          if (ev.art === 'accent') {
+            n.visFlare = Math.max(n.visFlare, 0.92);
+          }
+
+          if (ev.compNode) {
+            ev.compNode.visFlare = Math.max(ev.compNode.visFlare, 0.74);
+            applyImpulse(ev.compNode, n, 1.0);
+          }
+
+          // Камера остаётся плавной и не дёргается на быстрых проходящих нотах
+          if (ev.art === 'ghost' || (ev.art === 'melody' && ev.gap < 0.25)) return;
+
+          const small = vw < 640;
+          let zoom = (small ? 0.55 : 0.71) + ev.sc.zBias;
+          if (travel > 300) zoom *= 0.91;
+          zoom = Math.max(small ? 0.50 : 0.64, Math.min(small ? 0.60 : 0.78, zoom));
+          const smooth = Math.max(0.56, Math.min(0.88, 0.48 + ev.gap * 0.20 + (104 - ev.sc.bpm) * 0.004));
+          startCamGlide(n.x * 0.72, n.y * 0.72, zoom, smooth);
+        }
+
+        function tickVisuals() {
+          if (!active) return;
+          const limit = sfx.getTime() + 0.015;
+          while (queue.length && queue[0].when <= limit) {
+            fire(queue.shift().ev);
+          }
+        }
+
+        function setUi(on) {
+          btnToggleJazzEl.classList.toggle('hud-btn-jazz-active', on);
+          btnToggleJazzEl.classList.remove('jazz-beat');
+          btnToggleJazzEl.setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (!on) hudSubTextEl.textContent = DEFAULT_HUD_SUB;
+        }
+
+        function start() {
+          if (active) return;
+          sfx.unlock();
+          const wasUnmuted = sfx.ensureUnmuted();
+          if (wasUnmuted) {
+            syncSoundIcon();
+            showToast('Звук включён · Кристальный джаз', 2200);
+          } else {
+            showToast('♪ Кристальный джаз', 1800);
+          }
+
+          if (floatWin.open) closeFloatingCard(true);
+          if (xrayState.open) closeXrayModal(true);
+          clearDiagnosis(true);
+          stuckModalEl.classList.add('hidden');
+          if (!legendModal.classList.contains('hidden')) {
+            legendModal.classList.add('hidden');
+            syncTelegramBackButton();
+          }
+
+          rankFilter = 'ALL';
+          updateRankPills();
+          if (crownTrace.active) disableCrownTrace();
+          selectedId = null;
+          cam.preTraceZoom = null;
+          cam.userZoomLocked = false;
+
+          active = true;
+          crownOn = false;
+          barNo = 0;
+          barStart = null;
+          last = 'e1';
+          prev2 = goal = lastArt = prevComp = visPrev = null;
+          motif = {};
+          queue.length = 0;
+          buildBar();
+          setUi(true);
+          hudSubTextEl.textContent = `♪ ${SCENES[0].name} · ${FORM[0]}`;
+
+          clearInterval(timer);
+          timer = setInterval(schedule, TICK_MS);
+          schedule();
+        }
+
+        function stop(opts) {
+          const cfg = opts || {};
+          if (!active && !timer) return;
+          active = false;
+          if (timer) {
+            clearInterval(timer);
+            timer = null;
+          }
+          queue.length = 0;
+          if (crownOn) {
+            crownOn = false;
+            disableCrownTrace();
+          }
+          setUi(false);
+          stopCamAnim();
+
+          if (cfg.clearSelection) {
+            selectedId = null;
+            triggerFocusWave(null, false);
+          }
+          if (cfg.fitView) {
+            fitGraphToScreen(false);
+          }
+          if (cfg.toast) {
+            showToast(cfg.toast, 1800);
+          }
+        }
+
+        return {
+          start: start,
+          stop: stop,
+          toggle() {
+            if (active) stop({ clearSelection: true, fitView: true, toast: 'Джаз остановлен' });
+            else start();
+          },
+          isActive() { return active; },
+          tickVisuals: tickVisuals
+        };
+      })();
+
       function stepVisualTransitions(dt) {
         const stepDt = Math.min(0.032, Math.max(0.001, dt || (1 / 60)));
         visualClock += stepDt;
 
+        const jazzOn = jazzEngine.isActive();
+        const diagOn = diagnosisState.active;
+        const xrayOn = xrayState.open && xrayState.highlightNodeIds.size > 0;
         const activeNeighborIds = new Set();
         if (selectedId) {
           activeNeighborIds.add(selectedId);
@@ -2807,30 +4558,33 @@
             if (e.to === selectedId) activeNeighborIds.add(e.from);
           }
         }
-        const hasFocusMode = Boolean(selectedId || crownTrace.active);
-        const jazzOn = jazzEngine.isActive();
+        const hasFocusMode = Boolean(selectedId || crownTrace.active || diagOn || xrayOn);
 
         for (let i = 0; i < nodeList.length; i++) {
           const n = nodeList[i];
           const isSelected = selectedId === n.id;
           const isInTrace = crownTrace.active && crownTrace.nodeIds.has(n.id);
+          const isInDiag = diagOn && diagnosisState.nodeIds.has(n.id);
+          const isInXray = xrayOn && xrayState.highlightNodeIds.has(n.id);
           const isNeighbor = Boolean(selectedId && !isSelected && activeNeighborIds.has(n.id));
           const isHovered = hoveredId === n.id;
           const awake = visualClock >= n.visWakeAt;
 
           let tAlpha = 1;
-          if (crownTrace.active) tAlpha = isInTrace ? 1 : (jazzOn ? 0.20 : 0.16);
+          if (xrayOn) tAlpha = isInXray ? 1 : 0.22;
+          else if (crownTrace.active) tAlpha = isInTrace ? 1 : (jazzOn ? 0.20 : 0.16);
+          else if (diagOn) tAlpha = (isInDiag || isSelected) ? 1 : 0.18;
           else if (selectedId) tAlpha = (isSelected || isNeighbor) ? 1 : (jazzOn ? 0.32 : 0.22);
           else if (rankFilter !== 'ALL' && n.rank !== rankFilter) tAlpha = 0.20;
 
           const tSelect = isSelected ? 1 : 0;
           const tTrace = isInTrace ? 1 : 0;
-          const tHighlight = (isSelected || isNeighbor || isInTrace) ? 1 : 0;
+          const tHighlight = (isSelected || isNeighbor || isInTrace || isInDiag || isInXray) ? 1 : 0;
 
           if (awake) {
             if (n.visFlarePending) {
               n.visFlarePending = false;
-              n.visFlare = Math.max(n.visFlare, isInTrace ? 0.80 : 0.60);
+              n.visFlare = Math.max(n.visFlare, isInTrace ? 0.80 : (isInDiag ? 0.72 : 0.60));
             }
             const riseTau = isSelected ? 0.072 : 0.105;
             const fallTau = 0.130;
@@ -2860,13 +4614,21 @@
           const b = nodeMap.get(e.to);
           const isConnectedToSelected = Boolean(selectedId && (e.from === selectedId || e.to === selectedId));
           const isInTrace = Boolean(crownTrace.active && crownTrace.edgeIds.has(e.id));
-          const isActiveEdge = crownTrace.active ? isInTrace : isConnectedToSelected;
+          const isInDiag = Boolean(diagOn && diagnosisState.edgeIds.has(e.id));
+          const isInXray = Boolean(xrayOn && (xrayState.highlightNodeIds.has(e.from) || xrayState.highlightNodeIds.has(e.to)));
+          const isActiveEdge = xrayOn
+            ? (xrayState.highlightNodeIds.has(e.from) && xrayState.highlightNodeIds.has(e.to))
+            : (crownTrace.active ? isInTrace : (diagOn ? isInDiag : isConnectedToSelected));
           const matchesFilter = rankFilter === 'ALL' || a.rank === rankFilter || b.rank === rankFilter;
           const awake = visualClock >= e.visWakeAt;
 
           let tAlpha = 0.50;
-          if (crownTrace.active) {
-            tAlpha = isInTrace ? 0.98 : (isConnectedToSelected ? 0.28 : 0.07);
+          if (xrayOn) {
+            tAlpha = isActiveEdge ? 0.90 : (isInXray ? 0.26 : 0.08);
+          } else if (crownTrace.active) {
+            tAlpha = isInTrace ? 0.98 : (isConnectedToSelected ? 0.28 : (jazzOn ? 0.11 : 0.07));
+          } else if (diagOn) {
+            tAlpha = isInDiag ? 0.96 : (isConnectedToSelected ? 0.30 : 0.09);
           } else if (selectedId) {
             tAlpha = isConnectedToSelected ? 0.96 : (jazzOn ? 0.16 : 0.10);
           } else if (!matchesFilter) {
@@ -2877,7 +4639,7 @@
           const tTrace = isInTrace ? 1 : 0;
 
           let tLabelAlpha = 0;
-          if (labelMode !== 'off') {
+          if (!jazzOn && !xrayOn && labelMode !== 'off') {
             if (crownTrace.active) {
               // В режиме «ПУТЬ ДО S+» подписываем прямые связи выбранного узла,
               // а верхние этажи проявляем только при приближении, без каши из 25 надписей
@@ -2886,6 +4648,8 @@
               } else if (isInTrace && cam.zoom >= 0.76) {
                 tLabelAlpha = 0.80 * Math.min(1, (cam.zoom - 0.76) / 0.16);
               }
+            } else if (diagOn) {
+              if (isInDiag) tLabelAlpha = 0.92;
             } else if (isConnectedToSelected) {
               tLabelAlpha = 0.94;
             } else if (labelMode === 'always' && !hasFocusMode && cam.zoom >= 0.64) {
@@ -2893,8 +4657,6 @@
               tLabelAlpha = (matchesFilter ? 0.48 : 0.12) * zoomFade;
             }
           }
-
-          if (jazzOn) tLabelAlpha = 0;
 
           if (awake) {
             const wireRise = 0.092;
@@ -3041,6 +4803,11 @@
 
         selectedId = nodeId;
         lastBeamNodeId = nodeId;
+        if (diagnosisState.active && !diagnosisState.nodeIds.has(nodeId)) {
+          clearDiagnosis(true);
+        } else if (diagnosisState.active) {
+          renderDiagnosisBanner();
+        }
         if (crownTrace.active && crownTrace.sourceId !== nodeId) {
           disableCrownTrace();
         }
@@ -3048,7 +4815,7 @@
           rankFilter = 'ALL';
           updateRankPills();
         }
-        if (!cfg.refresh) {
+        if (!cfg.refresh && !diagnosisState.active) {
           triggerFocusWave(nodeId, false);
         }
 
@@ -3072,11 +4839,13 @@
         cardBad.textContent = node.bad;
         cardGood.textContent = node.good;
 
+        cardXrayCtaEl.classList.toggle('hidden', node.id !== 'sp');
+
         if (crownTrace.active && crownTrace.sourceId === node.id) {
           cardTraceBanner.classList.remove('hidden');
           const fedCount = Math.max(0, crownTrace.nodeIds.size - 1);
           if (node.id === 'sp') {
-            cardTraceBanner.innerHTML = `<strong>✦ Полная сборка S+:</strong> все ${fedCount} кирпичиков кристалла снизу сходятся сюда и образуют свободный «Рентген Задач».`;
+            cardTraceBanner.innerHTML = `<strong>✦ Полная сборка S+:</strong> все ${fedCount} кирпичиков кристалла снизу сходятся сюда и образуют свободный «Рентген задач».`;
           } else {
             const uWord = pluralRu(fedCount, 'верхний узел', 'верхних узла', 'верхних узлов');
             const pWord = pluralRu(crownTrace.pathCount, 'маршрут', 'маршрута', 'маршрутов');
@@ -3177,7 +4946,11 @@
         floatWin.open = false;
         selectedId = null;
         if (crownTrace.active) disableCrownTrace();
-        triggerFocusWave(null, false);
+        if (diagnosisState.active) {
+          renderDiagnosisBanner();
+        } else {
+          triggerFocusWave(null, false);
+        }
         cardEl.classList.add('card-hidden');
         if (wasOpen && !silent) sfx.close();
         syncTelegramBackButton();
@@ -3188,7 +4961,11 @@
         try {
           const bb = tgApp && tgApp.BackButton;
           if (!bb) return;
-          const needBack = floatWin.open || !legendModal.classList.contains('hidden');
+          const needBack = floatWin.open
+            || xrayState.open
+            || diagnosisState.active
+            || !stuckModalEl.classList.contains('hidden')
+            || !legendModal.classList.contains('hidden');
           if (needBack) bb.show();
           else bb.hide();
         } catch (_) {}
@@ -3287,12 +5064,23 @@
 
           if (tgApp.BackButton && typeof tgApp.BackButton.onClick === 'function') {
             tgApp.BackButton.onClick(() => {
-              if (!legendModal.classList.contains('hidden')) {
+              if (xrayState.open) {
+                closeXrayModal(false);
+              } else if (!stuckModalEl.classList.contains('hidden')) {
+                stuckModalEl.classList.add('hidden');
+                sfx.close();
+                syncTelegramBackButton();
+              } else if (!legendModal.classList.contains('hidden')) {
                 legendModal.classList.add('hidden');
                 sfx.close();
                 syncTelegramBackButton();
               } else if (floatWin.open) {
                 closeFloatingCard(false);
+              } else if (diagnosisState.active) {
+                clearDiagnosis(false);
+                sfx.close();
+                fitGraphToScreen(false);
+                syncTelegramBackButton();
               }
             });
           }
@@ -3348,8 +5136,9 @@
         };
       }
 
-      function fitNodesToScreen(targetNodes, instant) {
+      function fitNodesToScreen(targetNodes, instant, opts) {
         const list = (targetNodes && targetNodes.length) ? targetNodes : nodeList;
+        const cfg = opts || {};
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         list.forEach(n => {
           minX = Math.min(minX, n.x - n.w / 2);
@@ -3358,16 +5147,17 @@
           maxY = Math.max(maxY, n.y + n.h / 2);
         });
 
-        const padX = vw < 640 ? 34 : 96;
-        const padTop = 82;
-        const padBottom = 92;
-        const availW = Math.max(180, vw - padX * 2);
+        const padLeft = vw < 640 ? 34 : 96;
+        const padRight = (vw < 640 ? 34 : 96) + (cfg.rightInset || 0);
+        const padTop = cfg.topInset || 82;
+        const padBottom = cfg.bottomInset || 92;
+        const availW = Math.max(180, vw - padLeft - padRight);
         const availH = Math.max(180, vh - padTop - padBottom);
         const spanW = Math.max(240, maxX - minX);
         const spanH = Math.max(180, maxY - minY);
 
         const z = Math.min(1.16, Math.max(0.30, Math.min(availW / spanW, availH / spanH)));
-        const cx = (minX + maxX) / 2;
+        const cx = (minX + maxX) / 2 + (padRight - padLeft) / (2 * z);
         const cy = (minY + maxY) / 2 + (padBottom - padTop) / (2 * z);
 
         if (instant) {
@@ -3381,6 +5171,11 @@
       }
 
       function fitGraphToScreen(instant) {
+        if (diagnosisState.active && diagnosisState.nodeIds.size > 0) {
+          const routeNodes = Array.from(diagnosisState.nodeIds).map(id => nodeMap.get(id)).filter(Boolean);
+          fitNodesToScreen(routeNodes, instant, { topInset: vw < 640 ? 195 : 170 });
+          return;
+        }
         const targets = rankFilter === 'ALL'
           ? nodeList
           : nodeList.filter(n => n.rank === rankFilter);
@@ -3410,6 +5205,10 @@
 
         let desiredScreenX = vw / 2;
         let desiredScreenY = vh / 2;
+        const topSafe = diagnosisState.active
+          ? Math.max(76, diagBannerEl.getBoundingClientRect().bottom + 14)
+          : 60;
+
         if (floatWin.open && !floatWin.minimized) {
           if (vw >= 768) {
             const winMidX = floatWin.x + floatWin.w / 2;
@@ -3418,16 +5217,21 @@
             } else {
               desiredScreenX = Math.min(vw - 96, (Math.min(vw - 120, floatWin.x + floatWin.w + 16) + (vw - 20)) / 2);
             }
+            if (diagnosisState.active) {
+              desiredScreenY = Math.max(topSafe + 36, (topSafe + (vh - 68)) / 2);
+            }
           } else {
             const winMidY = floatWin.y + floatWin.h / 2;
             if (winMidY >= vh / 2) {
-              const freeBottom = Math.max(96, floatWin.y - 12);
-              desiredScreenY = Math.max(76, (60 + freeBottom) / 2);
+              const freeBottom = Math.max(topSafe + 56, floatWin.y - 12);
+              desiredScreenY = Math.max(topSafe + 28, (topSafe + freeBottom) / 2);
             } else {
               const freeTop = Math.min(vh - 96, floatWin.y + floatWin.h + 12);
               desiredScreenY = Math.min(vh - 82, (freeTop + (vh - 68)) / 2);
             }
           }
+        } else if (diagnosisState.active) {
+          desiredScreenY = Math.max(topSafe + 42, (topSafe + (vh - 74)) / 2);
         }
 
         const targetX = n.x + (vw / 2 - desiredScreenX) / targetZoom;
@@ -3908,8 +5712,40 @@
         for (let i = 0; i < edgeList.length; i++) drawSingleEdge(edgeList[i], false);
         for (let i = 0; i < passiveLabels.length; i++) drawAlongLineLabel(ctx, passiveLabels[i]);
 
-        // 2) Активные связи + яркие подписи вдоль линий
+        // 2) Активные связи + яркие подписи вдоль линий + пунктирные мостики маршрута диагностики
         for (let i = 0; i < edgeList.length; i++) drawSingleEdge(edgeList[i], true);
+        if (diagnosisState.active && diagnosisState.bridgePairs.length) {
+          for (let bi = 0; bi < diagnosisState.bridgePairs.length; bi++) {
+            const bp = diagnosisState.bridgePairs[bi];
+            const na = nodeMap.get(bp.from);
+            const nb = nodeMap.get(bp.to);
+            if (!na || !nb) continue;
+            const dx = nb.x - na.x;
+            const dy = nb.y - na.y;
+            const dist = Math.max(1, Math.hypot(dx, dy));
+            const nx = -dy / dist;
+            const ny = dx / dist;
+            const curve = (bp.stepIdx % 2 === 0 ? 1 : -1) * Math.min(72, dist * 0.22);
+            const ctrl = { x: (na.x + nb.x) / 2 + nx * curve, y: (na.y + nb.y) / 2 + ny * curve };
+            const pStart = rectEdgePoint(na.x, na.y, na.w, na.h, ctrl.x, ctrl.y);
+            const pEnd = rectEdgePoint(nb.x, nb.y, nb.w, nb.h, ctrl.x, ctrl.y);
+
+            ctx.save();
+            ctx.setLineDash([6, 5]);
+            ctx.lineDashOffset = -t * 22;
+            ctx.globalAlpha = 0.88;
+            ctx.strokeStyle = 'rgba(251, 113, 133, 0.86)';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(pStart.x, pStart.y);
+            ctx.quadraticCurveTo(ctrl.x, ctrl.y, pEnd.x, pEnd.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            const endAngle = Math.atan2(pEnd.y - ctrl.y, pEnd.x - ctrl.x);
+            drawArrowhead(ctx, pEnd.x, pEnd.y, endAngle, 8.5, '#fb7185');
+            ctx.restore();
+          }
+        }
         for (let i = 0; i < activeLabels.length; i++) drawAlongLineLabel(ctx, activeLabels[i]);
 
         // 3) Прямоугольные кирпичики поверх проводов и подписей
@@ -4046,6 +5882,27 @@
             ctx.restore();
           }
 
+          if (diagnosisState.active && diagnosisState.stepIndexMap.has(n.id)) {
+            const stepNo = diagnosisState.stepIndexMap.get(n.id);
+            const bx = x + n.w - 16;
+            const by = y + 14;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath();
+            ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = '#fde047';
+            ctx.stroke();
+            ctx.font = '800 10px ui-monospace, Menlo, Consolas, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(String(stepNo), bx, by + 0.5);
+            ctx.restore();
+          }
+
           ctx.textAlign = 'left';
           ctx.font = isCrown ? '700 13px -apple-system, BlinkMacSystemFont, Roboto, sans-serif' : '600 12.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
           ctx.fillStyle = isCrown ? '#fffbeb' : (litMix > 0.55 ? '#ffffff' : '#f1f5f9');
@@ -4104,7 +5961,10 @@
          ----------------------------------------------------------------------- */
       function onCanvasPointerDown(sx, sy) {
         sfx.unlock();
-        stopJazzIfActive();
+        if (jazzEngine.isActive()) {
+          jazzEngine.stop({ clearSelection: true });
+          stopCamAnim();
+        }
         pointerState.startScreenX = sx;
         pointerState.startScreenY = sy;
         pointerState.lastScreenX = sx;
@@ -4219,7 +6079,9 @@
 
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
-        stopJazzIfActive();
+        if (jazzEngine.isActive()) {
+          jazzEngine.stop({ clearSelection: true });
+        }
         stopCamAnim();
         cam.preTraceZoom = null;
         cam.userZoomLocked = true;
@@ -4241,7 +6103,9 @@
           const t0 = e.touches[0];
           onCanvasPointerDown(t0.clientX, t0.clientY);
         } else if (e.touches.length === 2) {
-          stopJazzIfActive();
+          if (jazzEngine.isActive()) {
+            jazzEngine.stop({ clearSelection: true });
+          }
           pointerState.draggingNode = null;
           pointerState.dragSoundPlayed = false;
           pointerState.lastTensionStretch = 0;
@@ -4414,331 +6278,188 @@
       /* -----------------------------------------------------------------------
          12. ВСЕ КНОПКИ И НАВИГАЦИЯ (ПОЛНАЯ ПРИВЯЗКА)
          ----------------------------------------------------------------------- */
-      /* -----------------------------------------------------------------------
-         12.5. КРИСТАЛЬНЫЙ ДЖАЗ: МУЗЫКУ ИГРАЮТ САМИ 19 УЗЛОВ
-         ----------------------------------------------------------------------- */
-      const jazzEngine = (function () {
-        // t: допустимые ступени, col: цветные (7 / 9 / 11 / maj7 / 6)
-        const chord = (bass, t, col) => ({ bass: bass.split(' '), t: t.split(' '), col: col.split(' ') });
-        const CHORDS = {
-          'Am9':    chord('e1 d3', 'c1 c3 c4 b1 b2 b3 a1 a2 s1', 'c1 c3 b1 b3 a1'),
-          'Em11':   chord('d3 e2', 'c1 c2 c3 b1 b2 b3 b4 a1 a3', 'c2 b1 b4 a3'),
-          'D9sus4': chord('d2 e1', 'c1 c4 b1 b2 b3 b4 a2 a3 s1', 'c1 c4 b2 b3 a2 s1'),
-          'Cmaj9':  chord('d1 c1', 'd3 c3 c4 b1 b2 b3 b4 a1 a3 s2', 'c3 b1 b4 a1 a3'),
-          'G6/9':   chord('c1 e2', 'd2 d3 c2 c3 b1 b2 b3 b4 a1 s2', 'd3 c2 b2 b4')
-        };
-        // A (0–3) · A' (4–7) · B (8–11) · A" (12–15)
-        const FORM = ('Am9 Em11 D9sus4 G6/9 Am9 Cmaj9 D9sus4 Em11 ' +
-                      'Cmaj9 G6/9 D9sus4 Am9 Am9 D9sus4 Em11 Am9').split(' ');
-        // Двухтактовые ячейки: доля + B бас, g ghost, m мелодия, A акцент
-        const SCENES = [
-          { name: 'Midnight Rubato', bpm: 66, sw: 0.56, cells: [
-            ['0B 1.5m 2.5m', '1m 1.83g 2.5A'],
-            ['0B 2m 3.5A', '1.5m']] },
-          { name: 'Cool Swing', bpm: 90, sw: 0.60, cells: [
-            ['0B 1.5m 2m 3.5A', '1m 1.5g 2.5m'],
-            ['0B 1m 1.5m 2.5A', '0.5g 1.5m 3m']] },
-          { name: 'Silk Flow', bpm: 98, sw: 0.58, cells: [
-            ['0B 0.5g 1m 1.5m 2m 2.5g 3m', '0.5m 1m 1.67g 2A'],
-            ['0B 1.33g 1.67g 2m 2.5m 3.5A', '1m 1.5g 2m 3m']] },
-          { name: 'Velvet Ballad', bpm: 74, sw: 0.58, cells: [
-            ['0B 1.5m 2m 3.5A', '2m 2.83g 3m'],
-            ['0B 1m 2.67g 3A', '1.5m 2.5m']] }
-        ];
-        const ARTS = { B: 'bass', g: 'ghost', m: 'melody', A: 'accent' };
-        const KICK = { ghost: 1.2, melody: 2.0, bass: 2.8, accent: 3.0 };
-        const LOOKAHEAD = 0.14;
-
-        // Смежность реальных связей графа
-        const adj = new Map();
-        nodeList.forEach(n => adj.set(n.id, new Set()));
-        edgeList.forEach(e => { adj.get(e.from).add(e.to); adj.get(e.to).add(e.from); });
-        const ix = id => nodeMap.get(id).index;
-
-        const hudSub = document.getElementById('hudSubText');
-        const hudSubDefault = hudSub.textContent;
-        const btn = document.getElementById('btnToggleJazz');
-        btn.addEventListener('animationend', () => btn.classList.remove('jazz-beat'));
-
-        let active = false, timer = null, crownOn = false;
-        let barNo = 0, bar = null, pos = 0, barStart = null;
-        let last = 'e1', prev2 = null, goal = null, lastArt = null, visPrev = null;
-        let motif = {};
-        const queue = [];
-
-        function best(ids, art, target, col) {
-          const p = ix(last);
-          let pickId = ids[0], top = -Infinity;
-          ids.forEach(id => {
-            const i = ix(id), d = Math.abs(i - p);
-            const score = (d === 0 ? -9 : d <= 3 ? 3.5 - d * 0.5 : (3 - d) * 1.5)
-              - Math.abs(i - target) * 0.6
-              + (adj.get(last).has(id) ? 2.2 : 0)
-              + (col.indexOf(id) >= 0 ? (art === 'accent' ? 2 : 0.8) : 0)
-              - (id === prev2 ? 2.5 : 0)
-              + Math.random() * 1.5;
-            if (score > top) { top = score; pickId = id; }
-          });
-          return pickId;
-        }
-
-        function choose(ch, art, target) {
-          // не больше 3 ступеней за шаг: волна, а не пинг-понг
-          const wave = ix(last) + Math.max(-3, Math.min(3, target - ix(last)));
-          if (art === 'ghost') {
-            // опевание: ghost соседней ступенью подводит к цветной цели
-            goal = best(ch.col, 'accent', wave, ch.col);
-            const near = ch.t.filter(id => id !== goal && id !== last)
-              .sort((a, b) => Math.abs(ix(a) - ix(goal)) - Math.abs(ix(b) - ix(goal)));
-            return near[0];
-          }
-          if (art === 'accent' && lastArt === 'ghost' && Math.random() < 0.15) return last;
-          if (goal && ch.t.indexOf(goal) >= 0 && goal !== last) return goal;
-          return best(ch.t, art, wave, ch.col);
-        }
-
-        function buildBar() {
-          const b = barNo % 16;
-          const chorus = Math.floor(barNo / 16);
-          const part = Math.floor(b / 4);
-          const sc = SCENES[chorus % 4];
-          const crownChorus = chorus % 2 === 1; // S+ раз в 2 хоруса
-          const prevBpm = chorus ? SCENES[(chorus - 1) % 4].bpm : sc.bpm;
-          const bpm = b < 2 ? prevBpm + (sc.bpm - prevBpm) * (b + 1) / 3 : sc.bpm;
-          const spb = 60 / bpm;
-          const rit = b === 15 ? 0.06 : 0;
-          const at = beat => {
-            const f = beat % 1;
-            const x = Math.abs(f - 0.5) < 0.01 ? beat - f + sc.sw : beat;
-            return x * spb * (1 + rit * x);
-          };
-          const name = FORM[b];
-          const ch = CHORDS[name];
-          const half = Math.floor((b % 4) / 2);
-          let cell = sc.cells[part === 2 ? 1 - half : half][b % 2];
-          if (b === 15) cell = '0B 1.5m 2.5A';
-          if (crownChorus && b === 10) cell = '0m:a2 1m:s1 2A:sp';
-          if (crownChorus && b === 11) cell = '1.5g:s1 3g:a1';
-
-          const contour = [
-            [7, 9, 8, 6],
-            [8, 10, 9, 7],
-            crownChorus ? [12, 15, 15, 11] : [10, 12, 14, 11],
-            [9, 8, 6, 3]
-          ][part][b % 4];
-
-          const tokens = cell.split(' ');
-          const events = tokens.map((tok, k) => {
-            const art = ARTS[tok.split(':')[0].slice(-1)];
-            let id = tok.split(':')[1];
-            if (!id && art === 'bass') {
-              id = crownChorus && b === 12 ? 'e1' : ch.bass[((b >> 1) + chorus) % 2]; // петля sp → e1
-              goal = null;
-            }
-            if (!id) {
-              let target = contour - (b % 2 && k === tokens.length - 1 ? 3 : 0);
-              const key = (b % 4) + ':' + k;
-              if (part === 1 && motif[key] !== undefined) target = motif[key] + 2; // ответ на мотив A
-              id = choose(ch, art, target);
-              if (part === 0) motif[key] = ix(id);
-            }
-            if (art !== 'ghost' && id === goal) goal = null;
-            prev2 = last;
-            last = id;
-            lastArt = art;
-            const isCrown = id === 'sp';
-            return {
-              t: at(parseFloat(tok)),
-              jit: (Math.random() * 2 - 1) * (art === 'ghost' ? 0.01 : 0.007),
-              node: nodeMap.get(id), art: art, sc: sc,
-              crown: isCrown,
-              hold: crownChorus && b === 11,
-              label: '♪ ' + sc.name + ' · ' + (isCrown || (crownChorus && b === 11) ? '✦ S+' : name)
-            };
-          });
-          const dur = at(4);
-          events.forEach((ev, k) => {
-            ev.gap = (k + 1 < events.length ? events[k + 1].t : dur) - ev.t;
-          });
-          bar = { events: events, dur: dur };
-          pos = 0;
-        }
-
-        function schedule() {
-          if (!active || !sfx.isRunning()) return;
-          const now = sfx.getTime();
-          if (barStart === null) barStart = now + 0.08;
-          for (let guard = 0; guard < 8; guard++) {
-            if (pos >= bar.events.length) {
-              const nextStart = barStart + bar.dur;
-              if (nextStart > now + LOOKAHEAD) break;
-              barStart = nextStart;
-              barNo++;
-              buildBar();
-            }
-            const ev = bar.events[pos];
-            let when = barStart + ev.t;
-            if (when < now - 0.25) { // после лага сдвигаем сетку, без «пулемёта»
-              barStart += now + 0.05 - when;
-              when = now + 0.05;
-            }
-            if (when > now + LOOKAHEAD) break;
-            const delay = Math.max(0, when + ev.jit - now);
-            sfx.nodeTap(ev.node, { delay: delay, art: ev.art, crownFull: ev.crown });
-            queue.push({ when: now + delay, ev: ev });
-            pos++;
-          }
-        }
-
-        function fire(ev) {
-          const n = ev.node;
-          // микро-импульс струны вдоль вектора прилёта (или по касательной)
-          let dx = visPrev ? n.x - visPrev.x : 0;
-          let dy = visPrev ? n.y - visPrev.y : 0;
-          if (Math.hypot(dx, dy) < 1) { dx = 1; dy = 0.35; }
-          const len = Math.hypot(dx, dy);
-          n.vx += (dx / len) * KICK[ev.art];
-          n.vy += (dy / len) * KICK[ev.art];
-          const travel = visPrev ? len : 0;
-          visPrev = n;
-          hudSub.textContent = ev.label;
-
-          if (ev.art === 'accent') {
-            btn.classList.remove('jazz-beat');
-            void btn.offsetWidth;
-            btn.classList.add('jazz-beat');
-          }
-          if (ev.crown) {
-            crownOn = true;
-            selectedId = 'sp';
-            computeCrownTrace('sp');
-            triggerFocusWave('sp', true);
-            fitNodesToScreen(nodeList, false);
-            cam.smoothTime = 0.92;
-            return;
-          }
-          if (ev.hold && crownOn) return;
-          if (crownOn) { crownOn = false; disableCrownTrace(); }
-          selectedId = n.id;
-          triggerFocusWave(n.id, false);
-          if (ev.art === 'ghost') return; // камера не суетится на призрачных нотах
-
-          const small = vw < 640;
-          let zoom = (small ? 0.56 : 0.72) + (ev.sc.bpm < 70 ? 0.03 : 0);
-          if (travel > 300) zoom *= 0.91;
-          zoom = Math.max(small ? 0.50 : 0.64, Math.min(small ? 0.60 : 0.78, zoom));
-          const smooth = Math.max(0.56, Math.min(0.92, 0.46 + ev.gap * 0.22 + (98 - ev.sc.bpm) * 0.004));
-          startCamGlide(n.x * 0.72, n.y * 0.72, zoom, smooth);
-        }
-
-        function tickVisuals() {
-          if (!active) return;
-          const limit = sfx.getTime() + 0.015;
-          while (queue.length && queue[0].when <= limit) fire(queue.shift().ev);
-        }
-
-        function setUi(on) {
-          btn.classList.toggle('hud-btn-jazz-active', on);
-          btn.classList.remove('jazz-beat');
-          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-          if (!on) hudSub.textContent = hudSubDefault;
-        }
-
-        function start() {
-          if (active) return;
-          if (floatWin.open) closeFloatingCard(true);
-          legendModal.classList.add('hidden');
-          syncTelegramBackButton();
-          rankFilter = 'ALL';
-          updateRankPills();
-          if (crownTrace.active) disableCrownTrace();
-          selectedId = null;
-          cam.userZoomLocked = false;
-          cam.preTraceZoom = null;
-
-          active = true;
-          barNo = 0;
-          barStart = null;
-          last = 'e1';
-          prev2 = goal = lastArt = visPrev = null;
-          motif = {};
-          queue.length = 0;
-          buildBar();
-          setUi(true);
-          hudSub.textContent = '♪ ' + SCENES[0].name + ' · ' + FORM[0];
-          timer = setInterval(schedule, 36);
-          schedule();
-        }
-
-        function stop(opts) {
-          if (!active) return;
-          const cfg = opts || {};
-          active = false;
-          clearInterval(timer);
-          timer = null;
-          queue.length = 0;
-          if (crownOn) { crownOn = false; disableCrownTrace(); }
-          stopCamAnim();
-          selectedId = null;
-          triggerFocusWave(null, false);
-          setUi(false);
-          if (cfg.fit) fitGraphToScreen(false);
-          if (cfg.toast) showToast('Джаз остановлен', 1600);
-        }
-
-        return {
-          start: start,
-          stop: stop,
-          toggle() {
-            if (active) stop({ fit: true, toast: true });
-            else start();
-          },
-          isActive() { return active; },
-          tickVisuals: tickVisuals
-        };
-      })();
-
-      function stopJazzIfActive() {
-        if (jazzEngine.isActive()) jazzEngine.stop();
-      }
-
       function setupControls() {
-        const btnToggleSound = document.getElementById('btnToggleSound');
-        const iconSoundOn = document.getElementById('iconSoundOn');
-        const iconSoundOff = document.getElementById('iconSoundOff');
-
-        function syncSoundIcon() {
-          const isOff = sfx.isMuted();
-          iconSoundOn.classList.toggle('hidden', isOff);
-          iconSoundOff.classList.toggle('hidden', !isOff);
-          btnToggleSound.classList.toggle('hud-btn-sound-off', isOff);
-          btnToggleSound.title = isOff ? 'Звук выключен (нажми, чтобы включить)' : 'Звук включён (нажми, чтобы выключить)';
-        }
         syncSoundIcon();
 
-        btnToggleSound.addEventListener('click', () => {
-          stopJazzIfActive();
+        btnToggleSoundEl.addEventListener('click', () => {
           const nowMuted = sfx.toggleMute();
+          if (nowMuted && jazzEngine.isActive()) {
+            jazzEngine.stop({ clearSelection: true });
+          }
           syncSoundIcon();
           showToast(nowMuted ? 'Звук выключен' : 'Звук включён', 1800);
         });
 
-        document.getElementById('btnToggleJazz').addEventListener('click', () => {
+        btnToggleJazzEl.addEventListener('click', () => {
           haptic('select');
-          sfx.unlock();
-          if (!jazzEngine.isActive() && sfx.isMuted()) {
-            sfx.ensureUnmuted();
-            syncSoundIcon();
-            showToast('Звук включён · Кристальный джаз', 2200);
-          }
           jazzEngine.toggle();
+        });
+
+        // Наполнение списка болей в модалке «⚡ Я застрял»
+        stuckListEl.innerHTML = '';
+        DIAGNOSIS_CASES.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'stuck-option';
+          const codes = item.route.map(id => (nodeMap.get(id) ? nodeMap.get(id).code : id)).join(' → ');
+          btn.innerHTML = `
+            <span class="stuck-opt-head">
+              <span class="stuck-opt-title">${item.title}</span>
+              <span class="stuck-opt-route">${codes}</span>
+            </span>
+            <span class="stuck-opt-sub">${item.sub}</span>
+          `;
+          btn.addEventListener('click', () => {
+            haptic('select');
+            activateDiagnosis(item.id);
+          });
+          stuckListEl.appendChild(btn);
+        });
+
+        const openStuckPicker = () => {
+          haptic('select');
+          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+          if (xrayState.open) closeXrayModal(true);
+          legendModal.classList.add('hidden');
+          sfx.panelOpen(0);
+          stuckModalEl.classList.remove('hidden');
+          syncTelegramBackButton();
+        };
+
+        btnOpenStuckEl.addEventListener('click', openStuckPicker);
+        document.getElementById('legendOpenStuck').addEventListener('click', openStuckPicker);
+
+        document.getElementById('btnCloseStuck').addEventListener('click', () => {
+          sfx.close();
+          stuckModalEl.classList.add('hidden');
+          syncTelegramBackButton();
+        });
+
+        stuckModalEl.addEventListener('click', (e) => {
+          if (e.target === stuckModalEl) {
+            sfx.close();
+            stuckModalEl.classList.add('hidden');
+            syncTelegramBackButton();
+          }
+        });
+
+        document.getElementById('btnCloseDiag').addEventListener('click', () => {
+          haptic('light');
+          clearDiagnosis(false);
+          sfx.close();
+          if (!floatWin.open) fitGraphToScreen(false);
+          syncTelegramBackButton();
+        });
+
+        document.getElementById('btnDiagToXray').addEventListener('click', () => {
+          haptic('select');
+          const step = (diagnosisState.caseItem && typeof diagnosisState.caseItem.xrayStep === 'number')
+            ? diagnosisState.caseItem.xrayStep
+            : 0;
+          openXrayModal(step);
+        });
+
+        // Интерактивный Рентген задачи
+        btnOpenXrayEl.addEventListener('click', () => {
+          haptic('select');
+          if (xrayState.open) closeXrayModal(false);
+          else openXrayModal();
+        });
+
+        cardXrayCtaEl.addEventListener('click', () => {
+          haptic('select');
+          openXrayModal(0);
+        });
+
+        document.getElementById('btnCloseXray').addEventListener('click', () => {
+          haptic('light');
+          closeXrayModal(false);
+        });
+
+        xrayModalEl.addEventListener('click', (e) => {
+          if (e.target === xrayModalEl) {
+            closeXrayModal(false);
+          }
+        });
+
+        document.querySelectorAll('#xrayTabs .xray-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            const idx = parseInt(tab.dataset.xrayStep, 10);
+            if (!isNaN(idx) && idx !== xrayState.step) {
+              haptic('select');
+              xrayState.step = idx;
+              renderXrayStep(true);
+            }
+          });
+        });
+
+        document.getElementById('btnXrayPrev').addEventListener('click', () => {
+          if (xrayState.step > 0) {
+            haptic('select');
+            xrayState.step--;
+            renderXrayStep(true);
+          }
+        });
+
+        const copyCurrentXrayPlan = () => {
+          const ok = copyTextToClipboard(buildXrayPlanText());
+          sfx.uiClick(1.16);
+          showToast(ok ? 'План скопирован в буфер' : 'Выдели текст плана вручную для копирования', 2200);
+        };
+
+        document.getElementById('btnXrayCopy').addEventListener('click', copyCurrentXrayPlan);
+
+        document.getElementById('btnXrayNext').addEventListener('click', () => {
+          haptic('select');
+          if (xrayState.step < 4) {
+            xrayState.step++;
+            renderXrayStep(true);
+          } else {
+            copyCurrentXrayPlan();
+          }
+        });
+
+        document.getElementById('btnXrayDemo').addEventListener('click', () => {
+          haptic('select');
+          xrayState.data = Object.assign(createEmptyXrayData(), XRAY_DEMO_DATA);
+          saveXrayData();
+          sfx.uiClick(1.1);
+          renderXrayStep(false);
+          showToast('Подставлен пример · можно редактировать', 2200);
+        });
+
+        const btnXrayReset = document.getElementById('btnXrayReset');
+        btnXrayReset.addEventListener('click', () => {
+          if (!xrayState.resetArmed) {
+            xrayState.resetArmed = true;
+            btnXrayReset.textContent = 'Точно?';
+            btnXrayReset.classList.add('confirm-danger');
+            clearTimeout(xrayState.resetTimer);
+            xrayState.resetTimer = setTimeout(() => {
+              xrayState.resetArmed = false;
+              btnXrayReset.textContent = 'Сброс';
+              btnXrayReset.classList.remove('confirm-danger');
+            }, 3000);
+            return;
+          }
+          clearTimeout(xrayState.resetTimer);
+          xrayState.resetArmed = false;
+          btnXrayReset.textContent = 'Сброс';
+          btnXrayReset.classList.remove('confirm-danger');
+          xrayState.data = createEmptyXrayData();
+          saveXrayData();
+          sfx.close();
+          renderXrayStep(false);
+          showToast('Поля Рентгена очищены', 1800);
         });
 
         document.querySelectorAll('[data-rank-filter]').forEach((btn, idx) => {
           btn.addEventListener('click', () => {
             haptic('select');
+            if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+            if (xrayState.open) closeXrayModal(true);
+            clearDiagnosis(true);
             sfx.uiClick(0.84 + idx * 0.075);
-            stopJazzIfActive();
             if (crownTrace.active) disableCrownTrace();
             cam.preTraceZoom = null;
             rankFilter = btn.dataset.rankFilter;
@@ -4764,8 +6485,8 @@
         let labelModeIdx = 0;
 
         btnToggleLabels.addEventListener('click', () => {
-          stopJazzIfActive();
           haptic('select');
+          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
           sfx.uiClick(1.06);
           labelModeIdx = (labelModeIdx + 1) % labelModes.length;
           const m = labelModes[labelModeIdx];
@@ -4783,8 +6504,11 @@
         });
 
         const startTour = () => {
-          stopJazzIfActive();
           haptic('light');
+          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+          if (xrayState.open) closeXrayModal(true);
+          clearDiagnosis(true);
+          stuckModalEl.classList.add('hidden');
           legendModal.classList.add('hidden');
           if (crownTrace.active) disableCrownTrace();
           rankFilter = 'ALL';
@@ -4795,8 +6519,8 @@
         document.getElementById('legendStartTour').addEventListener('click', startTour);
 
         document.getElementById('btnFitView').addEventListener('click', () => {
-          stopJazzIfActive();
           haptic('select');
+          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
           sfx.uiClick(0.92);
           cam.preTraceZoom = null;
           cam.userZoomLocked = false;
@@ -4804,8 +6528,8 @@
         });
 
         document.getElementById('btnOpenLegend').addEventListener('click', () => {
-          stopJazzIfActive();
           haptic('select');
+          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
           sfx.panelOpen(0);
           legendModal.classList.remove('hidden');
           syncTelegramBackButton();
@@ -4828,7 +6552,7 @@
         window.addEventListener('hashchange', () => {
           const id = resolveNodeBySlug(window.location.hash);
           if (id && id !== selectedId) {
-            stopJazzIfActive();
+            if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
             focusNode(id, true, { silent: true });
           }
         });
@@ -4880,6 +6604,7 @@
             openFloatingCard(selectedId, { refresh: true });
             focusNode(selectedId, false, restoreZoom !== null ? { targetZoom: restoreZoom } : undefined);
           } else {
+            if (diagnosisState.active) clearDiagnosis(true);
             cam.preTraceZoom = cam.animating ? cam.targetZoom : cam.zoom;
             computeCrownTrace(selectedId);
             sfx.crownOn(nodeMap.get(selectedId));
@@ -4891,18 +6616,32 @@
         });
 
         window.addEventListener('keydown', (e) => {
+          const tag = document.activeElement && document.activeElement.tagName;
+          const isEditingText = tag === 'INPUT' || tag === 'TEXTAREA';
           if (e.key === 'Escape') {
-            stopJazzIfActive();
-            if (!legendModal.classList.contains('hidden')) {
+            if (jazzEngine.isActive()) {
+              jazzEngine.stop({ clearSelection: true, fitView: true, toast: 'Джаз остановлен' });
+            } else if (xrayState.open) {
+              closeXrayModal(false);
+            } else if (!stuckModalEl.classList.contains('hidden')) {
+              sfx.close();
+              stuckModalEl.classList.add('hidden');
+              syncTelegramBackButton();
+            } else if (!legendModal.classList.contains('hidden')) {
               sfx.close();
               legendModal.classList.add('hidden');
               syncTelegramBackButton();
             } else if (floatWin.open) {
               closeFloatingCard(false);
+            } else if (diagnosisState.active) {
+              clearDiagnosis(false);
+              sfx.close();
+              fitGraphToScreen(false);
+              syncTelegramBackButton();
             }
-          } else if (floatWin.open && e.key === 'ArrowRight') {
+          } else if (!isEditingText && floatWin.open && e.key === 'ArrowRight') {
             document.getElementById('btnNextNode').click();
-          } else if (floatWin.open && e.key === 'ArrowLeft') {
+          } else if (!isEditingText && floatWin.open && e.key === 'ArrowLeft') {
             document.getElementById('btnPrevNode').click();
           }
         });
@@ -4956,7 +6695,7 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          stopJazzIfActive();
+          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
           sfx.suspend();
           lastFrameTime = 0;
         } else if (!rafId) {
