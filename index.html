@@ -783,6 +783,21 @@
     }
 
     /* Узкие Android-экраны (360–420px) */
+    .hud-btn-jazz-active {
+      border-color: rgba(250, 204, 21, 0.78) !important;
+      color: #fde68a;
+      animation: jazzGlow 2.4s ease-in-out infinite;
+    }
+    .hud-btn-jazz-active.jazz-beat { animation: jazzBeat 0.34s ease-out; }
+    @keyframes jazzGlow {
+      0%, 100% { box-shadow: 0 0 9px rgba(250, 204, 21, 0.26), 0 0 0 1px rgba(0, 216, 255, 0.24); }
+      50% { box-shadow: 0 0 16px rgba(250, 204, 21, 0.40), 0 0 0 1px rgba(0, 216, 255, 0.48); }
+    }
+    @keyframes jazzBeat {
+      0% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.72), 0 0 0 2px rgba(0, 216, 255, 0.60); }
+      100% { box-shadow: 0 0 9px rgba(250, 204, 21, 0.26), 0 0 0 1px rgba(0, 216, 255, 0.24); }
+    }
+
     @media (max-width: 420px) {
       .hud-top { left: 8px; right: 8px; gap: 5px; }
       .hud-brand { flex: 1; max-width: none; padding: 6px 8px; gap: 6px; }
@@ -793,7 +808,15 @@
       .hud-btn-icon { width: 31px; font-size: 13px; }
       .hud-btn-label { width: 31px; padding: 0; }
       .hud-btn-label .lbl-text { display: none; }
-      .hud-btn-tour { padding: 0 7px; font-size: 10px; gap: 3px; }
+      .hud-btn-tour { padding: 0 6px; font-size: 10px; gap: 3px; }
+      .hud-btn-icon, .hud-btn-label { width: 29px; }
+    }
+    @media (max-width: 380px) {
+      .hud-top { left: 6px; right: 6px; }
+      .hud-brand { padding: 6px 5px; gap: 0; }
+      .brand-dot { display: none; }
+      .brand-title { font-size: 11px; letter-spacing: -0.01em; }
+      .brand-sub { font-size: 8.5px; letter-spacing: -0.04em; }
     }
 
     /* Защита от системного свайпа «Назад» на Android + лёгкий blur */
@@ -858,6 +881,13 @@
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
           <line x1="23" y1="9" x2="17" y2="15"></line>
           <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <button id="btnToggleJazz" type="button" class="hud-glass hud-btn hud-btn-icon" title="Кристальный джаз (вкл/выкл)" aria-label="Кристальный джаз" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
+          <circle cx="7" cy="18" r="3"></circle>
+          <path d="M10 18V4c2 3 6 3 7 7"></path>
+          <path d="M14 18q2-3 4 0t4 0"></path>
         </svg>
       </button>
       <button id="btnStartTour" type="button" class="hud-glass hud-btn hud-btn-tour" title="Пройти путь от E-01 до S+">
@@ -1261,7 +1291,7 @@
           const scale = 0.84 / peak;
           for (let i = 0; i < len; i++) data[i] *= scale;
 
-          if (pluckCache.size > 96) {
+          if (pluckCache.size > 140) {
             const firstKey = pluckCache.keys().next().value;
             pluckCache.delete(firstKey);
           }
@@ -1403,7 +1433,24 @@
           return 7;
         }
 
+        // Фиксированные пресеты артикуляции: стабильные ключи pluckCache
+        const ART_PRESETS = {
+          bass:   { ringSec: 0.94, brightness: 0.22, gain: 0.27, body: true,  halo: false, wet: 0.62 },
+          ghost:  { ringSec: 0.34, brightness: 0.22, gain: 0.11, body: false, halo: false, wet: 0.44 },
+          melody: { ringSec: 0.60, brightness: 0.38, gain: 0.22, body: true,  halo: false, wet: 0.66 },
+          accent: { ringSec: 0.78, brightness: 0.50, gain: 0.27, body: true,  halo: true,  wet: 0.80 }
+        };
+
         return {
+          getTime() { return audioCtx ? audioCtx.currentTime : 0; },
+          isRunning() { return Boolean(audioCtx && audioCtx.state === 'running'); },
+          ensureUnmuted() {
+            if (!muted) return false;
+            muted = false;
+            try { window.localStorage.setItem(STORAGE_KEY, '0'); } catch (_) {}
+            ensureContext();
+            return true;
+          },
           unlock() {
             ensureContext();
           },
@@ -1417,23 +1464,26 @@
           suspend() {
             try { if (audioCtx && audioCtx.state === 'running') audioCtx.suspend(); } catch (_) {}
           },
-          nodeTap(nodeOrIdx) {
+          nodeTap(nodeOrIdx, opts) {
+            const baseDelay = opts && opts.delay ? opts.delay : 0;
+            const art = opts && opts.art ? ART_PRESETS[opts.art] : null;
+            const crownFull = !opts || opts.crownFull !== false;
             const idx = resolveNodeIndex(nodeOrIdx);
             const progress = idx / (NODE_SCALE_HZ.length - 1);
             const baseFreq = NODE_SCALE_HZ[idx];
             const brightness = 0.28 + progress * 0.36;
             const ringSec = 0.58 + progress * 0.24;
 
-            playStringFreq(baseFreq, {
+            playStringFreq(baseFreq, Object.assign({ delay: baseDelay }, art || {
               ringSec: ringSec,
               brightness: brightness,
               gain: 0.29 - progress * 0.03,
               wet: 0.65 + progress * 0.25
-            });
+            }));
 
-            if (idx >= 10 && idx < NODE_SCALE_HZ.length - 1) {
+            if (idx >= 10 && idx < NODE_SCALE_HZ.length - 1 && !(opts && opts.art === 'ghost')) {
               playStringFreq(baseFreq * 0.5, {
-                delay: 0.022,
+                delay: baseDelay + 0.022,
                 ringSec: 0.64,
                 brightness: 0.26,
                 gain: 0.11,
@@ -1443,11 +1493,11 @@
               });
             }
 
-            if (idx === NODE_SCALE_HZ.length - 1) {
-              playStringFreq(220.00, { delay: 0.00, ringSec: 0.95, brightness: 0.30, gain: 0.16, halo: false, wet: 0.80 });
-              playStringFreq(329.63, { delay: 0.038, ringSec: 0.90, brightness: 0.38, gain: 0.16, halo: false, wet: 0.86 });
-              playStringFreq(493.88, { delay: 0.078, ringSec: 0.88, brightness: 0.44, gain: 0.15, halo: false, wet: 0.92 });
-              playStringFreq(659.25, { delay: 0.118, ringSec: 0.85, brightness: 0.46, gain: 0.13, body: false, wet: 0.98 });
+            if (idx === NODE_SCALE_HZ.length - 1 && crownFull) {
+              playStringFreq(220.00, { delay: baseDelay + 0.00, ringSec: 0.95, brightness: 0.30, gain: 0.16, halo: false, wet: 0.80 });
+              playStringFreq(329.63, { delay: baseDelay + 0.038, ringSec: 0.90, brightness: 0.38, gain: 0.16, halo: false, wet: 0.86 });
+              playStringFreq(493.88, { delay: baseDelay + 0.078, ringSec: 0.88, brightness: 0.44, gain: 0.15, halo: false, wet: 0.92 });
+              playStringFreq(659.25, { delay: baseDelay + 0.118, ringSec: 0.85, brightness: 0.46, gain: 0.13, body: false, wet: 0.98 });
             }
           },
           panelOpen(delaySec) {
@@ -2153,7 +2203,7 @@
         cam.glideTime = 0;
       }
 
-      function startCamGlide(tx, ty, tz) {
+      function startCamGlide(tx, ty, tz, customSmoothTime) {
         const safeZoom = Math.min(2.2, Math.max(0.26, tz));
         const screenDist = Math.hypot((tx - cam.x) * cam.zoom, (ty - cam.y) * cam.zoom);
         const zoomDelta = Math.abs(Math.log(safeZoom / Math.max(0.05, cam.zoom)));
@@ -2176,7 +2226,7 @@
         cam.targetX = tx;
         cam.targetY = ty;
         cam.targetZoom = safeZoom;
-        cam.smoothTime = Math.min(0.46, Math.max(0.30, 0.29 + screenDist / 2400 + zoomDelta * 0.18));
+        cam.smoothTime = customSmoothTime || Math.min(0.46, Math.max(0.30, 0.29 + screenDist / 2400 + zoomDelta * 0.18));
         cam.animating = true;
       }
 
@@ -2758,6 +2808,7 @@
           }
         }
         const hasFocusMode = Boolean(selectedId || crownTrace.active);
+        const jazzOn = jazzEngine.isActive();
 
         for (let i = 0; i < nodeList.length; i++) {
           const n = nodeList[i];
@@ -2768,8 +2819,8 @@
           const awake = visualClock >= n.visWakeAt;
 
           let tAlpha = 1;
-          if (crownTrace.active) tAlpha = isInTrace ? 1 : 0.16;
-          else if (selectedId) tAlpha = (isSelected || isNeighbor) ? 1 : 0.22;
+          if (crownTrace.active) tAlpha = isInTrace ? 1 : (jazzOn ? 0.20 : 0.16);
+          else if (selectedId) tAlpha = (isSelected || isNeighbor) ? 1 : (jazzOn ? 0.32 : 0.22);
           else if (rankFilter !== 'ALL' && n.rank !== rankFilter) tAlpha = 0.20;
 
           const tSelect = isSelected ? 1 : 0;
@@ -2817,7 +2868,7 @@
           if (crownTrace.active) {
             tAlpha = isInTrace ? 0.98 : (isConnectedToSelected ? 0.28 : 0.07);
           } else if (selectedId) {
-            tAlpha = isConnectedToSelected ? 0.96 : 0.10;
+            tAlpha = isConnectedToSelected ? 0.96 : (jazzOn ? 0.16 : 0.10);
           } else if (!matchesFilter) {
             tAlpha = 0.12;
           }
@@ -2842,6 +2893,8 @@
               tLabelAlpha = (matchesFilter ? 0.48 : 0.12) * zoomFade;
             }
           }
+
+          if (jazzOn) tLabelAlpha = 0;
 
           if (awake) {
             const wireRise = 0.092;
@@ -4051,6 +4104,7 @@
          ----------------------------------------------------------------------- */
       function onCanvasPointerDown(sx, sy) {
         sfx.unlock();
+        stopJazzIfActive();
         pointerState.startScreenX = sx;
         pointerState.startScreenY = sy;
         pointerState.lastScreenX = sx;
@@ -4165,6 +4219,7 @@
 
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
+        stopJazzIfActive();
         stopCamAnim();
         cam.preTraceZoom = null;
         cam.userZoomLocked = true;
@@ -4186,6 +4241,7 @@
           const t0 = e.touches[0];
           onCanvasPointerDown(t0.clientX, t0.clientY);
         } else if (e.touches.length === 2) {
+          stopJazzIfActive();
           pointerState.draggingNode = null;
           pointerState.dragSoundPlayed = false;
           pointerState.lastTensionStretch = 0;
@@ -4358,6 +4414,294 @@
       /* -----------------------------------------------------------------------
          12. ВСЕ КНОПКИ И НАВИГАЦИЯ (ПОЛНАЯ ПРИВЯЗКА)
          ----------------------------------------------------------------------- */
+      /* -----------------------------------------------------------------------
+         12.5. КРИСТАЛЬНЫЙ ДЖАЗ: МУЗЫКУ ИГРАЮТ САМИ 19 УЗЛОВ
+         ----------------------------------------------------------------------- */
+      const jazzEngine = (function () {
+        // t: допустимые ступени, col: цветные (7 / 9 / 11 / maj7 / 6)
+        const chord = (bass, t, col) => ({ bass: bass.split(' '), t: t.split(' '), col: col.split(' ') });
+        const CHORDS = {
+          'Am9':    chord('e1 d3', 'c1 c3 c4 b1 b2 b3 a1 a2 s1', 'c1 c3 b1 b3 a1'),
+          'Em11':   chord('d3 e2', 'c1 c2 c3 b1 b2 b3 b4 a1 a3', 'c2 b1 b4 a3'),
+          'D9sus4': chord('d2 e1', 'c1 c4 b1 b2 b3 b4 a2 a3 s1', 'c1 c4 b2 b3 a2 s1'),
+          'Cmaj9':  chord('d1 c1', 'd3 c3 c4 b1 b2 b3 b4 a1 a3 s2', 'c3 b1 b4 a1 a3'),
+          'G6/9':   chord('c1 e2', 'd2 d3 c2 c3 b1 b2 b3 b4 a1 s2', 'd3 c2 b2 b4')
+        };
+        // A (0–3) · A' (4–7) · B (8–11) · A" (12–15)
+        const FORM = ('Am9 Em11 D9sus4 G6/9 Am9 Cmaj9 D9sus4 Em11 ' +
+                      'Cmaj9 G6/9 D9sus4 Am9 Am9 D9sus4 Em11 Am9').split(' ');
+        // Двухтактовые ячейки: доля + B бас, g ghost, m мелодия, A акцент
+        const SCENES = [
+          { name: 'Midnight Rubato', bpm: 66, sw: 0.56, cells: [
+            ['0B 1.5m 2.5m', '1m 1.83g 2.5A'],
+            ['0B 2m 3.5A', '1.5m']] },
+          { name: 'Cool Swing', bpm: 90, sw: 0.60, cells: [
+            ['0B 1.5m 2m 3.5A', '1m 1.5g 2.5m'],
+            ['0B 1m 1.5m 2.5A', '0.5g 1.5m 3m']] },
+          { name: 'Silk Flow', bpm: 98, sw: 0.58, cells: [
+            ['0B 0.5g 1m 1.5m 2m 2.5g 3m', '0.5m 1m 1.67g 2A'],
+            ['0B 1.33g 1.67g 2m 2.5m 3.5A', '1m 1.5g 2m 3m']] },
+          { name: 'Velvet Ballad', bpm: 74, sw: 0.58, cells: [
+            ['0B 1.5m 2m 3.5A', '2m 2.83g 3m'],
+            ['0B 1m 2.67g 3A', '1.5m 2.5m']] }
+        ];
+        const ARTS = { B: 'bass', g: 'ghost', m: 'melody', A: 'accent' };
+        const KICK = { ghost: 1.2, melody: 2.0, bass: 2.8, accent: 3.0 };
+        const LOOKAHEAD = 0.14;
+
+        // Смежность реальных связей графа
+        const adj = new Map();
+        nodeList.forEach(n => adj.set(n.id, new Set()));
+        edgeList.forEach(e => { adj.get(e.from).add(e.to); adj.get(e.to).add(e.from); });
+        const ix = id => nodeMap.get(id).index;
+
+        const hudSub = document.getElementById('hudSubText');
+        const hudSubDefault = hudSub.textContent;
+        const btn = document.getElementById('btnToggleJazz');
+        btn.addEventListener('animationend', () => btn.classList.remove('jazz-beat'));
+
+        let active = false, timer = null, crownOn = false;
+        let barNo = 0, bar = null, pos = 0, barStart = null;
+        let last = 'e1', prev2 = null, goal = null, lastArt = null, visPrev = null;
+        let motif = {};
+        const queue = [];
+
+        function best(ids, art, target, col) {
+          const p = ix(last);
+          let pickId = ids[0], top = -Infinity;
+          ids.forEach(id => {
+            const i = ix(id), d = Math.abs(i - p);
+            const score = (d === 0 ? -9 : d <= 3 ? 3.5 - d * 0.5 : (3 - d) * 1.5)
+              - Math.abs(i - target) * 0.6
+              + (adj.get(last).has(id) ? 2.2 : 0)
+              + (col.indexOf(id) >= 0 ? (art === 'accent' ? 2 : 0.8) : 0)
+              - (id === prev2 ? 2.5 : 0)
+              + Math.random() * 1.5;
+            if (score > top) { top = score; pickId = id; }
+          });
+          return pickId;
+        }
+
+        function choose(ch, art, target) {
+          // не больше 3 ступеней за шаг: волна, а не пинг-понг
+          const wave = ix(last) + Math.max(-3, Math.min(3, target - ix(last)));
+          if (art === 'ghost') {
+            // опевание: ghost соседней ступенью подводит к цветной цели
+            goal = best(ch.col, 'accent', wave, ch.col);
+            const near = ch.t.filter(id => id !== goal && id !== last)
+              .sort((a, b) => Math.abs(ix(a) - ix(goal)) - Math.abs(ix(b) - ix(goal)));
+            return near[0];
+          }
+          if (art === 'accent' && lastArt === 'ghost' && Math.random() < 0.15) return last;
+          if (goal && ch.t.indexOf(goal) >= 0 && goal !== last) return goal;
+          return best(ch.t, art, wave, ch.col);
+        }
+
+        function buildBar() {
+          const b = barNo % 16;
+          const chorus = Math.floor(barNo / 16);
+          const part = Math.floor(b / 4);
+          const sc = SCENES[chorus % 4];
+          const crownChorus = chorus % 2 === 1; // S+ раз в 2 хоруса
+          const prevBpm = chorus ? SCENES[(chorus - 1) % 4].bpm : sc.bpm;
+          const bpm = b < 2 ? prevBpm + (sc.bpm - prevBpm) * (b + 1) / 3 : sc.bpm;
+          const spb = 60 / bpm;
+          const rit = b === 15 ? 0.06 : 0;
+          const at = beat => {
+            const f = beat % 1;
+            const x = Math.abs(f - 0.5) < 0.01 ? beat - f + sc.sw : beat;
+            return x * spb * (1 + rit * x);
+          };
+          const name = FORM[b];
+          const ch = CHORDS[name];
+          const half = Math.floor((b % 4) / 2);
+          let cell = sc.cells[part === 2 ? 1 - half : half][b % 2];
+          if (b === 15) cell = '0B 1.5m 2.5A';
+          if (crownChorus && b === 10) cell = '0m:a2 1m:s1 2A:sp';
+          if (crownChorus && b === 11) cell = '1.5g:s1 3g:a1';
+
+          const contour = [
+            [7, 9, 8, 6],
+            [8, 10, 9, 7],
+            crownChorus ? [12, 15, 15, 11] : [10, 12, 14, 11],
+            [9, 8, 6, 3]
+          ][part][b % 4];
+
+          const tokens = cell.split(' ');
+          const events = tokens.map((tok, k) => {
+            const art = ARTS[tok.split(':')[0].slice(-1)];
+            let id = tok.split(':')[1];
+            if (!id && art === 'bass') {
+              id = crownChorus && b === 12 ? 'e1' : ch.bass[((b >> 1) + chorus) % 2]; // петля sp → e1
+              goal = null;
+            }
+            if (!id) {
+              let target = contour - (b % 2 && k === tokens.length - 1 ? 3 : 0);
+              const key = (b % 4) + ':' + k;
+              if (part === 1 && motif[key] !== undefined) target = motif[key] + 2; // ответ на мотив A
+              id = choose(ch, art, target);
+              if (part === 0) motif[key] = ix(id);
+            }
+            if (art !== 'ghost' && id === goal) goal = null;
+            prev2 = last;
+            last = id;
+            lastArt = art;
+            const isCrown = id === 'sp';
+            return {
+              t: at(parseFloat(tok)),
+              jit: (Math.random() * 2 - 1) * (art === 'ghost' ? 0.01 : 0.007),
+              node: nodeMap.get(id), art: art, sc: sc,
+              crown: isCrown,
+              hold: crownChorus && b === 11,
+              label: '♪ ' + sc.name + ' · ' + (isCrown || (crownChorus && b === 11) ? '✦ S+' : name)
+            };
+          });
+          const dur = at(4);
+          events.forEach((ev, k) => {
+            ev.gap = (k + 1 < events.length ? events[k + 1].t : dur) - ev.t;
+          });
+          bar = { events: events, dur: dur };
+          pos = 0;
+        }
+
+        function schedule() {
+          if (!active || !sfx.isRunning()) return;
+          const now = sfx.getTime();
+          if (barStart === null) barStart = now + 0.08;
+          for (let guard = 0; guard < 8; guard++) {
+            if (pos >= bar.events.length) {
+              const nextStart = barStart + bar.dur;
+              if (nextStart > now + LOOKAHEAD) break;
+              barStart = nextStart;
+              barNo++;
+              buildBar();
+            }
+            const ev = bar.events[pos];
+            let when = barStart + ev.t;
+            if (when < now - 0.25) { // после лага сдвигаем сетку, без «пулемёта»
+              barStart += now + 0.05 - when;
+              when = now + 0.05;
+            }
+            if (when > now + LOOKAHEAD) break;
+            const delay = Math.max(0, when + ev.jit - now);
+            sfx.nodeTap(ev.node, { delay: delay, art: ev.art, crownFull: ev.crown });
+            queue.push({ when: now + delay, ev: ev });
+            pos++;
+          }
+        }
+
+        function fire(ev) {
+          const n = ev.node;
+          // микро-импульс струны вдоль вектора прилёта (или по касательной)
+          let dx = visPrev ? n.x - visPrev.x : 0;
+          let dy = visPrev ? n.y - visPrev.y : 0;
+          if (Math.hypot(dx, dy) < 1) { dx = 1; dy = 0.35; }
+          const len = Math.hypot(dx, dy);
+          n.vx += (dx / len) * KICK[ev.art];
+          n.vy += (dy / len) * KICK[ev.art];
+          const travel = visPrev ? len : 0;
+          visPrev = n;
+          hudSub.textContent = ev.label;
+
+          if (ev.art === 'accent') {
+            btn.classList.remove('jazz-beat');
+            void btn.offsetWidth;
+            btn.classList.add('jazz-beat');
+          }
+          if (ev.crown) {
+            crownOn = true;
+            selectedId = 'sp';
+            computeCrownTrace('sp');
+            triggerFocusWave('sp', true);
+            fitNodesToScreen(nodeList, false);
+            cam.smoothTime = 0.92;
+            return;
+          }
+          if (ev.hold && crownOn) return;
+          if (crownOn) { crownOn = false; disableCrownTrace(); }
+          selectedId = n.id;
+          triggerFocusWave(n.id, false);
+          if (ev.art === 'ghost') return; // камера не суетится на призрачных нотах
+
+          const small = vw < 640;
+          let zoom = (small ? 0.56 : 0.72) + (ev.sc.bpm < 70 ? 0.03 : 0);
+          if (travel > 300) zoom *= 0.91;
+          zoom = Math.max(small ? 0.50 : 0.64, Math.min(small ? 0.60 : 0.78, zoom));
+          const smooth = Math.max(0.56, Math.min(0.92, 0.46 + ev.gap * 0.22 + (98 - ev.sc.bpm) * 0.004));
+          startCamGlide(n.x * 0.72, n.y * 0.72, zoom, smooth);
+        }
+
+        function tickVisuals() {
+          if (!active) return;
+          const limit = sfx.getTime() + 0.015;
+          while (queue.length && queue[0].when <= limit) fire(queue.shift().ev);
+        }
+
+        function setUi(on) {
+          btn.classList.toggle('hud-btn-jazz-active', on);
+          btn.classList.remove('jazz-beat');
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (!on) hudSub.textContent = hudSubDefault;
+        }
+
+        function start() {
+          if (active) return;
+          if (floatWin.open) closeFloatingCard(true);
+          legendModal.classList.add('hidden');
+          syncTelegramBackButton();
+          rankFilter = 'ALL';
+          updateRankPills();
+          if (crownTrace.active) disableCrownTrace();
+          selectedId = null;
+          cam.userZoomLocked = false;
+          cam.preTraceZoom = null;
+
+          active = true;
+          barNo = 0;
+          barStart = null;
+          last = 'e1';
+          prev2 = goal = lastArt = visPrev = null;
+          motif = {};
+          queue.length = 0;
+          buildBar();
+          setUi(true);
+          hudSub.textContent = '♪ ' + SCENES[0].name + ' · ' + FORM[0];
+          timer = setInterval(schedule, 36);
+          schedule();
+        }
+
+        function stop(opts) {
+          if (!active) return;
+          const cfg = opts || {};
+          active = false;
+          clearInterval(timer);
+          timer = null;
+          queue.length = 0;
+          if (crownOn) { crownOn = false; disableCrownTrace(); }
+          stopCamAnim();
+          selectedId = null;
+          triggerFocusWave(null, false);
+          setUi(false);
+          if (cfg.fit) fitGraphToScreen(false);
+          if (cfg.toast) showToast('Джаз остановлен', 1600);
+        }
+
+        return {
+          start: start,
+          stop: stop,
+          toggle() {
+            if (active) stop({ fit: true, toast: true });
+            else start();
+          },
+          isActive() { return active; },
+          tickVisuals: tickVisuals
+        };
+      })();
+
+      function stopJazzIfActive() {
+        if (jazzEngine.isActive()) jazzEngine.stop();
+      }
+
       function setupControls() {
         const btnToggleSound = document.getElementById('btnToggleSound');
         const iconSoundOn = document.getElementById('iconSoundOn');
@@ -4373,15 +4717,28 @@
         syncSoundIcon();
 
         btnToggleSound.addEventListener('click', () => {
+          stopJazzIfActive();
           const nowMuted = sfx.toggleMute();
           syncSoundIcon();
           showToast(nowMuted ? 'Звук выключен' : 'Звук включён', 1800);
+        });
+
+        document.getElementById('btnToggleJazz').addEventListener('click', () => {
+          haptic('select');
+          sfx.unlock();
+          if (!jazzEngine.isActive() && sfx.isMuted()) {
+            sfx.ensureUnmuted();
+            syncSoundIcon();
+            showToast('Звук включён · Кристальный джаз', 2200);
+          }
+          jazzEngine.toggle();
         });
 
         document.querySelectorAll('[data-rank-filter]').forEach((btn, idx) => {
           btn.addEventListener('click', () => {
             haptic('select');
             sfx.uiClick(0.84 + idx * 0.075);
+            stopJazzIfActive();
             if (crownTrace.active) disableCrownTrace();
             cam.preTraceZoom = null;
             rankFilter = btn.dataset.rankFilter;
@@ -4407,6 +4764,7 @@
         let labelModeIdx = 0;
 
         btnToggleLabels.addEventListener('click', () => {
+          stopJazzIfActive();
           haptic('select');
           sfx.uiClick(1.06);
           labelModeIdx = (labelModeIdx + 1) % labelModes.length;
@@ -4425,6 +4783,7 @@
         });
 
         const startTour = () => {
+          stopJazzIfActive();
           haptic('light');
           legendModal.classList.add('hidden');
           if (crownTrace.active) disableCrownTrace();
@@ -4436,6 +4795,7 @@
         document.getElementById('legendStartTour').addEventListener('click', startTour);
 
         document.getElementById('btnFitView').addEventListener('click', () => {
+          stopJazzIfActive();
           haptic('select');
           sfx.uiClick(0.92);
           cam.preTraceZoom = null;
@@ -4444,6 +4804,7 @@
         });
 
         document.getElementById('btnOpenLegend').addEventListener('click', () => {
+          stopJazzIfActive();
           haptic('select');
           sfx.panelOpen(0);
           legendModal.classList.remove('hidden');
@@ -4467,6 +4828,7 @@
         window.addEventListener('hashchange', () => {
           const id = resolveNodeBySlug(window.location.hash);
           if (id && id !== selectedId) {
+            stopJazzIfActive();
             focusNode(id, true, { silent: true });
           }
         });
@@ -4530,6 +4892,7 @@
 
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
+            stopJazzIfActive();
             if (!legendModal.classList.contains('hidden')) {
               sfx.close();
               legendModal.classList.add('hidden');
@@ -4582,6 +4945,7 @@
         const dt = lastFrameTime ? Math.min(0.05, Math.max(0.001, (ts - lastFrameTime) * 0.001)) : (1 / 60);
         lastFrameTime = ts;
         try {
+          jazzEngine.tickVisuals();
           stepPhysics(dt);
           render(ts);
         } catch (err) {
@@ -4592,6 +4956,7 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
+          stopJazzIfActive();
           sfx.suspend();
           lastFrameTime = 0;
         } else if (!rafId) {
