@@ -103,6 +103,12 @@
       background: linear-gradient(135deg, #fff3b0, #00d8ff);
       box-shadow: 0 0 12px rgba(0, 216, 255, 0.9);
       flex-shrink: 0;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .brand-dot.beat-hit {
+      transform: scale(1.65);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 1), 0 0 28px rgba(0, 216, 255, 0.9);
     }
 
     .brand-text {
@@ -128,7 +134,11 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: color 0.25s ease;
+      transition: color 0.15s ease;
+    }
+
+    .brand-sub.pulse-on {
+      color: #fde047;
     }
 
     .hud-actions {
@@ -150,7 +160,7 @@
       font-size: 11px;
       font-weight: 700;
       color: #cbd5e1;
-      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease, box-shadow 0.2s ease;
+      transition: transform 0.12s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease, box-shadow 0.12s ease;
     }
 
     .hud-btn:hover {
@@ -160,7 +170,7 @@
     }
 
     .hud-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
 
     .hud-btn-icon {
@@ -190,27 +200,26 @@
       color: #64748b;
     }
 
-    .hud-btn-jazz-active {
-      border-color: rgba(250, 204, 21, 0.78);
-      background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(0, 216, 255, 0.14));
+    .hud-btn-pulse-active {
+      border-color: rgba(250, 204, 21, 0.82);
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(0, 216, 255, 0.20));
       color: #fef08a;
-      box-shadow: 0 0 16px rgba(250, 204, 21, 0.26), 0 0 10px rgba(0, 216, 255, 0.20);
-      animation: jazzBreath 2.6s ease-in-out infinite;
+      animation: pulseBreath 1.4s ease-in-out infinite;
     }
 
-    .hud-btn-jazz-active.jazz-beat {
+    .hud-btn-pulse-active.pulse-beat {
       border-color: #fde047;
-      animation: jazzBeat 0.34s ease-out;
+      animation: pulseBeat 0.24s ease-out;
     }
 
-    @keyframes jazzBreath {
-      0%, 100% { box-shadow: 0 0 12px rgba(250, 204, 21, 0.22), 0 0 8px rgba(0, 216, 255, 0.16); }
-      50% { box-shadow: 0 0 19px rgba(250, 204, 21, 0.38), 0 0 14px rgba(0, 216, 255, 0.30); }
+    @keyframes pulseBreath {
+      0%, 100% { box-shadow: 0 0 14px rgba(250, 204, 21, 0.28), 0 0 10px rgba(0, 216, 255, 0.22); }
+      50% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.48), 0 0 18px rgba(0, 216, 255, 0.36); }
     }
 
-    @keyframes jazzBeat {
-      0% { box-shadow: 0 0 24px rgba(250, 204, 21, 0.68), 0 0 14px rgba(0, 216, 255, 0.45); }
-      100% { box-shadow: 0 0 12px rgba(250, 204, 21, 0.22), 0 0 8px rgba(0, 216, 255, 0.16); }
+    @keyframes pulseBeat {
+      0% { transform: scale(1.12); box-shadow: 0 0 26px rgba(250, 204, 21, 0.78), 0 0 18px rgba(0, 216, 255, 0.62); }
+      100% { transform: scale(1); box-shadow: 0 0 14px rgba(250, 204, 21, 0.28), 0 0 10px rgba(0, 216, 255, 0.22); }
     }
 
     /* Нижняя панель рангов */
@@ -522,7 +531,7 @@
       line-height: 1.4;
     }
 
-    /* Интерактивный мастер «5-минутный Рентген задачи» */
+    /* Интерактивный мастер «Рентген задачи» */
     #xrayModal {
       z-index: 52;
     }
@@ -1436,7 +1445,7 @@
   <!-- Верхний HUD -->
   <header class="hud-top">
     <div class="hud-glass hud-brand">
-      <div class="brand-dot"></div>
+      <div id="brandDot" class="brand-dot"></div>
       <div class="brand-text">
         <h1 class="brand-title">Карта Декомпозиции</h1>
         <p id="hudSubText" class="brand-sub">От хаоса к ясным шагам · E → S+</p>
@@ -1459,11 +1468,11 @@
           <line x1="17" y1="9" x2="23" y2="15"></line>
         </svg>
       </button>
-      <button id="btnToggleJazz" type="button" class="hud-glass hud-btn hud-btn-icon" title="Кристальный джаз (вкл/выкл)" aria-label="Кристальный джаз" aria-pressed="false">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
-          <circle cx="7" cy="18" r="3"></circle>
-          <path d="M10 18V4c2 3 6 3 7 7"></path>
-          <path d="M14 18q2-3 4 0t4 0"></path>
+      <button id="btnTogglePulse" type="button" class="hud-glass hud-btn hud-btn-icon" title="Pulse Mode (вкл/выкл)" aria-label="Pulse Mode" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
         </svg>
       </button>
       <button id="btnStartTour" type="button" class="hud-glass hud-btn hud-btn-tour" title="Пройти путь от E-01 до S+">
@@ -1628,7 +1637,7 @@
       </div>
 
       <p style="margin:0;font-size:11.5px;color:#94a3b8;">
-        <strong style="color:#cbd5e1;">Жесты:</strong> потяни любой кирпич пальцем (упругий эффект тенсегрити), 1 палец по фону — сдвиг, 2 пальца — зум. Окно карточки можно двигать за шапку, менять размер кнопкой <strong style="color:#cbd5e1;">⤢</strong> или за правый нижний уголок.
+        <strong style="color:#cbd5e1;">Жесты:</strong> потяни любой кирпич пальцем (упругий эффект тенсегрити), 1 палец по фону — сдвиг, 2 пальца — зум. Окно карточки можно двигать за шапку, менять размер кнопкой <strong style="color:#cbd5e1;">⤢</strong> или за правый нижний уголок. Нажми <strong style="color:#fde047;">♪</strong>, чтобы включить <strong>Pulse Mode</strong>.
       </p>
 
       <button id="legendOpenStuck" type="button" class="modal-cta-secondary">
@@ -1723,7 +1732,7 @@
       function haptic() {}
 
       /* -----------------------------------------------------------------------
-         0.5. ВОЛШЕБНЫЙ ЗВУКОВОЙ ДВИЖОК (Web Audio API · Кристальная арфа и натяжение)
+         0.5. ЗВУКОВОЙ ДВИЖОК (Кристальная арфа + процедурный синтезатор бита и баса)
          ----------------------------------------------------------------------- */
       const sfx = (function () {
         const STORAGE_KEY = 'decomp_map_sound_muted';
@@ -1731,6 +1740,7 @@
         let masterGain = null;
         let reverbBus = null;
         let noiseBuf = null;
+        let drumNoiseBuf = null;
         const pluckCache = new Map();
         let muted = false;
 
@@ -1761,16 +1771,16 @@
           880.00  // 18: S+   (A5 + тёплое созвучие короны)
         ];
 
-        // 4 фиксированных пресета артикуляции для джазового движка (кэшируются без дрейфа)
-        const JAZZ_ART_PRESETS = {
+        // 4 фиксированных пресета артикуляции для Pulse Mode (кэшируются без дрейфа)
+        const ART_PRESETS = {
           bass:   { ringSec: 0.94, brightness: 0.22, gain: 0.27, body: true,  halo: false, wet: 0.62 },
           ghost:  { ringSec: 0.34, brightness: 0.22, gain: 0.11, body: false, halo: false, wet: 0.44 },
           melody: { ringSec: 0.60, brightness: 0.38, gain: 0.22, body: true,  halo: false, wet: 0.66 },
           accent: { ringSec: 0.78, brightness: 0.50, gain: 0.27, body: true,  halo: true,  wet: 0.80 }
         };
 
-        // Ступени консонантных обертонов натяжения (0..4)
-        const TENSION_RATIOS = [0.75, 1.0, 1.25, 1.5, 2.0];
+        // Сдержанные консонантные ступени натяжения струны при оттягивании узла (0..4)
+        const TENSION_RATIOS = [1.0, 1.125, 1.25, 1.333, 1.5];
 
         function buildVelvetImpulse(ac) {
           const sr = ac.sampleRate || 44100;
@@ -1803,26 +1813,26 @@
             if (!audioCtx) {
               audioCtx = new Ctx();
               masterGain = audioCtx.createGain();
-              masterGain.gain.value = 0.24;
+              masterGain.gain.value = 0.28;
 
               const hiPass = audioCtx.createBiquadFilter();
               hiPass.type = 'highpass';
-              hiPass.frequency.value = 65;
+              hiPass.frequency.value = 42;
 
               const silkCut = audioCtx.createBiquadFilter();
               silkCut.type = 'lowpass';
-              silkCut.frequency.value = 2350;
+              silkCut.frequency.value = 4200;
               silkCut.Q.value = 0.6;
 
               reverbBus = audioCtx.createGain();
-              reverbBus.gain.value = 0.36;
+              reverbBus.gain.value = 0.34;
 
               if (typeof audioCtx.createConvolver === 'function') {
                 const conv = audioCtx.createConvolver();
                 conv.buffer = buildVelvetImpulse(audioCtx);
                 const revTone = audioCtx.createBiquadFilter();
                 revTone.type = 'lowpass';
-                revTone.frequency.value = 1850;
+                revTone.frequency.value = 2100;
                 reverbBus.connect(conv);
                 conv.connect(revTone);
                 revTone.connect(masterGain);
@@ -1841,9 +1851,9 @@
 
               if (typeof audioCtx.createDynamicsCompressor === 'function') {
                 const comp = audioCtx.createDynamicsCompressor();
-                comp.threshold.value = -18;
-                comp.knee.value = 16;
-                comp.ratio.value = 4;
+                comp.threshold.value = -14;
+                comp.knee.value = 12;
+                comp.ratio.value = 5;
                 silkCut.connect(comp);
                 comp.connect(audioCtx.destination);
               } else {
@@ -1873,6 +1883,19 @@
             d[i] = b1;
           }
           noiseBuf = buf;
+          return buf;
+        }
+
+        function getDrumNoiseBuffer(ac) {
+          if (drumNoiseBuf && drumNoiseBuf.sampleRate === ac.sampleRate) return drumNoiseBuf;
+          const sr = ac.sampleRate || 44100;
+          const len = Math.floor(sr * 0.28);
+          const buf = ac.createBuffer(1, len, sr);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            d[i] = Math.random() * 2 - 1;
+          }
+          drumNoiseBuf = buf;
           return buf;
         }
 
@@ -1944,7 +1967,7 @@
           const scale = 0.84 / peak;
           for (let i = 0; i < len; i++) data[i] *= scale;
 
-          if (pluckCache.size > 140) {
+          if (pluckCache.size > 180) {
             const firstKey = pluckCache.keys().next().value;
             pluckCache.delete(firstKey);
           }
@@ -1963,8 +1986,8 @@
             const filter = ac.createBiquadFilter();
 
             osc.type = opts.type || 'sine';
-            const fStart = Math.max(55, opts.freq || 330);
-            const fEnd = Math.max(55, opts.freqEnd || fStart);
+            const fStart = Math.max(40, opts.freq || 330);
+            const fEnd = Math.max(40, opts.freqEnd || fStart);
             osc.frequency.setValueAtTime(fStart, now);
             if (fEnd !== fStart) {
               osc.frequency.exponentialRampToValueAtTime(fEnd, now + dur);
@@ -1972,7 +1995,7 @@
             if (opts.detune) osc.detune.setValueAtTime(opts.detune, now);
 
             filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(Math.min(2200, opts.cutoff || 1750), now);
+            filter.frequency.setValueAtTime(Math.min(4800, opts.cutoff || 1750), now);
 
             const peak = Math.max(0.001, opts.gain || 0.14);
             const attack = Math.min(dur * 0.45, opts.attack || 0.014);
@@ -2022,8 +2045,12 @@
 
             const lpf = ac.createBiquadFilter();
             lpf.type = 'lowpass';
-            const hiStart = Math.min(2200, Math.max(320, freq * (3.6 + brightness * 1.4)));
-            const hiEnd = Math.min(1350, Math.max(260, freq * 1.9));
+            const rawHiStart = Math.min(3200, Math.max(320, freq * (3.6 + brightness * 1.4)));
+            const rawHiEnd = Math.min(1650, Math.max(260, freq * 1.9));
+            // Необязательное раскрытие/срез фильтра для живой карбоновой струны на драге
+            const hasCutoffOverride = typeof cfg.cutoffMax === 'number' && cfg.cutoffMax > 0;
+            const hiStart = hasCutoffOverride ? Math.min(3200, Math.max(180, cfg.cutoffMax)) : rawHiStart;
+            const hiEnd = hasCutoffOverride ? Math.max(160, hiStart * 0.62) : rawHiEnd;
             lpf.frequency.setValueAtTime(hiStart, now);
             lpf.frequency.exponentialRampToValueAtTime(hiEnd, now + ringSec * 0.80);
 
@@ -2051,7 +2078,7 @@
                 delay: cfg.delay || 0,
                 gain: vol * (freq < 145 ? 0.28 : 0.24),
                 attack: 0.008,
-                cutoff: Math.min(1400, bodyHz * 2.1),
+                cutoff: Math.min(1600, bodyHz * 2.1),
                 wet: 0.35
               });
             }
@@ -2068,10 +2095,73 @@
                 delay: (cfg.delay || 0) + 0.018,
                 gain: vol * 0.16,
                 attack: 0.042,
-                cutoff: 1650,
+                cutoff: 1950,
                 dry: 0.25,
                 wet: 1.05
               });
+            }
+          } catch (_) {}
+        }
+
+        // Перевод частоты любого узла в тёмный виолончельно-рояльный регистр (110–196 Гц),
+        // чтобы все этажи сохраняли родную ноту и ровно тянулись вверх без скачков и писка
+        function foldToStringRegister(freq) {
+          let f = Math.max(40, freq || 110);
+          while (f > 210) f *= 0.5;
+          while (f < 95) f *= 2;
+          return f;
+        }
+
+        // Сухой матовый механический упор (30% гибрида): вес корпуса + короткий тактильный контакт
+        function playMatteDetent(opts) {
+          const ac = ensureContext();
+          if (!ac || !masterGain) return;
+          try {
+            const cfg = opts || {};
+            const now = ac.currentTime + (cfg.delay || 0);
+
+            // 1. Плотный низкочастотный вес корпуса (thock)
+            if (cfg.bodyGain && cfg.bodyGain > 0.001) {
+              const dur = Math.max(0.012, cfg.bodyDur || 0.036);
+              const osc = ac.createOscillator();
+              const g = ac.createGain();
+              osc.type = 'sine';
+              const f0 = Math.max(40, cfg.freqStart || 105);
+              const f1 = Math.max(32, cfg.freqEnd || 46);
+              osc.frequency.setValueAtTime(f0, now);
+              osc.frequency.exponentialRampToValueAtTime(f1, now + dur);
+
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(cfg.bodyGain, now + 0.003);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+              osc.connect(g);
+              g.connect(masterGain);
+              osc.start(now);
+              osc.stop(now + dur + 0.012);
+            }
+
+            // 2. Сухой фильтрованный контакт из существующего мягкого шумового буфера
+            if (cfg.clickGain && cfg.clickGain > 0.001) {
+              const clickDur = Math.max(0.004, cfg.clickDur || 0.006);
+              const nSrc = ac.createBufferSource();
+              nSrc.buffer = getSoftNoiseBuffer(ac);
+              const bp = ac.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(Math.min(2600, Math.max(180, cfg.clickHz || 920)), now);
+              bp.Q.value = cfg.clickQ !== undefined ? cfg.clickQ : 2.2;
+
+              const ng = ac.createGain();
+              ng.gain.setValueAtTime(0.0001, now);
+              ng.gain.linearRampToValueAtTime(cfg.clickGain, now + 0.0015);
+              ng.gain.exponentialRampToValueAtTime(0.0001, now + clickDur);
+
+              nSrc.connect(bp);
+              bp.connect(ng);
+              ng.connect(masterGain);
+              const offset = Math.random() * 0.08;
+              nSrc.start(now, offset, Math.min(0.06, clickDur + 0.015));
+              nSrc.stop(now + clickDur + 0.015);
             }
           } catch (_) {}
         }
@@ -2116,12 +2206,137 @@
           suspend() {
             try { if (audioCtx && audioCtx.state === 'running') audioCtx.suspend(); } catch (_) {}
           },
+          kick(delaySec, punch) {
+            const ac = ensureContext();
+            if (!ac || !masterGain) return;
+            try {
+              const now = ac.currentTime + (delaySec || 0);
+              const vol = (punch || 1) * 0.58;
+              const osc = ac.createOscillator();
+              const g = ac.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(165, now);
+              osc.frequency.exponentialRampToValueAtTime(46, now + 0.085);
+              osc.frequency.exponentialRampToValueAtTime(34, now + 0.28);
+              g.gain.setValueAtTime(vol, now);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 0.30);
+              osc.connect(g);
+              g.connect(masterGain);
+              osc.start(now);
+              osc.stop(now + 0.32);
+
+              const click = ac.createOscillator();
+              const cg = ac.createGain();
+              click.type = 'triangle';
+              click.frequency.setValueAtTime(1200, now);
+              click.frequency.exponentialRampToValueAtTime(180, now + 0.02);
+              cg.gain.setValueAtTime(vol * 0.28, now);
+              cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+              click.connect(cg);
+              cg.connect(masterGain);
+              click.start(now);
+              click.stop(now + 0.03);
+            } catch (_) {}
+          },
+          snare(delaySec, accent) {
+            const ac = ensureContext();
+            if (!ac || !masterGain) return;
+            try {
+              const now = ac.currentTime + (delaySec || 0);
+              const vol = (accent || 1) * 0.30;
+              const nSrc = ac.createBufferSource();
+              nSrc.buffer = getDrumNoiseBuffer(ac);
+              const bp = ac.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(1850, now);
+              bp.Q.value = 0.8;
+              const ng = ac.createGain();
+              ng.gain.setValueAtTime(vol, now);
+              ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+              nSrc.connect(bp);
+              bp.connect(ng);
+              ng.connect(masterGain);
+              if (reverbBus) ng.connect(reverbBus);
+              nSrc.start(now);
+              nSrc.stop(now + 0.18);
+
+              const body = ac.createOscillator();
+              const bg = ac.createGain();
+              body.type = 'triangle';
+              body.frequency.setValueAtTime(220, now);
+              body.frequency.exponentialRampToValueAtTime(115, now + 0.09);
+              bg.gain.setValueAtTime(vol * 0.65, now);
+              bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.10);
+              body.connect(bg);
+              bg.connect(masterGain);
+              body.start(now);
+              body.stop(now + 0.12);
+            } catch (_) {}
+          },
+          hihat(delaySec, open, vel) {
+            const ac = ensureContext();
+            if (!ac || !masterGain) return;
+            try {
+              const now = ac.currentTime + (delaySec || 0);
+              const dur = open ? 0.16 : 0.048;
+              const vol = (vel || 1) * (open ? 0.13 : 0.095);
+              const nSrc = ac.createBufferSource();
+              nSrc.buffer = getDrumNoiseBuffer(ac);
+              const hp = ac.createBiquadFilter();
+              hp.type = 'highpass';
+              hp.frequency.setValueAtTime(7200, now);
+              const g = ac.createGain();
+              g.gain.setValueAtTime(vol, now);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+              nSrc.connect(hp);
+              hp.connect(g);
+              g.connect(masterGain);
+              nSrc.start(now);
+              nSrc.stop(now + dur + 0.02);
+            } catch (_) {}
+          },
+          synthBass(freq, delaySec, durSec, intensity) {
+            const ac = ensureContext();
+            if (!ac || !masterGain) return;
+            try {
+              const now = ac.currentTime + (delaySec || 0);
+              const dur = Math.max(0.08, durSec || 0.22);
+              const vol = (intensity || 1) * 0.22;
+              const osc1 = ac.createOscillator();
+              const osc2 = ac.createOscillator();
+              osc1.type = 'sawtooth';
+              osc2.type = 'triangle';
+              osc1.frequency.setValueAtTime(freq, now);
+              osc2.frequency.setValueAtTime(freq * 0.5, now);
+              osc1.detune.setValueAtTime(6, now);
+
+              const lpf = ac.createBiquadFilter();
+              lpf.type = 'lowpass';
+              lpf.Q.value = 3.2;
+              lpf.frequency.setValueAtTime(Math.min(1800, freq * 8.5), now);
+              lpf.frequency.exponentialRampToValueAtTime(Math.max(110, freq * 1.9), now + dur * 0.85);
+
+              const g = ac.createGain();
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(vol, now + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+              osc1.connect(lpf);
+              osc2.connect(lpf);
+              lpf.connect(g);
+              g.connect(masterGain);
+              osc1.start(now);
+              osc2.start(now);
+              osc1.stop(now + dur + 0.03);
+              osc2.stop(now + dur + 0.03);
+            } catch (_) {}
+          },
           nodeTap(nodeOrIdx, opts) {
             const idx = resolveNodeIndex(nodeOrIdx);
             const progress = idx / (NODE_SCALE_HZ.length - 1);
             const baseFreq = NODE_SCALE_HZ[idx];
             const baseDelay = (opts && opts.delay) ? opts.delay : 0;
-            const artPreset = (opts && opts.art) ? JAZZ_ART_PRESETS[opts.art] : null;
+            const artPreset = (opts && opts.art) ? ART_PRESETS[opts.art] : null;
             const crownFull = !(opts && opts.crownFull === false);
 
             if (artPreset) {
@@ -2237,81 +2452,136 @@
           },
           grab(nodeOrIdx) {
             const idx = resolveNodeIndex(nodeOrIdx);
-            const f = Math.max(110, Math.min(392, NODE_SCALE_HZ[idx] * 0.75));
+            const f = foldToStringRegister(NODE_SCALE_HZ[idx]);
+            // Снятие тяжести с магнитного упора (30%)
+            playMatteDetent({
+              freqStart: 105,
+              freqEnd: 46,
+              bodyDur: 0.036,
+              bodyGain: 0.22,
+              clickHz: 920,
+              clickQ: 2.4,
+              clickDur: 0.005,
+              clickGain: 0.14
+            });
+            // Приглушённый щипок тугой карбоновой струны (70%, фиксированный пресет 0.24 / 0.16)
             playStringFreq(f, {
-              ringSec: 0.30,
-              brightness: 0.22,
-              gain: 0.13,
+              ringSec: 0.24,
+              brightness: 0.16,
+              cutoffMax: 480,
+              gain: 0.16,
               body: false,
               halo: false,
-              wet: 0.52
+              wet: 0.18
             });
           },
           tensionPluck(nodeOrIdx, tension, stretchingOut, tier) {
             const idx = resolveNodeIndex(nodeOrIdx);
             const t = Math.min(1, Math.max(0, tension || 0));
             const stepIdx = Math.min(TENSION_RATIOS.length - 1, Math.max(0, tier || 0));
-            const base = NODE_SCALE_HZ[idx];
+            const base = foldToStringRegister(NODE_SCALE_HZ[idx]);
+            const freq = Math.min(320, base * TENSION_RATIOS[stepIdx]);
 
-            let freq = base * TENSION_RATIOS[stepIdx];
-            while (freq > 784) freq *= 0.5;
-            while (freq < 130) freq *= 2;
-
-            const vol = stretchingOut ? (0.11 + t * 0.10) : (0.075 + t * 0.055);
-            const bright = stretchingOut ? (0.20 + t * 0.34) : (0.16 + t * 0.18);
-            const ring = stretchingOut ? (0.28 + t * 0.26) : (0.24 + t * 0.16);
-
-            playStringFreq(freq, {
-              ringSec: ring,
-              brightness: bright,
-              gain: vol,
-              body: false,
-              halo: stretchingOut && t > 0.42,
-              wet: 0.52 + t * 0.36
-            });
-
-            if (stretchingOut && t > 0.60) {
-              let shimmerHz = freq * 1.5;
-              if (shimmerHz > 1175) shimmerHz *= 0.5;
-              playTone({
-                type: 'sine',
-                freq: shimmerHz,
-                dur: 0.34,
-                delay: 0.016,
-                gain: 0.022 + (t - 0.60) * 0.035,
-                attack: 0.032,
-                cutoff: 1550,
-                dry: 0.2,
-                wet: 1.0
+            if (stretchingOut) {
+              // Сухая механическая насечка сопротивления (30%)
+              playMatteDetent({
+                freqStart: 88 + t * 34,
+                freqEnd: 44 + t * 14,
+                bodyDur: 0.022,
+                bodyGain: 0.08 + t * 0.08,
+                clickHz: 320 + t * 640,
+                clickQ: 2.0 + t * 1.0,
+                clickDur: 0.010 + t * 0.004,
+                clickGain: 0.09 + t * 0.12
+              });
+              // Раскрытие фильтра карбоновой струны от графита (380 Гц) к тросу (1260 Гц)
+              playStringFreq(freq, {
+                ringSec: 0.24,
+                brightness: 0.16,
+                cutoffMax: 380 + t * 880,
+                gain: 0.13 + t * 0.11,
+                body: false,
+                halo: false,
+                wet: 0.16 + t * 0.14
+              });
+            } else {
+              // Ослабление натяжения без щелчка: тихое глухое трение возврата
+              playStringFreq(freq, {
+                ringSec: 0.24,
+                brightness: 0.16,
+                cutoffMax: 360,
+                gain: 0.055 + t * 0.035,
+                body: false,
+                halo: false,
+                wet: 0.12
               });
             }
           },
           release(nodeOrIdx, tension) {
             const idx = resolveNodeIndex(nodeOrIdx);
             const t = Math.min(1, Math.max(0, tension || 0.2));
-            let base = NODE_SCALE_HZ[idx];
-            if (base > 587) base *= 0.5;
+            const base = foldToStringRegister(NODE_SCALE_HZ[idx]);
 
-            playStringFreq(base, {
-              ringSec: 0.42 + t * 0.32,
-              brightness: 0.24 + t * 0.24,
-              gain: 0.14 + t * 0.09,
-              body: t > 0.25,
-              halo: t > 0.35,
-              wet: 0.68
-            });
-
-            if (t > 0.35) {
-              let fifth = base * 1.5;
-              if (fifth > 784) fifth *= 0.5;
-              playStringFreq(fifth, {
-                delay: 0.042,
-                ringSec: 0.46 + t * 0.24,
-                brightness: 0.26 + t * 0.20,
-                gain: 0.08 + t * 0.05,
+            if (t < 0.22) {
+              // Короткий сдвиг: тихий сухой доводчик без ударного замка
+              playMatteDetent({
+                freqStart: 96,
+                freqEnd: 46,
+                bodyDur: 0.026,
+                bodyGain: 0.11,
+                clickHz: 680,
+                clickQ: 2.0,
+                clickDur: 0.005,
+                clickGain: 0.06
+              });
+              playStringFreq(base, {
+                ringSec: 0.24,
+                brightness: 0.16,
+                cutoffMax: 440,
+                gain: 0.10 + t * 0.12,
                 body: false,
                 halo: false,
-                wet: 0.82
+                wet: 0.16
+              });
+              return;
+            }
+
+            // Посадка в магнитный паз (30%)
+            playMatteDetent({
+              freqStart: 122,
+              freqEnd: 38,
+              bodyDur: 0.058,
+              bodyGain: 0.26 + t * 0.12,
+              clickHz: 860,
+              clickQ: 2.4,
+              clickDur: 0.006,
+              clickGain: 0.14 + t * 0.08
+            });
+
+            // Один глубокий собранный отзвук родной струны (70%, фиксированный пресет 0.48 / 0.24)
+            playStringFreq(base, {
+              ringSec: 0.48,
+              brightness: 0.24,
+              cutoffMax: 920,
+              gain: 0.19 + t * 0.10,
+              body: true,
+              halo: false,
+              wet: 0.36
+            });
+
+            // При сильной оттяжке — почти одновременная квинта (14 мс), рама приняла вес
+            if (t > 0.45) {
+              let fifth = base * 1.5;
+              if (fifth > 320) fifth *= 0.5;
+              playStringFreq(fifth, {
+                delay: 0.014,
+                ringSec: 0.48,
+                brightness: 0.24,
+                cutoffMax: 660,
+                gain: 0.09 + (t - 0.45) * 0.07,
+                body: false,
+                halo: false,
+                wet: 0.30
               });
             }
           },
@@ -2858,6 +3128,10 @@
       let cachedBgGrad = null;
       const bloomSpriteCache = new Map();
       const BLOOM_PAD = 76;
+
+      let beatPulse = 0;
+      let camShakeX = 0;
+      let camShakeY = 0;
 
       const cam = {
         x: 0,
@@ -3464,6 +3738,7 @@
           chip.innerHTML = `<span class="diag-step-num">${idx + 1}</span><span>${n.code} · ${n.shortTitle[0]}</span>`;
           chip.addEventListener('click', () => {
             haptic('select');
+            stopPulseIfActive({ clearSelection: true });
             n.visFlare = Math.max(n.visFlare, 0.90);
             focusNode(id, true);
           });
@@ -3475,7 +3750,7 @@
         const item = DIAGNOSIS_CASES.find(c => c.id === caseId);
         if (!item) return;
 
-        if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+        stopPulseIfActive({ clearSelection: true });
         if (xrayState.open) closeXrayModal(true);
         if (floatWin.open) closeFloatingCard(true);
         if (crownTrace.active) disableCrownTrace();
@@ -3778,7 +4053,7 @@
       }
 
       function openXrayModal(initialStep) {
-        if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+        stopPulseIfActive({ clearSelection: true });
         if (floatWin.open) closeFloatingCard(true);
         if (crownTrace.active) disableCrownTrace();
         clearDiagnosis(true);
@@ -3817,6 +4092,7 @@
         lastTensionTier: 0,
         lastTensionTime: 0,
         maxTension: 0,
+        currentTension: 0,
         panning: false,
         startScreenX: 0,
         startScreenY: 0,
@@ -3833,7 +4109,7 @@
         pinchMidWorldY: 0
       };
 
-      const stars = Array.from({ length: 72 }, (_, i) => ({
+      const stars = Array.from({ length: 84 }, (_, i) => ({
         x: ((i * 197.3) % 1000) / 1000,
         y: ((i * 313.7) % 1000) / 1000,
         r: 0.7 + ((i * 17) % 14) / 10,
@@ -3959,6 +4235,7 @@
 
       function triggerFocusWave(originId, isTraceMode) {
         const now = visualClock;
+        const pulseOn = pulseEngine.isActive();
 
         if (!originId) {
           for (let i = 0; i < nodeList.length; i++) {
@@ -3973,13 +4250,16 @@
 
         if (isTraceMode && crownTrace.active) {
           const isReverse = crownTrace.sourceId === 'sp';
+          const depthStep = pulseOn ? 0.048 : 0.068;
+          const edgeGap = pulseOn ? 0.020 : 0.025;
+          const originFlare = pulseOn ? 0.95 : 0.85;
           for (let i = 0; i < nodeList.length; i++) {
             const n = nodeList[i];
             if (crownTrace.nodeIds.has(n.id)) {
               const depth = crownTrace.depthMap.get(n.id) || 0;
-              n.visWakeAt = now + depth * 0.068;
+              n.visWakeAt = now + depth * depthStep;
               if (depth === 0) {
-                n.visFlare = Math.max(n.visFlare, 0.85);
+                n.visFlare = Math.max(n.visFlare, originFlare);
                 n.visFlarePending = false;
               } else {
                 n.visFlarePending = true;
@@ -3994,7 +4274,7 @@
             if (crownTrace.edgeIds.has(e.id)) {
               const startId = isReverse ? e.to : e.from;
               const d = crownTrace.depthMap.get(startId) || 0;
-              e.visWakeAt = now + d * 0.068 + 0.025;
+              e.visWakeAt = now + d * depthStep + edgeGap;
               e.visWaveStart = e.visWakeAt;
               e.visWaveDir = isReverse ? -1 : 1;
             } else {
@@ -4006,23 +4286,30 @@
 
         const neighborWakeMap = new Map();
         let connectedOrder = 0;
+        const stgUnit = pulseOn ? 0.008 : 0.011;
+        const eBaseWake = pulseOn ? 0.030 : 0.042;
+        const eBaseWave = pulseOn ? 0.015 : 0.020;
+        const nBaseWake = pulseOn ? 0.085 : 0.112;
+        const nStgMul = pulseOn ? 1.0 : 1.15;
+        const originFlare = pulseOn ? 0.92 : 0.85;
+        const otherWake = pulseOn ? 0.010 : 0.015;
 
         for (let i = 0; i < edgeList.length; i++) {
           const e = edgeList[i];
           if (e.from === originId || e.to === originId) {
-            const stagger = (connectedOrder % 5) * 0.011;
-            e.visWakeAt = now + 0.042 + stagger;
-            e.visWaveStart = now + 0.020 + stagger;
+            const stagger = (connectedOrder % 5) * stgUnit;
+            e.visWakeAt = now + eBaseWake + stagger;
+            e.visWaveStart = now + eBaseWave + stagger;
             e.visWaveDir = (e.from === originId) ? 1 : -1;
 
             const otherId = (e.from === originId) ? e.to : e.from;
-            const nbWake = now + 0.112 + stagger * 1.15;
+            const nbWake = now + nBaseWake + stagger * nStgMul;
             if (!neighborWakeMap.has(otherId) || nbWake < neighborWakeMap.get(otherId)) {
               neighborWakeMap.set(otherId, nbWake);
             }
             connectedOrder++;
           } else {
-            e.visWakeAt = now + 0.015;
+            e.visWakeAt = now + otherWake;
           }
         }
 
@@ -4030,24 +4317,25 @@
           const n = nodeList[i];
           if (n.id === originId) {
             n.visWakeAt = now;
-            n.visFlare = Math.max(n.visFlare, 0.85);
+            n.visFlare = Math.max(n.visFlare, originFlare);
             n.visFlarePending = false;
           } else if (neighborWakeMap.has(n.id)) {
             n.visWakeAt = neighborWakeMap.get(n.id);
             n.visFlarePending = true;
           } else {
-            n.visWakeAt = now + 0.015;
+            n.visWakeAt = now + otherWake;
             n.visFlarePending = false;
           }
         }
       }
 
       /* -----------------------------------------------------------------------
-         5.8. РЕЖИМ «КРИСТАЛЬНЫЙ ДЖАЗ» (Динамичный Cool / Modal Jazz Engine)
+         5.8. PULSE ENGINE (Pulse Mode — ритмичный бит и вибрация кристалла)
          ----------------------------------------------------------------------- */
       const DEFAULT_HUD_SUB = 'От хаоса к ясным шагам · E → S+';
       const hudSubTextEl = document.getElementById('hudSubText');
-      const btnToggleJazzEl = document.getElementById('btnToggleJazz');
+      const brandDotEl = document.getElementById('brandDot');
+      const btnTogglePulseEl = document.getElementById('btnTogglePulse');
       const btnToggleSoundEl = document.getElementById('btnToggleSound');
       const iconSoundOnEl = document.getElementById('iconSoundOn');
       const iconSoundOffEl = document.getElementById('iconSoundOff');
@@ -4060,401 +4348,227 @@
         btnToggleSoundEl.title = isOff ? 'Звук выключен (нажми, чтобы включить)' : 'Звук включён (нажми, чтобы выключить)';
       }
 
-      const jazzEngine = (function () {
-        const LOOKAHEAD_SEC = 0.14;
-        const TICK_MS = 36;
+      const pulseEngine = (function () {
+        const CHORDS = [
+          { name: 'Am9',   bass: 55.00, nodes: ['e1', 'c1', 'c3', 'c4', 'b2', 'b3', 'a1', 'a2', 's1'] },
+          { name: 'Fmaj9', bass: 43.65, nodes: ['e2', 'd2', 'c1', 'c4', 'b1', 'b4', 'a2', 'a3', 's2'] },
+          { name: 'C/E',   bass: 65.41, nodes: ['d1', 'd3', 'c3', 'c4', 'b2', 'b3', 'a2', 's1', 's2'] },
+          { name: 'Gsus4', bass: 49.00, nodes: ['d2', 'c1', 'c2', 'b1', 'b3', 'b4', 'a3', 's2', 'sp'] }
+        ];
 
-        // 5 функциональных джазовых гармоний на 19 узлах кристалла (бас, все ступени, цветные 7/9/11/maj7/6)
-        const chord = (bass, t, col) => ({ bass: bass.split(' '), t: t.split(' '), col: col.split(' ') });
-        const CHORDS = {
-          Am9:    chord('e1 d3', 'c1 c3 c4 b1 b2 b3 a1 a2 s1',    'c1 c3 b1 b3 a1'),
-          Em11:   chord('d3 e2', 'c1 c2 c3 b1 b2 b3 b4 a1 a3',    'c2 b1 b4 a3'),
-          D9sus4: chord('d2 e1', 'c1 c4 b1 b2 b3 b4 a2 a3 s1',    'c1 c4 b2 b3 a2 s1'),
-          Cmaj9:  chord('d1 c1', 'd3 c3 c4 b1 b2 b3 b4 a1 a3 s2', 'c3 b1 b4 a1 a3'),
-          'G6/9': chord('c1 e2', 'd2 d3 c2 c3 b1 b2 b3 b4 a1 s2', 'd3 c2 b2 b4')
-        };
-
-        // 16-тактовая форма A (0–3) · A' (4–7) · B (8–11) · A" (12–15)
-        const FORM = (
-          'Am9 Em11 D9sus4 G6/9 ' +
-          'Am9 Cmaj9 D9sus4 Em11 ' +
-          'Cmaj9 G6/9 D9sus4 Am9 ' +
-          'Am9 D9sus4 Em11 Am9'
-        ).split(' ');
-
-        // Только 3 динамичные, грувовые сцены (94–104 BPM; '+' = мягкое джазовое двузвучие comping)
         const SCENES = [
           {
-            name: 'Cool Swing', bpm: 94, sw: 0.60, zBias: 0.00,
-            cells: [
-              ['0B+ 1.5m 2m 3.5A+', '0.5g 1m 1.67g 2.5m'],
-              ['0B+ 1m 1.5m 2.5A+', '0.5g 1.5m 2.67g 3m 3.5B'],
-              ['0B+ 1.33g 1.67g 2A+', '0.5m 1.5m 2.5g 3A'],
-              ['0B 0.5g 1.5m 2.5A+', '1m 1.5g 2.5m 3.5B']
-            ]
+            name: 'Cyber Pulse',
+            bpm: 124,
+            bars: 4,
+            kickPat:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+            snarePat: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+            drop: false
           },
           {
-            name: 'Silk Flow', bpm: 104, sw: 0.58, zBias: -0.02,
-            cells: [
-              ['0B+ 0.5g 1m 1.5m 2m 2.5g 3.5A+', '0.5m 1m 1.67g 2m 3m'],
-              ['0B 1.33g 1.67g 2m 2.5m 3.5A', '0.5g 1m 1.5g 2.5m 3.5B'],
-              ['0B+ 1m 2g 2.5m 3.5A+', '0.5m 1.5m 2.33g 2.67g 3A'],
-              ['0B+ 0.5g 1.5m 2.5g 3A+', '1m 1.5m 2.5m 3.5B']
-            ]
+            name: 'Neon Drop',
+            bpm: 128,
+            bars: 4,
+            kickPat:  [1,0,0,1, 0,0,1,0, 1,0,0,0, 1,0,1,0],
+            snarePat: [0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,0,0],
+            drop: true
           },
           {
-            name: 'Crystal Bounce', bpm: 98, sw: 0.59, zBias: 0.01,
-            cells: [
-              ['0B+ 1.5A+ 2.5g 3m', '0.5m 1.5m 2.67g 3A+'],
-              ['0B+ 0.67g 1m 2.5A+', '0.5g 1.5m 2.5B 3.5m'],
-              ['0B 1.5m 2.33g 2.67g 3A+', '1m 1.5g 2.5m 3.5B'],
-              ['0B+ 1m 1.67g 2m 3.5A+', '0.5g 1.5m 2.5A']
-            ]
+            name: 'Liquid Drive',
+            bpm: 136,
+            bars: 4,
+            kickPat:  [1,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+            snarePat: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+            drop: true
           }
         ];
 
-        const ARTS = { B: 'bass', g: 'ghost', m: 'melody', A: 'accent' };
-        const KICK = { ghost: 1.3, melody: 2.1, bass: 2.8, accent: 3.2 };
-
-        // Таблица смежности и направления стрелок реального графа EDGES
-        const adj = new Map();
-        const dirSet = new Set();
-        nodeList.forEach(n => adj.set(n.id, new Set()));
-        edgeList.forEach(e => {
-          adj.get(e.from).add(e.to);
-          adj.get(e.to).add(e.from);
-          dirSet.add(`${e.from}->${e.to}`);
-        });
-        const ix = id => nodeMap.get(id).index;
-
-        btnToggleJazzEl.addEventListener('animationend', () => {
-          btnToggleJazzEl.classList.remove('jazz-beat');
-        });
-
         let active = false;
-        let timer = null;
-        let crownOn = false;
-        let barNo = 0;
-        let bar = null;
-        let pos = 0;
-        let barStart = null;
-        let last = 'e1';
-        let prev2 = null;
-        let goal = null;
-        let lastArt = null;
-        let prevComp = null;
-        let visPrev = null;
-        let motif = {};
-        let pairPlan = [0, 1, 0, 2, 3, 1, 2, 3];
-        const queue = [];
+        let timerId = null;
+        let beatHitTimer = null;
+        let nextStepTime = null;
+        let step16 = 0;
+        let sceneIdx = 0;
+        let chordIdx = 0;
+        let lastNodeId = 'e1';
+        let visualQueue = [];
+        let crownActiveUntil = 0;
+        let pulseCrownActive = false;
 
-        function best(ids, art, target, col) {
-          const p = ix(last);
-          const nbrs = adj.get(last);
-          let pickId = ids[0];
-          let top = -Infinity;
-          for (let k = 0; k < ids.length; k++) {
-            const id = ids[k];
-            const i = ix(id);
-            const d = Math.abs(i - p);
-            let score = (d === 0 ? -9.5 : (d <= 3 ? 3.6 - d * 0.45 : (3 - d) * 1.45))
-              - Math.abs(i - target) * 0.58
-              + (nbrs.has(id) ? 2.2 : 0)
-              + (dirSet.has(`${last}->${id}`) ? 0.95 : 0)
-              + (col.indexOf(id) >= 0 ? (art === 'accent' ? 2.2 : 0.9) : 0)
-              - (id === prev2 ? 2.6 : 0)
-              + Math.random() * 1.65;
-            if (score > top) {
-              top = score;
-              pickId = id;
+        btnTogglePulseEl.addEventListener('animationend', () => {
+          btnTogglePulseEl.classList.remove('pulse-beat');
+        });
+
+        function scheduleStep(when) {
+          const now = sfx.getTime();
+          const delay = Math.max(0, when - now);
+          const scene = SCENES[sceneIdx];
+          const barInScene = Math.floor((step16 % (scene.bars * 16)) / 16);
+          const pos = step16 % 16;
+
+          if (pos === 0 && step16 > 0 && barInScene === 0) {
+            sceneIdx = (sceneIdx + 1) % SCENES.length;
+          }
+          if (pos === 0) {
+            chordIdx = Math.floor(step16 / 16) % CHORDS.length;
+          }
+
+          const curScene = SCENES[sceneIdx];
+          const chord = CHORDS[chordIdx];
+          const stepDur = 60 / curScene.bpm / 4;
+          const isKick = curScene.kickPat[pos] === 1;
+          const isSnare = curScene.snarePat[pos] === 1;
+          const isHat = pos % 2 === 1 || (curScene.drop && pos % 4 === 2);
+
+          if (isKick) {
+            sfx.kick(delay, curScene.drop ? 1.12 : 0.92);
+          }
+          if (isSnare) {
+            sfx.snare(delay, curScene.drop ? 1.08 : 0.85);
+          }
+          if (isHat) {
+            sfx.hihat(delay, pos === 14 || pos === 6, pos % 4 === 2 ? 1.0 : 0.65);
+          }
+          if (isKick || pos === 6 || pos === 14) {
+            sfx.synthBass(
+              chord.bass * (pos === 14 ? 2 : 1),
+              delay,
+              stepDur * (isKick ? 2.2 : 1.3),
+              curScene.drop ? 1.05 : 0.78
+            );
+          }
+
+          let pickNodeId = null;
+          let art = 'ghost';
+          let isCrownDrop = false;
+
+          if (pos === 0 && curScene.drop && barInScene === 0) {
+            pickNodeId = 'sp';
+            art = 'accent';
+            isCrownDrop = true;
+          } else if (pos % 2 === 0 || (curScene.drop && Math.random() < 0.45)) {
+            const pickOffset = (step16 + (isKick ? 0 : 2) + (Math.random() < 0.35 ? 1 : 0)) % chord.nodes.length;
+            pickNodeId = chord.nodes[pickOffset];
+            art = isKick ? 'accent' : (isSnare ? 'melody' : 'ghost');
+          }
+
+          if (pickNodeId) {
+            const node = nodeMap.get(pickNodeId);
+            if (node) {
+              sfx.nodeTap(node, { delay: delay, art: art, crownFull: isCrownDrop });
             }
           }
-          return pickId;
-        }
 
-        function choose(ch, art, target) {
-          // Ограничиваем шаг волной не более ±3 ступеней, без пинг-понга
-          const wave = ix(last) + Math.max(-3, Math.min(3, target - ix(last)));
-          if (art === 'ghost') {
-            // Джазовое опевание: ghost соседней ступенью подводит к цветной цели (7/9/11/maj7)
-            goal = best(ch.col, 'accent', wave, ch.col);
-            const near = ch.t
-              .filter(id => id !== goal && id !== last)
-              .sort((a, b) => Math.abs(ix(a) - ix(goal)) - Math.abs(ix(b) - ix(goal)));
-            return near[0] || best(ch.t, art, wave, ch.col);
-          }
-          if (art === 'accent' && lastArt === 'ghost' && Math.random() < 0.16) return last;
-          if (goal && ch.t.indexOf(goal) >= 0 && goal !== last) return goal;
-          return best(ch.t, art, wave, ch.col);
-        }
-
-        function pickWalkBass(nextChordName, curBass) {
-          const nextBass = CHORDS[nextChordName].bass[0];
-          const targetIdx = ix(nextBass);
-          const pool = ['e1', 'e2', 'd1', 'd2', 'd3', 'c1', 'c2'].filter(id => id !== curBass && id !== nextBass);
-          pool.sort((a, b) => {
-            const da = Math.abs(ix(a) - targetIdx) + (adj.get(a).has(nextBass) ? -0.6 : 0);
-            const db = Math.abs(ix(b) - targetIdx) + (adj.get(b).has(nextBass) ? -0.6 : 0);
-            return da - db;
-          });
-          return pool[0] || curBass;
-        }
-
-        function pickCompVoice(ch, mainId, art) {
-          const mi = ix(mainId);
-          let cands;
-          if (art === 'bass') {
-            // К басу подкладываем тёплую цветную 7/9/maj7 ступень в среднем поясе
-            cands = ch.col.filter(id => {
-              const dist = ix(id) - mi;
-              return dist >= 4 && dist <= 9;
-            });
-          } else {
-            // Под акцент в мелодии — мягкий внутренний голос (shell-вокабуляр Bill Evans)
-            cands = ch.t.filter(id => {
-              const dist = mi - ix(id);
-              return dist >= 3 && dist <= 6 && ix(id) >= 3;
-            });
-          }
-          if (!cands.length) return null;
-          let bestId = cands[0];
-          let top = -Infinity;
-          for (let k = 0; k < cands.length; k++) {
-            const id = cands[k];
-            const score = (adj.get(mainId).has(id) ? 1.8 : 0)
-              - (id === prevComp ? 1.4 : 0)
-              + Math.random() * 1.4;
-            if (score > top) {
-              top = score;
-              bestId = id;
-            }
-          }
-          prevComp = bestId;
-          return bestId;
-        }
-
-        function planChorusPairs(chorus) {
-          const p0 = chorus % 4;
-          const p1 = (p0 + 1 + (Math.random() < 0.5 ? 1 : 0)) % 4;
-          const p2 = (p0 + 2) % 4;
-          const p3 = (p1 + 2) % 4;
-          // Пары тактов: [0-1, 2-3, 4-5 (эхо A), 6-7, 8-9, 10-11, 12-13, 14-15]
-          pairPlan = [p0, p1, p0, p2, p3, p1, p2, p3];
-        }
-
-        function buildBar() {
-          const b = barNo % 16;
-          const chorus = Math.floor(barNo / 16);
-          if (b === 0) {
-            motif = {};
-            planChorusPairs(chorus);
-          }
-
-          const part = Math.floor(b / 4);
-          const sc = SCENES[chorus % SCENES.length];
-          const crownChorus = chorus % 2 === 1; // Торжественная корона S+ раз в 2 хоруса
-          const prevBpm = chorus ? SCENES[(chorus - 1) % SCENES.length].bpm : sc.bpm;
-          const bpm = b < 2 ? prevBpm + (sc.bpm - prevBpm) * ((b + 1) / 3) : sc.bpm;
-          const spb = 60 / bpm;
-          const rit = b === 15 ? 0.025 : 0;
-
-          const at = beat => {
-            const bi = Math.floor(beat);
-            const bf = beat - bi;
-            const x = Math.abs(bf - 0.5) < 0.02 ? bi + sc.sw : beat;
-            return x * spb * (1 + rit * x);
-          };
-
-          const name = FORM[b];
-          const nextName = FORM[(b + 1) % 16];
-          const ch = CHORDS[name];
-
-          let cell = sc.cells[pairPlan[Math.floor(b / 2)]][b % 2];
-          if (b === 15) {
-            cell = chorus % 2 === 0
-              ? '0B+ 1.33g 1.67g 2m 2.5A+ 3.5B'
-              : '0B+ 1m 1.5m 2.33g 2.67g 3.5A+';
-          }
-          if (crownChorus && b === 10) cell = '0m:a2 1m:s1 2A:sp';
-          if (crownChorus && b === 11) cell = '1.5g:s1 3g:a1';
-
-          // Вариативный вертикальный контур: чётные и нечётные хорусы дышат по-разному
-          const lift = chorus % 2 === 0 ? 0 : 1;
-          const contour = [
-            [6 + lift, 9, 8, 6],
-            [8, 10 + lift, 9, 7],
-            crownChorus ? [12, 15, 16, 11] : [10, 13, 12, 9],
-            [9, 7 + lift, 6, 3]
-          ][part][b % 4];
-
-          const tokens = cell.split(' ');
-          const events = tokens.map((tok, k) => {
-            const hasComp = tok.endsWith('+');
-            const clean = hasComp ? tok.slice(0, -1) : tok;
-            const parts = clean.split(':');
-            const head = parts[0];
-            const art = ARTS[head.slice(-1)];
-            const beat = parseFloat(head.slice(0, -1));
-            let id = parts[1] || null;
-
-            if (!id && art === 'bass') {
-              if (k > 0) {
-                id = pickWalkBass(nextName, last);
-              } else {
-                id = (crownChorus && b === 12) ? 'e1' : ch.bass[((b >> 1) + chorus) % 2];
-              }
-              goal = null;
-            }
-            if (!id) {
-              let target = contour - (b % 2 && k === tokens.length - 1 ? 3 : 0);
-              const key = `${b % 4}:${k}`;
-              if (part === 1 && motif[key] !== undefined) {
-                target = motif[key] + (chorus % 2 === 0 ? 2 : -1); // живой ответ A' на мотив A
-              }
-              id = choose(ch, art, target);
-              if (part === 0) motif[key] = ix(id);
-            }
-
-            if (art !== 'ghost' && id === goal) goal = null;
-            prev2 = last;
-            last = id;
-            lastArt = art;
-
-            const isCrown = id === 'sp';
-            const compId = (hasComp && !isCrown) ? pickCompVoice(ch, id, art) : null;
-            const holdCrown = crownChorus && b === 11;
-
-            return {
-              t: at(beat),
-              jit: (Math.random() * 2 - 1) * (art === 'ghost' ? 0.008 : 0.005),
-              node: nodeMap.get(id),
-              compNode: compId ? nodeMap.get(compId) : null,
-              art: art,
-              sc: sc,
-              crown: isCrown,
-              hold: holdCrown,
-              label: `♪ ${sc.name} · ${(isCrown || holdCrown) ? '✦ S+' : name}`
-            };
+          visualQueue.push({
+            when: when,
+            nodeId: pickNodeId,
+            isKick: isKick,
+            isSnare: isSnare,
+            isDrop: curScene.drop,
+            isCrownDrop: isCrownDrop,
+            sceneName: curScene.name,
+            bpm: curScene.bpm,
+            chordName: chord.name,
+            art: art
           });
 
-          const dur = at(4);
-          events.forEach((ev, k) => {
-            ev.gap = (k + 1 < events.length ? events[k + 1].t : dur) - ev.t;
-          });
-          bar = { events: events, dur: dur };
-          pos = 0;
+          step16++;
+          nextStepTime += stepDur;
         }
 
-        function schedule() {
+        function schedulerTick() {
           if (!active || !sfx.isRunning()) return;
           const now = sfx.getTime();
-          if (barStart === null) barStart = now + 0.06;
-
-          for (let guard = 0; guard < 10; guard++) {
-            if (pos >= bar.events.length) {
-              const nextStart = barStart + bar.dur;
-              if (nextStart > now + LOOKAHEAD_SEC) break;
-              barStart = nextStart;
-              barNo++;
-              buildBar();
-            }
-            const ev = bar.events[pos];
-            let when = barStart + ev.t;
-            if (when < now - 0.25) {
-              // После микрофриза или сворачивания мягко сдвигаем сетку без «пулемёта»
-              barStart += (now + 0.05) - when;
-              when = now + 0.05;
-            }
-            if (when > now + LOOKAHEAD_SEC) break;
-
-            const delay = Math.max(0, when + ev.jit - now);
-            sfx.nodeTap(ev.node, { delay: delay, art: ev.art, crownFull: ev.crown });
-            if (ev.compNode) {
-              // Тёплое ролл-двузвучие (30 мс) строго в рамках 4 пресетов артикуляции
-              sfx.nodeTap(ev.compNode, { delay: delay + 0.030, art: 'ghost', crownFull: false });
-            }
-            queue.push({ when: now + delay, ev: ev });
-            pos++;
+          if (nextStepTime === null || nextStepTime < now - 0.25) {
+            nextStepTime = now + 0.04;
+          }
+          while (nextStepTime < now + 0.14) {
+            scheduleStep(nextStepTime);
           }
         }
 
-        function applyImpulse(node, fromNode, force) {
-          if (!node || pointerState.draggingNode === node) return;
-          let dx = (fromNode && fromNode !== node) ? (node.x - fromNode.x) : 1;
-          let dy = (fromNode && fromNode !== node) ? (node.y - fromNode.y) : 0.35;
-          const len = Math.max(1, Math.hypot(dx, dy));
-          node.vx += ((dx / len) * 0.82 - (dy / len) * 0.18) * force;
-          node.vy += ((dy / len) * 0.82 + (dx / len) * 0.18) * force;
-        }
+        function fireVisualEvent(ev) {
+          if (ev.isKick) {
+            beatPulse = ev.isDrop ? 1.0 : 0.78;
+            if (brandDotEl) {
+              brandDotEl.classList.add('beat-hit');
+              clearTimeout(beatHitTimer);
+              beatHitTimer = setTimeout(() => {
+                brandDotEl.classList.remove('beat-hit');
+              }, 95);
+            }
+            btnTogglePulseEl.classList.remove('pulse-beat');
+            void btnTogglePulseEl.offsetWidth;
+            btnTogglePulseEl.classList.add('pulse-beat');
 
-        function fire(ev) {
-          const n = ev.node;
-          const travel = visPrev ? Math.hypot(n.x - visPrev.x, n.y - visPrev.y) : 0;
-          applyImpulse(n, visPrev, KICK[ev.art]);
-          visPrev = n;
-          hudSubTextEl.textContent = ev.label;
-
-          if (ev.art === 'accent' || (ev.art === 'bass' && ev.compNode)) {
-            btnToggleJazzEl.classList.remove('jazz-beat');
-            void btnToggleJazzEl.offsetWidth;
-            btnToggleJazzEl.classList.add('jazz-beat');
+            const amp = ev.isDrop ? 9.5 : 5.8;
+            for (let i = 0; i < nodeList.length; i++) {
+              const n = nodeList[i];
+              if (pointerState.draggingNode === n) continue;
+              const dist = Math.max(1, Math.hypot(n.x, n.y));
+              const crownMul = n.id === 'sp' ? 1.35 : 1.0;
+              n.vx += (n.x / dist) * crownMul * amp * (0.6 + Math.random() * 0.5);
+              n.vy += (n.y / dist) * amp * 0.75 + (Math.random() - 0.5) * amp * 1.1;
+            }
+            if (ev.isDrop) {
+              camShakeX = (Math.random() - 0.5) * 14;
+              camShakeY = (Math.random() - 0.5) * 12;
+            }
           }
 
-          if (ev.crown) {
-            crownOn = true;
-            selectedId = 'sp';
-            computeCrownTrace('sp');
-            triggerFocusWave('sp', true);
-            fitNodesToScreen(nodeList, false);
-            cam.smoothTime = 0.88;
-            return;
+          if (ev.isSnare) {
+            for (let i = 0; i < nodeList.length; i++) {
+              const n = nodeList[i];
+              if (pointerState.draggingNode !== n && (n.rank === 'C' || n.rank === 'B' || n.rank === 'A')) {
+                n.vx += (n.index % 2 === 0 ? 1 : -1) * (ev.isDrop ? 10 : 6);
+              }
+            }
           }
 
-          if (ev.hold && crownOn) {
-            // Во время золотого каскада даём тихим верхним отголоскам мягкую искру
-            n.visFlare = Math.max(n.visFlare, 0.86);
-            return;
-          }
+          if (ev.nodeId) {
+            const node = nodeMap.get(ev.nodeId);
+            if (node) {
+              selectedId = node.id;
+              node.visFlare = 1.0;
+              const power = ev.art === 'accent' ? 18 : (ev.art === 'melody' ? 12 : 7);
+              const prev = nodeMap.get(lastNodeId);
+              const dx = prev ? (node.x - prev.x) : 0;
+              const dy = prev ? (node.y - prev.y) : -1;
+              const d = Math.max(1, Math.hypot(dx, dy));
+              node.vx += (dx / d) * power + (Math.random() - 0.5) * 6;
+              node.vy += (dy / d) * power + (Math.random() - 0.5) * 6;
 
-          if (crownOn) {
-            crownOn = false;
-            disableCrownTrace();
-          }
+              if (ev.isCrownDrop) {
+                pulseCrownActive = true;
+                computeCrownTrace('sp');
+                triggerFocusWave('sp', true);
+                crownActiveUntil = visualClock + 2.8;
+                fitNodesToScreen(nodeList, false);
+              } else if (pulseCrownActive && crownTrace.active && visualClock < crownActiveUntil) {
+                // Удерживаем общий план и золотой каскад дропа без перезапуска волны и рывков камеры
+              } else {
+                if (pulseCrownActive) {
+                  pulseCrownActive = false;
+                  if (crownTrace.active) disableCrownTrace();
+                }
+                triggerFocusWave(node.id, crownTrace.active);
+                const targetZ = vw < 640
+                  ? (ev.isDrop ? 0.54 : 0.48)
+                  : (ev.isDrop ? 0.74 : 0.66);
+                startCamGlide(node.x * 0.68, node.y * 0.68, targetZ, 0.34);
+              }
 
-          selectedId = n.id;
-          triggerFocusWave(n.id, false);
-          if (ev.art === 'accent') {
-            n.visFlare = Math.max(n.visFlare, 0.92);
-          }
-
-          if (ev.compNode) {
-            ev.compNode.visFlare = Math.max(ev.compNode.visFlare, 0.74);
-            applyImpulse(ev.compNode, n, 1.0);
-          }
-
-          // Камера остаётся плавной и не дёргается на быстрых проходящих нотах
-          if (ev.art === 'ghost' || (ev.art === 'melody' && ev.gap < 0.25)) return;
-
-          const small = vw < 640;
-          let zoom = (small ? 0.55 : 0.71) + ev.sc.zBias;
-          if (travel > 300) zoom *= 0.91;
-          zoom = Math.max(small ? 0.50 : 0.64, Math.min(small ? 0.60 : 0.78, zoom));
-          const smooth = Math.max(0.56, Math.min(0.88, 0.48 + ev.gap * 0.20 + (104 - ev.sc.bpm) * 0.004));
-          startCamGlide(n.x * 0.72, n.y * 0.72, zoom, smooth);
-        }
-
-        function tickVisuals() {
-          if (!active) return;
-          const limit = sfx.getTime() + 0.015;
-          while (queue.length && queue[0].when <= limit) {
-            fire(queue.shift().ev);
+              hudSubTextEl.textContent = `⚡ ${ev.sceneName} · ${ev.bpm} BPM · ${ev.chordName}${ev.isCrownDrop ? ' · ✦ DROP' : ''}`;
+              lastNodeId = node.id;
+            }
           }
         }
 
         function setUi(on) {
-          btnToggleJazzEl.classList.toggle('hud-btn-jazz-active', on);
-          btnToggleJazzEl.classList.remove('jazz-beat');
-          btnToggleJazzEl.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btnTogglePulseEl.classList.toggle('hud-btn-pulse-active', on);
+          btnTogglePulseEl.classList.remove('pulse-beat');
+          btnTogglePulseEl.setAttribute('aria-pressed', on ? 'true' : 'false');
+          hudSubTextEl.classList.toggle('pulse-on', on);
           if (!on) hudSubTextEl.textContent = DEFAULT_HUD_SUB;
         }
 
@@ -4462,12 +4576,7 @@
           if (active) return;
           sfx.unlock();
           const wasUnmuted = sfx.ensureUnmuted();
-          if (wasUnmuted) {
-            syncSoundIcon();
-            showToast('Звук включён · Кристальный джаз', 2200);
-          } else {
-            showToast('♪ Кристальный джаз', 1800);
-          }
+          syncSoundIcon();
 
           if (floatWin.open) closeFloatingCard(true);
           if (xrayState.open) closeXrayModal(true);
@@ -4486,35 +4595,46 @@
           cam.userZoomLocked = false;
 
           active = true;
-          crownOn = false;
-          barNo = 0;
-          barStart = null;
-          last = 'e1';
-          prev2 = goal = lastArt = prevComp = visPrev = null;
-          motif = {};
-          queue.length = 0;
-          buildBar();
-          setUi(true);
-          hudSubTextEl.textContent = `♪ ${SCENES[0].name} · ${FORM[0]}`;
+          pulseCrownActive = false;
+          step16 = 0;
+          sceneIdx = 0;
+          chordIdx = 0;
+          lastNodeId = 'e1';
+          visualQueue = [];
+          crownActiveUntil = 0;
+          nextStepTime = null;
 
-          clearInterval(timer);
-          timer = setInterval(schedule, TICK_MS);
-          schedule();
+          setUi(true);
+          hudSubTextEl.textContent = `⚡ ${SCENES[0].name} · ${SCENES[0].bpm} BPM · ${CHORDS[0].name}`;
+          showToast(wasUnmuted ? 'Звук включён · ⚡ Pulse Mode' : '⚡ Pulse Mode', 2200);
+
+          clearInterval(timerId);
+          timerId = setInterval(schedulerTick, 28);
+          schedulerTick();
         }
 
         function stop(opts) {
           const cfg = opts || {};
-          if (!active && !timer) return;
+          if (!active && !timerId) return;
           active = false;
-          if (timer) {
-            clearInterval(timer);
-            timer = null;
+          if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
           }
-          queue.length = 0;
-          if (crownOn) {
-            crownOn = false;
+          clearTimeout(beatHitTimer);
+          beatHitTimer = null;
+          if (brandDotEl) brandDotEl.classList.remove('beat-hit');
+
+          visualQueue = [];
+          beatPulse = 0;
+          camShakeX = 0;
+          camShakeY = 0;
+
+          if (pulseCrownActive && crownTrace.active) {
             disableCrownTrace();
           }
+          pulseCrownActive = false;
+
           setUi(false);
           stopCamAnim();
 
@@ -4530,11 +4650,19 @@
           }
         }
 
+        function tickVisuals() {
+          if (!active || !sfx.isRunning()) return;
+          const now = sfx.getTime();
+          while (visualQueue.length && visualQueue[0].when <= now + 0.015) {
+            fireVisualEvent(visualQueue.shift());
+          }
+        }
+
         return {
           start: start,
           stop: stop,
           toggle() {
-            if (active) stop({ clearSelection: true, fitView: true, toast: 'Джаз остановлен' });
+            if (active) stop({ clearSelection: true, fitView: true, toast: 'Pulse Mode остановлен' });
             else start();
           },
           isActive() { return active; },
@@ -4542,11 +4670,21 @@
         };
       })();
 
+      function stopPulseIfActive(opts) {
+        if (pulseEngine.isActive()) {
+          pulseEngine.stop(opts);
+        }
+      }
+
       function stepVisualTransitions(dt) {
         const stepDt = Math.min(0.032, Math.max(0.001, dt || (1 / 60)));
         visualClock += stepDt;
 
-        const jazzOn = jazzEngine.isActive();
+        beatPulse = expApproach(beatPulse, 0, 0.14, stepDt);
+        camShakeX = expApproach(camShakeX, 0, 0.075, stepDt);
+        camShakeY = expApproach(camShakeY, 0, 0.075, stepDt);
+
+        const pulseOn = pulseEngine.isActive();
         const diagOn = diagnosisState.active;
         const xrayOn = xrayState.open && xrayState.highlightNodeIds.size > 0;
         const activeNeighborIds = new Set();
@@ -4572,9 +4710,9 @@
 
           let tAlpha = 1;
           if (xrayOn) tAlpha = isInXray ? 1 : 0.22;
-          else if (crownTrace.active) tAlpha = isInTrace ? 1 : (jazzOn ? 0.20 : 0.16);
+          else if (crownTrace.active) tAlpha = isInTrace ? 1 : (pulseOn ? 0.24 : 0.16);
           else if (diagOn) tAlpha = (isInDiag || isSelected) ? 1 : 0.18;
-          else if (selectedId) tAlpha = (isSelected || isNeighbor) ? 1 : (jazzOn ? 0.32 : 0.22);
+          else if (selectedId) tAlpha = (isSelected || isNeighbor) ? 1 : (pulseOn ? 0.36 : 0.22);
           else if (rankFilter !== 'ALL' && n.rank !== rankFilter) tAlpha = 0.20;
 
           const tSelect = isSelected ? 1 : 0;
@@ -4584,15 +4722,15 @@
           if (awake) {
             if (n.visFlarePending) {
               n.visFlarePending = false;
-              n.visFlare = Math.max(n.visFlare, isInTrace ? 0.80 : (isInDiag ? 0.72 : 0.60));
+              n.visFlare = Math.max(n.visFlare, isInTrace ? (pulseOn ? 0.85 : 0.80) : (isInDiag ? 0.72 : (pulseOn ? 0.65 : 0.60)));
             }
-            const riseTau = isSelected ? 0.072 : 0.105;
-            const fallTau = 0.130;
+            const riseTau = isSelected ? (pulseOn ? 0.065 : 0.072) : (pulseOn ? 0.065 : 0.105);
+            const fallTau = pulseOn ? 0.120 : 0.130;
 
             n.visAlpha = expApproach(n.visAlpha, tAlpha, tAlpha >= n.visAlpha ? riseTau : fallTau, stepDt);
-            n.visSelect = expApproach(n.visSelect, tSelect, tSelect >= n.visSelect ? 0.072 : 0.115, stepDt);
-            n.visTrace = expApproach(n.visTrace, tTrace, tTrace >= n.visTrace ? 0.095 : 0.125, stepDt);
-            n.visHighlight = expApproach(n.visHighlight, tHighlight, tHighlight >= n.visHighlight ? riseTau : fallTau, stepDt);
+            n.visSelect = expApproach(n.visSelect, tSelect, tSelect >= n.visSelect ? (pulseOn ? 0.065 : 0.072) : (pulseOn ? 0.110 : 0.115), stepDt);
+            n.visTrace = expApproach(n.visTrace, tTrace, tTrace >= n.visTrace ? (pulseOn ? 0.085 : 0.095) : (pulseOn ? 0.120 : 0.125), stepDt);
+            n.visHighlight = expApproach(n.visHighlight, tHighlight, pulseOn ? 0.080 : (tHighlight >= n.visHighlight ? riseTau : fallTau), stepDt);
           } else {
             if (!isSelected && n.visSelect > 0) {
               n.visSelect = expApproach(n.visSelect, 0, 0.115, stepDt);
@@ -4604,7 +4742,7 @@
 
           n.visHover = expApproach(n.visHover, isHovered ? 1 : 0, isHovered ? 0.065 : 0.110, stepDt);
           if (n.visFlare > 0) {
-            n.visFlare = expApproach(n.visFlare, 0, 0.185, stepDt);
+            n.visFlare = expApproach(n.visFlare, 0, pulseOn ? 0.170 : 0.185, stepDt);
           }
         }
 
@@ -4626,11 +4764,11 @@
           if (xrayOn) {
             tAlpha = isActiveEdge ? 0.90 : (isInXray ? 0.26 : 0.08);
           } else if (crownTrace.active) {
-            tAlpha = isInTrace ? 0.98 : (isConnectedToSelected ? 0.28 : (jazzOn ? 0.11 : 0.07));
+            tAlpha = isInTrace ? 0.98 : (isConnectedToSelected ? (pulseOn ? 0.30 : 0.28) : (pulseOn ? 0.16 : 0.07));
           } else if (diagOn) {
             tAlpha = isInDiag ? 0.96 : (isConnectedToSelected ? 0.30 : 0.09);
           } else if (selectedId) {
-            tAlpha = isConnectedToSelected ? 0.96 : (jazzOn ? 0.16 : 0.10);
+            tAlpha = isConnectedToSelected ? 0.96 : (pulseOn ? 0.20 : 0.10);
           } else if (!matchesFilter) {
             tAlpha = 0.12;
           }
@@ -4639,7 +4777,7 @@
           const tTrace = isInTrace ? 1 : 0;
 
           let tLabelAlpha = 0;
-          if (!jazzOn && !xrayOn && labelMode !== 'off') {
+          if (!pulseOn && !xrayOn && labelMode !== 'off') {
             if (crownTrace.active) {
               // В режиме «ПУТЬ ДО S+» подписываем прямые связи выбранного узла,
               // а верхние этажи проявляем только при приближении, без каши из 25 надписей
@@ -4659,8 +4797,8 @@
           }
 
           if (awake) {
-            const wireRise = 0.092;
-            const wireFall = 0.128;
+            const wireRise = pulseOn ? 0.080 : 0.092;
+            const wireFall = pulseOn ? 0.120 : 0.128;
             e.visAlpha = expApproach(e.visAlpha, tAlpha, tAlpha >= e.visAlpha ? wireRise : wireFall, stepDt);
             e.visActive = expApproach(e.visActive, tActive, tActive >= e.visActive ? wireRise : wireFall, stepDt);
             e.visTrace = expApproach(e.visTrace, tTrace, tTrace >= e.visTrace ? 0.095 : wireFall, stepDt);
@@ -4908,6 +5046,7 @@
             `;
             btn.addEventListener('click', () => {
               haptic('select');
+              stopPulseIfActive({ clearSelection: true });
               focusNode(other.id, true);
             });
             col.appendChild(btn);
@@ -5261,18 +5400,19 @@
       function stepPhysics(dt) {
         if (cam.animating) {
           const stepDt = Math.min(0.022, Math.max(0.001, dt || (1 / 60)));
+          const pulseOn = pulseEngine.isActive();
           cam.glideTime += stepDt;
 
           const rampT = Math.min(1, cam.glideTime / 0.16);
           const rampEase = rampT * rampT * (3 - 2 * rampT);
           const effectiveSmooth = cam.smoothTime * (1.75 - 0.75 * rampEase);
-          const maxWorldSpeed = 2100 / Math.max(0.32, cam.zoom);
+          const maxWorldSpeed = (pulseOn ? 2400 : 2100) / Math.max(0.32, cam.zoom);
 
           const sx = smoothDamp(cam.x, cam.targetX, cam.vx, effectiveSmooth, stepDt, maxWorldSpeed);
           const sy = smoothDamp(cam.y, cam.targetY, cam.vy, effectiveSmooth, stepDt, maxWorldSpeed);
           const curLogZ = Math.log(Math.max(0.05, cam.zoom));
           const tgtLogZ = Math.log(Math.max(0.05, cam.targetZoom));
-          const sz = smoothDamp(curLogZ, tgtLogZ, cam.vZoom, effectiveSmooth, stepDt, 2.4);
+          const sz = smoothDamp(curLogZ, tgtLogZ, cam.vZoom, effectiveSmooth, stepDt, pulseOn ? 2.8 : 2.4);
 
           cam.x = sx.value;
           cam.vx = sx.vel;
@@ -5419,7 +5559,7 @@
         oc.translate(cx, cy);
         oc.scale(rx, ry);
         const halo = oc.createRadialGradient(0, 0, 0.14, 0, 0, 1);
-        halo.addColorStop(0, `rgba(${rgb}, 0.42)`);
+        halo.addColorStop(0, `rgba(${rgb}, 0.44)`);
         halo.addColorStop(0.36, `rgba(${rgb}, 0.22)`);
         halo.addColorStop(0.68, `rgba(${rgb}, 0.065)`);
         halo.addColorStop(0.88, `rgba(${rgb}, 0.012)`);
@@ -5434,12 +5574,12 @@
         oc.shadowColor = `rgba(${rgb}, 0.92)`;
         oc.shadowBlur = 24;
         roundRectPath(oc, BLOOM_PAD, BLOOM_PAD, w, h, r);
-        oc.strokeStyle = `rgba(${rgb}, 0.72)`;
+        oc.strokeStyle = `rgba(${rgb}, 0.75)`;
         oc.lineWidth = 3.5;
         oc.stroke();
 
         oc.shadowBlur = 10;
-        oc.strokeStyle = `rgba(${rgb}, 0.85)`;
+        oc.strokeStyle = `rgba(${rgb}, 0.88)`;
         oc.lineWidth = 2.0;
         oc.stroke();
         oc.restore();
@@ -5492,6 +5632,9 @@
 
       function render(now) {
         const t = now * 0.001;
+        const pulseOn = pulseEngine.isActive();
+        const pulseZ = cam.zoom * (1 + beatPulse * 0.022);
+
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -5504,21 +5647,29 @@
         ctx.fillStyle = cachedBgGrad;
         ctx.fillRect(0, 0, vw, vh);
 
+        if (beatPulse > 0.02) {
+          const vg = ctx.createRadialGradient(vw * 0.5, vh * 0.5, vw * 0.15, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.72);
+          vg.addColorStop(0, `rgba(0, 216, 255, ${beatPulse * 0.11})`);
+          vg.addColorStop(1, `rgba(250, 204, 21, ${beatPulse * 0.05})`);
+          ctx.fillStyle = vg;
+          ctx.fillRect(0, 0, vw, vh);
+        }
+
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
           const sx = ((s.x * vw - cam.x * 0.055) % vw + vw) % vw;
           const sy = ((s.y * vh - cam.y * 0.055) % vh + vh) % vh;
-          ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha * (0.74 + 0.26 * Math.sin(t * 1.4 + i))})`;
+          ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha * (0.74 + 0.26 * Math.sin(t * 1.4 + i) + beatPulse * 0.35)})`;
           ctx.beginPath();
-          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.arc(sx, sy, s.r * (1 + beatPulse * 0.45), 0, Math.PI * 2);
           ctx.fill();
         }
 
-        const gridStep = 74 * cam.zoom;
+        const gridStep = 74 * pulseZ;
         if (gridStep > 22) {
-          const ox = ((vw / 2 - cam.x * cam.zoom) % gridStep + gridStep) % gridStep;
-          const oy = ((vh / 2 - cam.y * cam.zoom) % gridStep + gridStep) % gridStep;
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.04)';
+          const ox = ((vw / 2 - cam.x * pulseZ) % gridStep + gridStep) % gridStep;
+          const oy = ((vh / 2 - cam.y * pulseZ) % gridStep + gridStep) % gridStep;
+          ctx.strokeStyle = `rgba(148, 163, 184, ${0.04 + beatPulse * 0.05})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           for (let x = ox; x < vw; x += gridStep) { ctx.moveTo(x, 0); ctx.lineTo(x, vh); }
@@ -5527,8 +5678,8 @@
         }
 
         ctx.save();
-        ctx.translate(vw / 2, vh / 2);
-        ctx.scale(cam.zoom, cam.zoom);
+        ctx.translate(vw / 2 + camShakeX, vh / 2 + camShakeY);
+        ctx.scale(pulseZ, pulseZ);
         ctx.translate(-cam.x, -cam.y);
 
         const tierY = { E: 540, D: 360, C: 180, B: 0, A: -180, S: -360, SP: -545 };
@@ -5553,9 +5704,14 @@
           const stA = RANK_STYLES[a.rank];
           const stB = RANK_STYLES[b.rank];
 
+          const dragNode = pointerState.draggingNode;
+          const dragEdgeTension = (dragNode && (e.from === dragNode.id || e.to === dragNode.id))
+            ? pointerState.currentTension
+            : 0;
+
           const activeMix = e.visActive;
           const traceMix = e.visTrace;
-          const isElevatedPass = activeMix > 0.04 || traceMix > 0.04;
+          const isElevatedPass = activeMix > 0.04 || traceMix > 0.04 || dragEdgeTension > 0.05;
           if (isElevatedPass !== wantHighlightedPass) return;
 
           const alpha = e.visAlpha;
@@ -5634,16 +5790,16 @@
           const glowMix = Math.max(activeMix, traceMix);
           if (glowMix > 0.015) {
             const glowRgb = traceMix > 0.05 ? blendRgb(stB.rgbArr, RGB_GOLD, traceMix) : stB.rgb;
-            ctx.globalAlpha = 0.19 * activeMix + 0.08 * traceMix;
+            ctx.globalAlpha = 0.19 * activeMix + 0.08 * traceMix + beatPulse * 0.12;
             ctx.strokeStyle = `rgb(${glowRgb})`;
-            ctx.lineWidth = 6.2 + 2.0 * traceMix;
+            ctx.lineWidth = 6.2 + 2.0 * traceMix + beatPulse * 2.4;
             strokeWire();
           }
 
           const baseW = e.type === 'feedback' ? 1.75 : 1.65;
-          ctx.globalAlpha = alpha;
+          ctx.globalAlpha = Math.min(1, alpha + 0.18 * dragEdgeTension);
           ctx.strokeStyle = grad;
-          ctx.lineWidth = baseW + 0.78 * activeMix + 0.45 * traceMix;
+          ctx.lineWidth = baseW + 0.78 * activeMix + 0.45 * traceMix + beatPulse * 0.85 + 0.55 * dragEdgeTension;
           strokeWire();
           ctx.setLineDash([]);
 
@@ -5656,14 +5812,14 @@
             drawArrowhead(ctx, pStart.x, pStart.y, startAngle, 7 + 2.5 * activeMix, stA.color);
           }
 
-          if (alpha > 0.20) {
+          if (alpha > (pulseOn ? 0.18 : 0.20)) {
             const baseSpeed = e.type === 'feedback' ? 0.18 : 0.25;
-            const speed = baseSpeed + 0.16 * traceMix;
+            const speed = baseSpeed + 0.16 * traceMix + (pulseOn ? 0.42 : 0);
             const count = traceMix > 0.45 ? 2 : 1;
             const pBaseRgbArr = e.type === 'feedback' ? RGB_FEEDBACK : stB.rgbArr;
             const pRgb = traceMix > 0.05 ? blendRgb(pBaseRgbArr, RGB_GOLD, traceMix) : (e.type === 'feedback' ? '253, 224, 71' : stB.rgb);
             const pCore = traceMix > 0.55 ? '#fffbeb' : (e.type === 'feedback' ? '#fde047' : stB.color);
-            const pR = 2.1 + 0.9 * activeMix + 0.4 * traceMix;
+            const pR = 2.1 + 0.9 * activeMix + 0.4 * traceMix + beatPulse * 0.8;
 
             for (let k = 0; k < count; k++) {
               const prog = (t * speed + e.phase + k * 0.5) % 1;
@@ -5686,22 +5842,24 @@
             const rawP = Math.min(1, waveAge / 0.25);
             const easedP = 1 - (1 - rawP) * (1 - rawP);
             const prog = e.visWaveDir === 1 ? easedP : (1 - easedP);
-            const sparkAlpha = Math.sin(rawP * Math.PI) * 0.92;
+            const sparkAlpha = Math.sin(rawP * Math.PI) * (pulseOn ? 0.95 : 0.92);
             const sp = quadPoint(pStart, ctrl, pEnd, prog);
             const sparkRgb = traceMix > 0.25 ? '250, 204, 21' : stB.rgb;
+            const sparkHaloR = pulseOn ? 15 : 13;
+            const sparkCoreR = pulseOn ? 3.6 : 3.2;
 
             ctx.globalAlpha = sparkAlpha;
-            const spHalo = ctx.createRadialGradient(sp.x, sp.y, 1, sp.x, sp.y, 13);
-            spHalo.addColorStop(0, `rgba(${sparkRgb}, 0.72)`);
+            const spHalo = ctx.createRadialGradient(sp.x, sp.y, 1, sp.x, sp.y, sparkHaloR);
+            spHalo.addColorStop(0, `rgba(${sparkRgb}, ${pulseOn ? 0.85 : 0.72})`);
             spHalo.addColorStop(1, `rgba(${sparkRgb}, 0)`);
             ctx.fillStyle = spHalo;
             ctx.beginPath();
-            ctx.arc(sp.x, sp.y, 13, 0, Math.PI * 2);
+            ctx.arc(sp.x, sp.y, sparkHaloR, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(sp.x, sp.y, 3.2, 0, Math.PI * 2);
+            ctx.arc(sp.x, sp.y, sparkCoreR, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -5762,6 +5920,8 @@
           const n = drawNodeOrder[i];
           const st = RANK_STYLES[n.rank];
           const isCrown = n.rank === 'SP';
+          const isSel = selectedId === n.id;
+          const dragTension = pointerState.draggingNode === n ? pointerState.currentTension : 0;
 
           const alpha = n.visAlpha;
           const selMix = n.visSelect;
@@ -5792,9 +5952,11 @@
             + 0.34 * hiMix * (1 - selMix)
             + 0.52 * traceMix * (1 - selMix * 0.6)
             + 0.35 * hovMix * (1 - litMix)
-            + 0.55 * flareMix
+            + (pulseOn ? 0.65 : 0.55) * flareMix
             + pulse
-            + waveBoost;
+            + waveBoost
+            + beatPulse * (isSel ? 0.85 : 0.35)
+            + 0.22 * dragTension;
 
           const bloomRgb = traceMix > 0.02 ? blendRgb(st.rgbArr, RGB_GOLD, traceMix) : st.rgb;
           const bloomVis = Math.max(0, (alpha - 0.18) / 0.82);
@@ -5826,7 +5988,7 @@
           }
           ctx.fill();
 
-          const innerTint = 0.12 * selMix + 0.065 * hiMix * (1 - selMix) + 0.08 * traceMix + 0.10 * flareMix;
+          const innerTint = 0.12 * selMix + 0.065 * hiMix * (1 - selMix) + 0.08 * traceMix + (pulseOn ? 0.14 : 0.10) * flareMix;
           if (innerTint > 0.005) {
             const innerGrad = ctx.createLinearGradient(x, y, x + n.w, y + n.h);
             innerGrad.addColorStop(0, `rgba(${bloomRgb}, ${innerTint})`);
@@ -5835,7 +5997,7 @@
             ctx.fill();
           }
 
-          ctx.lineWidth = 1.45 + 1.05 * selMix + 0.55 * traceMix * (1 - selMix) + 0.45 * hiMix * (1 - selMix) + 0.42 * hovMix * (1 - litMix);
+          ctx.lineWidth = 1.45 + 1.05 * selMix + 0.55 * traceMix * (1 - selMix) + 0.45 * hiMix * (1 - selMix) + 0.42 * hovMix * (1 - litMix) + beatPulse * 0.65 + 0.35 * dragTension;
           if (isCrown) {
             const borderGrad = ctx.createLinearGradient(x, y, x + n.w, y + n.h);
             borderGrad.addColorStop(0, '#fff3b0');
@@ -5843,12 +6005,12 @@
             borderGrad.addColorStop(1, '#facc15');
             ctx.strokeStyle = borderGrad;
           } else {
-            const borderA = Math.min(1, 0.62 + 0.38 * litMix + 0.18 * flareMix);
+            const borderA = Math.min(1, 0.62 + 0.38 * litMix + 0.18 * flareMix + 0.35 * dragTension);
             ctx.strokeStyle = `rgba(${bloomRgb}, ${borderA})`;
           }
           ctx.stroke();
 
-          const barW = 3.8 + 0.85 * selMix + 0.45 * flareMix;
+          const barW = 3.8 + 0.85 * selMix + (pulseOn ? 0.50 : 0.45) * flareMix + 0.35 * dragTension;
           roundRectPath(ctx, x + 5, y + 8, barW, n.h - 16, 2);
           ctx.fillStyle = isCrown ? '#fff3b0' : `rgb(${bloomRgb})`;
           ctx.fill();
@@ -5961,10 +6123,7 @@
          ----------------------------------------------------------------------- */
       function onCanvasPointerDown(sx, sy) {
         sfx.unlock();
-        if (jazzEngine.isActive()) {
-          jazzEngine.stop({ clearSelection: true });
-          stopCamAnim();
-        }
+        stopPulseIfActive({ clearSelection: true });
         pointerState.startScreenX = sx;
         pointerState.startScreenY = sy;
         pointerState.lastScreenX = sx;
@@ -5976,6 +6135,7 @@
         pointerState.lastTensionTier = 0;
         pointerState.lastTensionTime = 0;
         pointerState.maxTension = 0;
+        pointerState.currentTension = 0;
 
         const hit = hitTestNode(sx, sy);
         if (hit) {
@@ -6010,6 +6170,7 @@
           const stretch = Math.hypot(n.x - n.ax, n.y - n.ay);
           const tension = Math.min(1, stretch / 340);
           if (tension > pointerState.maxTension) pointerState.maxTension = tension;
+          pointerState.currentTension = pointerState.movedDist >= 8 ? tension : 0;
 
           const now = performance.now();
           if (!pointerState.dragSoundPlayed && pointerState.movedDist >= 14) {
@@ -6023,11 +6184,9 @@
             const tier = Math.min(4, Math.floor(tension * 5));
             const deltaStretch = stretch - pointerState.lastTensionStretch;
             const stretchingOut = deltaStretch > 0;
-            const minCooldown = stretchingOut ? 240 : 320;
-            const crossedTier = tier !== pointerState.lastTensionTier && Math.abs(deltaStretch) >= 44;
-            const deepPull = Math.abs(deltaStretch) >= 96;
+            const minCooldown = stretchingOut ? 85 : 130;
 
-            if ((crossedTier || deepPull) && (now - pointerState.lastTensionTime) >= minCooldown) {
+            if (Math.abs(deltaStretch) >= 46 && (now - pointerState.lastTensionTime) >= minCooldown) {
               sfx.tensionPluck(n, tension, stretchingOut, tier);
               pointerState.lastTensionStretch = stretch;
               pointerState.lastTensionTier = tier;
@@ -6060,6 +6219,7 @@
         pointerState.lastTensionTier = 0;
         pointerState.lastTensionTime = 0;
         pointerState.maxTension = 0;
+        pointerState.currentTension = 0;
         pointerState.panning = false;
       }
 
@@ -6079,9 +6239,7 @@
 
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
-        if (jazzEngine.isActive()) {
-          jazzEngine.stop({ clearSelection: true });
-        }
+        stopPulseIfActive({ clearSelection: true });
         stopCamAnim();
         cam.preTraceZoom = null;
         cam.userZoomLocked = true;
@@ -6103,15 +6261,14 @@
           const t0 = e.touches[0];
           onCanvasPointerDown(t0.clientX, t0.clientY);
         } else if (e.touches.length === 2) {
-          if (jazzEngine.isActive()) {
-            jazzEngine.stop({ clearSelection: true });
-          }
+          stopPulseIfActive({ clearSelection: true });
           pointerState.draggingNode = null;
           pointerState.dragSoundPlayed = false;
           pointerState.lastTensionStretch = 0;
           pointerState.lastTensionTier = 0;
           pointerState.lastTensionTime = 0;
           pointerState.maxTension = 0;
+          pointerState.currentTension = 0;
           pointerState.panning = false;
           pointerState.pinchActive = true;
           stopCamAnim();
@@ -6157,6 +6314,18 @@
           if (!pointerState.pinchActive) onCanvasPointerUp();
           pointerState.pinchActive = false;
         }
+      });
+
+      canvas.addEventListener('touchcancel', () => {
+        pointerState.draggingNode = null;
+        pointerState.dragSoundPlayed = false;
+        pointerState.lastTensionStretch = 0;
+        pointerState.lastTensionTier = 0;
+        pointerState.lastTensionTime = 0;
+        pointerState.maxTension = 0;
+        pointerState.currentTension = 0;
+        pointerState.panning = false;
+        pointerState.pinchActive = false;
       });
 
       /* -----------------------------------------------------------------------
@@ -6283,16 +6452,16 @@
 
         btnToggleSoundEl.addEventListener('click', () => {
           const nowMuted = sfx.toggleMute();
-          if (nowMuted && jazzEngine.isActive()) {
-            jazzEngine.stop({ clearSelection: true });
+          if (nowMuted) {
+            stopPulseIfActive({ clearSelection: true });
           }
           syncSoundIcon();
           showToast(nowMuted ? 'Звук выключен' : 'Звук включён', 1800);
         });
 
-        btnToggleJazzEl.addEventListener('click', () => {
+        btnTogglePulseEl.addEventListener('click', () => {
           haptic('select');
-          jazzEngine.toggle();
+          pulseEngine.toggle();
         });
 
         // Наполнение списка болей в модалке «⚡ Я застрял»
@@ -6318,7 +6487,7 @@
 
         const openStuckPicker = () => {
           haptic('select');
-          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+          stopPulseIfActive({ clearSelection: true });
           if (xrayState.open) closeXrayModal(true);
           legendModal.classList.add('hidden');
           sfx.panelOpen(0);
@@ -6456,7 +6625,7 @@
         document.querySelectorAll('[data-rank-filter]').forEach((btn, idx) => {
           btn.addEventListener('click', () => {
             haptic('select');
-            if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+            stopPulseIfActive({ clearSelection: true });
             if (xrayState.open) closeXrayModal(true);
             clearDiagnosis(true);
             sfx.uiClick(0.84 + idx * 0.075);
@@ -6486,7 +6655,7 @@
 
         btnToggleLabels.addEventListener('click', () => {
           haptic('select');
-          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+          stopPulseIfActive({ clearSelection: true });
           sfx.uiClick(1.06);
           labelModeIdx = (labelModeIdx + 1) % labelModes.length;
           const m = labelModes[labelModeIdx];
@@ -6505,7 +6674,7 @@
 
         const startTour = () => {
           haptic('light');
-          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+          stopPulseIfActive({ clearSelection: true });
           if (xrayState.open) closeXrayModal(true);
           clearDiagnosis(true);
           stuckModalEl.classList.add('hidden');
@@ -6520,7 +6689,7 @@
 
         document.getElementById('btnFitView').addEventListener('click', () => {
           haptic('select');
-          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+          stopPulseIfActive({ clearSelection: true });
           sfx.uiClick(0.92);
           cam.preTraceZoom = null;
           cam.userZoomLocked = false;
@@ -6529,7 +6698,7 @@
 
         document.getElementById('btnOpenLegend').addEventListener('click', () => {
           haptic('select');
-          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+          stopPulseIfActive({ clearSelection: true });
           sfx.panelOpen(0);
           legendModal.classList.remove('hidden');
           syncTelegramBackButton();
@@ -6552,7 +6721,7 @@
         window.addEventListener('hashchange', () => {
           const id = resolveNodeBySlug(window.location.hash);
           if (id && id !== selectedId) {
-            if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+            stopPulseIfActive({ clearSelection: true });
             focusNode(id, true, { silent: true });
           }
         });
@@ -6619,8 +6788,8 @@
           const tag = document.activeElement && document.activeElement.tagName;
           const isEditingText = tag === 'INPUT' || tag === 'TEXTAREA';
           if (e.key === 'Escape') {
-            if (jazzEngine.isActive()) {
-              jazzEngine.stop({ clearSelection: true, fitView: true, toast: 'Джаз остановлен' });
+            if (pulseEngine.isActive()) {
+              pulseEngine.stop({ clearSelection: true, fitView: true, toast: 'Pulse Mode остановлен' });
             } else if (xrayState.open) {
               closeXrayModal(false);
             } else if (!stuckModalEl.classList.contains('hidden')) {
@@ -6684,7 +6853,7 @@
         const dt = lastFrameTime ? Math.min(0.05, Math.max(0.001, (ts - lastFrameTime) * 0.001)) : (1 / 60);
         lastFrameTime = ts;
         try {
-          jazzEngine.tickVisuals();
+          pulseEngine.tickVisuals();
           stepPhysics(dt);
           render(ts);
         } catch (err) {
@@ -6695,7 +6864,7 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          if (jazzEngine.isActive()) jazzEngine.stop({ clearSelection: true });
+          stopPulseIfActive({ clearSelection: true });
           sfx.suspend();
           lastFrameTime = 0;
         } else if (!rafId) {
@@ -6723,7 +6892,7 @@
           if (!openedByLink) {
             setTimeout(() => {
               if (!selectedId && !deepLinkHandled && legendModal.classList.contains('hidden')) {
-                showToast('Тапни на кирпич или потяни пальцем · Начни с E-01', 4200);
+                showToast('Тапни на кирпич или нажми ♪ для Pulse Mode', 4200);
               }
             }, 700);
           }
